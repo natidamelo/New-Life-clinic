@@ -384,7 +384,10 @@ const AdminDashboard: React.FC = () => {
                 </span>
               </div>
 
-              <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight text-white flex items-center gap-3">
+              <h1
+                className="text-2xl md:text-4xl font-extrabold tracking-tight text-white !text-white flex items-center gap-3"
+                style={{ color: '#ffffff' }}
+              >
                 Healthcare Command Center
                 <span className="hidden sm:inline-block text-cyan-400 font-light text-2xl">•</span>
                 <span className="text-cyan-300 text-xl md:text-2xl font-medium">

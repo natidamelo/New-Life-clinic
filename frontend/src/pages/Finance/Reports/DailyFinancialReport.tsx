@@ -256,43 +256,61 @@ export const DailyFinancialReport: React.FC = () => {
     <div className="space-y-6 max-w-7xl mx-auto p-4 sm:p-6 print:p-0 print:max-w-none">
 
       {/* ── Header Card ──────────────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-900 p-6 text-white shadow-xl border border-indigo-800/40 print:bg-white print:text-black print:border-b-2 print:border-black print:p-2">
-        <div className="absolute -top-12 -right-12 h-64 w-64 rounded-full bg-blue-500/10 blur-2xl print:hidden" />
-        <div className="absolute -bottom-8 -left-8 h-48 w-48 rounded-full bg-indigo-500/10 blur-xl print:hidden" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 p-6 sm:p-8 text-white shadow-2xl border border-indigo-500/20 print:bg-white print:text-black print:border-b-2 print:border-black print:p-2">
+        <div className="absolute -top-16 -right-16 h-72 w-72 rounded-full bg-blue-500/15 blur-3xl pointer-events-none print:hidden" />
+        <div className="absolute -bottom-16 -left-16 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none print:hidden" />
+        <div className="absolute top-1/2 left-1/3 h-40 w-40 rounded-full bg-cyan-500/10 blur-2xl pointer-events-none print:hidden" />
 
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30 flex items-center gap-1.5 print:hidden">
-                <Activity className="h-3 w-3 text-cyan-400" /> Daily Financial Audit
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-cyan-300 border border-cyan-400/30 flex items-center gap-1.5 backdrop-blur-md print:hidden">
+                <Activity className="h-3.5 w-3.5 text-cyan-400" /> Daily Financial Audit
               </span>
               {isToday && (
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  ● TODAY'S LIVE CLOSING
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 flex items-center gap-2 backdrop-blur-md">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                  </span>
+                  TODAY'S LIVE CLOSING
                 </span>
               )}
               {isYesterday && (
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 backdrop-blur-md">
                   YESTERDAY'S REPORT
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Daily Financial Report</h1>
-            <p className="text-slate-300 text-sm mt-1 max-w-xl">
+
+            <h1
+              className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white !text-white drop-shadow-sm"
+              style={{ color: '#ffffff' }}
+            >
+              Daily Financial Report
+            </h1>
+            <p
+              className="text-slate-300 text-sm sm:text-base mt-1.5 max-w-xl font-medium"
+              style={{ color: '#cbd5e1' }}
+            >
               Day-end collections, cashier handover reconciliation, itemized revenue, and daily expenses.
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-blue-200/90 font-medium">
-              <span>Gregorian: <strong>{format(selectedDate, 'EEEE, MMMM d, yyyy')}</strong></span>
-              <span>•</span>
-              <span>የቀን አቆጣጠር: <strong>{gregorianToEthiopian(selectedDate).formatted}</strong></span>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2.5 text-xs text-slate-300 font-medium">
+              <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10">
+                Gregorian: <strong className="text-white">{format(selectedDate, 'EEEE, MMMM d, yyyy')}</strong>
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10">
+                የቀን አቆጣጠር: <strong className="text-white">{gregorianToEthiopian(selectedDate).formatted}</strong>
+              </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 print:hidden">
+          <div className="flex flex-wrap items-center gap-3 print:hidden">
             <Button
               onClick={handlePrint}
               size="sm"
-              className="bg-white text-slate-900 hover:bg-slate-100 font-bold shadow-md gap-1.5"
+              className="bg-white hover:bg-slate-100 text-slate-900 font-bold px-4 py-2.5 h-auto rounded-xl shadow-lg transition-all active:scale-95 gap-2"
             >
               <Printer className="h-4 w-4 text-indigo-600" /> Print Daily Closing
             </Button>
@@ -300,7 +318,7 @@ export const DailyFinancialReport: React.FC = () => {
               onClick={handleExportCSV}
               size="sm"
               variant="outline"
-              className="bg-white/10 hover:bg-white/20 text-white border-white/20 gap-1.5"
+              className="bg-white/10 hover:bg-white/20 text-white border-white/25 font-semibold px-4 py-2.5 h-auto rounded-xl backdrop-blur-md transition-all active:scale-95 gap-2"
             >
               <Download className="h-4 w-4" /> Export CSV
             </Button>
@@ -309,7 +327,7 @@ export const DailyFinancialReport: React.FC = () => {
               size="sm"
               variant="outline"
               disabled={refreshing}
-              className="bg-white/10 hover:bg-white/20 text-white border-white/20 gap-1.5"
+              className="bg-white/10 hover:bg-white/20 text-white border-white/25 font-semibold px-4 py-2.5 h-auto rounded-xl backdrop-blur-md transition-all active:scale-95 gap-2"
             >
               <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
               {refreshing ? 'Refreshing…' : 'Refresh'}
@@ -319,7 +337,7 @@ export const DailyFinancialReport: React.FC = () => {
       </div>
 
       {/* ── Date Picker Controls ────────────────────────────────────────────── */}
-      <Card className="shadow-sm border border-slate-200 dark:border-slate-800 print:hidden">
+      <Card className="shadow-sm border border-slate-200/90 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl print:hidden">
         <CardContent className="p-4 sm:p-5">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             {/* Quick buttons */}
@@ -327,10 +345,10 @@ export const DailyFinancialReport: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSelectToday}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs ${
                   isToday
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                    ? 'bg-indigo-600 text-white shadow-indigo-500/20'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-750'
                 }`}
               >
                 Today
@@ -338,10 +356,10 @@ export const DailyFinancialReport: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSelectYesterday}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs ${
                   isYesterday
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                    ? 'bg-indigo-600 text-white shadow-indigo-500/20'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-750'
                 }`}
               >
                 Yesterday
@@ -349,10 +367,10 @@ export const DailyFinancialReport: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowEthiopianCalendar(!showEthiopianCalendar)}
-                className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
                   showEthiopianCalendar
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300'
-                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 font-bold'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 dark:bg-slate-800/40 dark:border-slate-700 dark:text-slate-300'
                 }`}
               >
                 <span className="flex items-center gap-1.5">
@@ -372,7 +390,7 @@ export const DailyFinancialReport: React.FC = () => {
                   <EthiopianDatePickerInline
                     value={selectedDate}
                     onChange={date => date && setSelectedDate(date)}
-                    focusClassName="focus:ring-blue-500/30 focus:border-blue-500"
+                    focusClassName="focus:ring-indigo-500/30 focus:border-indigo-500"
                   />
                 </div>
               ) : (
@@ -380,7 +398,7 @@ export const DailyFinancialReport: React.FC = () => {
                   type="date"
                   value={formattedDateStr}
                   onChange={e => e.target.value && setSelectedDate(new Date(e.target.value))}
-                  className="h-10 text-sm w-44 rounded-xl border-slate-300 focus:border-blue-500"
+                  className="h-10 text-sm w-44 rounded-xl border-slate-300 focus:border-indigo-500"
                 />
               )}
             </div>
@@ -389,72 +407,156 @@ export const DailyFinancialReport: React.FC = () => {
       </Card>
 
       {error && (
-        <Alert className="border-red-200 bg-red-50 text-red-900 dark:bg-red-950/30 dark:border-red-900/50">
+        <Alert className="border-red-200 bg-red-50 text-red-900 dark:bg-red-950/30 dark:border-red-900/50 rounded-2xl">
           <AlertTriangle className="h-4 w-4 text-red-600" />
           <AlertDescription className="text-sm font-medium ml-2">{error}</AlertDescription>
         </Alert>
       )}
 
       {/* ── Key Daily Metrics Grid ─────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-        {/* Collections */}
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md relative overflow-hidden">
-          <div className="flex items-center justify-between opacity-80 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Collections</span>
-            <CheckCircle2 className="h-4 w-4" />
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+        {/* 1. Collections */}
+        <div className="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 to-teal-400" />
+          <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl pointer-events-none group-hover:scale-125 transition-transform" />
+
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Collections
+            </span>
+            <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/40 shadow-xs group-hover:scale-110 transition-transform">
+              <CheckCircle2 className="h-4 w-4" />
+            </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black mt-1 leading-tight">{fmtCurrency(summary.totalPaid)}</p>
-          <p className="text-[11px] text-emerald-100 font-medium mt-1">Actual cash/digital received</p>
+
+          <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-none mt-2">
+            {fmtCurrency(summary.totalPaid)}
+          </p>
+
+          <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
+            <span className="truncate">Actual cash/digital received</span>
+          </div>
         </div>
 
-        {/* Total Invoiced */}
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-md relative overflow-hidden">
-          <div className="flex items-center justify-between opacity-80 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Invoiced</span>
-            <DollarSign className="h-4 w-4" />
+        {/* 2. Total Invoiced */}
+        <div className="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-blue-600 to-indigo-500" />
+          <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-blue-500/10 blur-xl pointer-events-none group-hover:scale-125 transition-transform" />
+
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Invoiced
+            </span>
+            <div className="p-2 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 border border-blue-200/50 dark:border-blue-800/40 shadow-xs group-hover:scale-110 transition-transform">
+              <DollarSign className="h-4 w-4" />
+            </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black mt-1 leading-tight">{fmtCurrency(summary.totalRevenue)}</p>
-          <p className="text-[11px] text-blue-100 font-medium mt-1">{summary.totalInvoices} invoices issued</p>
+
+          <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-none mt-2">
+            {fmtCurrency(summary.totalRevenue)}
+          </p>
+
+          <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 dark:text-blue-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-500 flex-shrink-0" />
+            <span className="truncate">{summary.totalInvoices} invoices issued</span>
+          </div>
         </div>
 
-        {/* Outstanding / Pending */}
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md relative overflow-hidden">
-          <div className="flex items-center justify-between opacity-80 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Uncollected</span>
-            <Clock className="h-4 w-4" />
+        {/* 3. Outstanding / Pending */}
+        <div className="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-500 to-orange-400" />
+          <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-amber-500/10 blur-xl pointer-events-none group-hover:scale-125 transition-transform" />
+
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Uncollected
+            </span>
+            <div className="p-2 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-200/50 dark:border-amber-800/40 shadow-xs group-hover:scale-110 transition-transform">
+              <Clock className="h-4 w-4" />
+            </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black mt-1 leading-tight">{fmtCurrency(summary.totalOutstanding)}</p>
-          <p className="text-[11px] text-amber-100 font-medium mt-1">Pending balance for day</p>
+
+          <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-none mt-2">
+            {fmtCurrency(summary.totalOutstanding)}
+          </p>
+
+          <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 flex-shrink-0" />
+            <span className="truncate">Pending balance for day</span>
+          </div>
         </div>
 
-        {/* Daily Expenses */}
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-md relative overflow-hidden">
-          <div className="flex items-center justify-between opacity-80 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Daily Expenses</span>
-            <ArrowDownRight className="h-4 w-4" />
+        {/* 4. Daily Expenses */}
+        <div className="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-500 to-red-500" />
+          <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-rose-500/10 blur-xl pointer-events-none group-hover:scale-125 transition-transform" />
+
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Daily Expenses
+            </span>
+            <div className="p-2 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200/50 dark:border-rose-800/40 shadow-xs group-hover:scale-110 transition-transform">
+              <ArrowDownRight className="h-4 w-4" />
+            </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black mt-1 leading-tight">{fmtCurrency(dailyExpenses)}</p>
-          <p className="text-[11px] text-rose-100 font-medium mt-1">{expenseItems.length} expenses logged</p>
+
+          <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-none mt-2">
+            {fmtCurrency(dailyExpenses)}
+          </p>
+
+          <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-rose-700 dark:text-rose-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-rose-500 flex-shrink-0" />
+            <span className="truncate">{expenseItems.length} expenses logged</span>
+          </div>
         </div>
 
-        {/* Net Daily Cash Balance */}
-        <div className={`p-4 rounded-2xl ${netDailyCashFlow >= 0 ? 'bg-gradient-to-br from-cyan-600 to-blue-700' : 'bg-gradient-to-br from-purple-700 to-red-800'} text-white shadow-md relative overflow-hidden`}>
-          <div className="flex items-center justify-between opacity-80 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Net Cash Flow</span>
-            <Wallet className="h-4 w-4" />
+        {/* 5. Net Cash Flow */}
+        <div className="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div className={`absolute top-0 inset-x-0 h-1.5 ${netDailyCashFlow >= 0 ? 'bg-gradient-to-r from-cyan-500 to-blue-500' : 'bg-gradient-to-r from-purple-500 to-rose-500'}`} />
+          <div className={`absolute -top-10 -right-10 w-24 h-24 rounded-full ${netDailyCashFlow >= 0 ? 'bg-cyan-500/10' : 'bg-rose-500/10'} blur-xl pointer-events-none group-hover:scale-125 transition-transform`} />
+
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Net Cash Flow
+            </span>
+            <div className={`p-2 rounded-xl ${netDailyCashFlow >= 0 ? 'bg-cyan-50 text-cyan-600 dark:bg-cyan-950/60 dark:text-cyan-400 border border-cyan-200/50 dark:border-cyan-800/40' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200/50 dark:border-rose-800/40'} shadow-xs group-hover:scale-110 transition-transform`}>
+              <Wallet className="h-4 w-4" />
+            </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black mt-1 leading-tight">{fmtCurrency(netDailyCashFlow)}</p>
-          <p className="text-[11px] text-cyan-100 font-medium mt-1">Collections − Expenses</p>
+
+          <p className={`text-xl sm:text-2xl font-black tracking-tight leading-none mt-2 ${netDailyCashFlow >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}`}>
+            {fmtCurrency(netDailyCashFlow)}
+          </p>
+
+          <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+            <span className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${netDailyCashFlow >= 0 ? 'bg-cyan-500' : 'bg-rose-500'}`} />
+            <span className="truncate">Collections − Expenses</span>
+          </div>
         </div>
 
-        {/* Collection Efficiency */}
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-violet-600 to-purple-700 text-white shadow-md relative overflow-hidden">
-          <div className="flex items-center justify-between opacity-80 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Collection Rate</span>
-            <ShieldCheck className="h-4 w-4" />
+        {/* 6. Collection Efficiency */}
+        <div className="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-violet-600 to-purple-500" />
+          <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-violet-500/10 blur-xl pointer-events-none group-hover:scale-125 transition-transform" />
+
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Collection Rate
+            </span>
+            <div className="p-2 rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400 border border-violet-200/50 dark:border-violet-800/40 shadow-xs group-hover:scale-110 transition-transform">
+              <ShieldCheck className="h-4 w-4" />
+            </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black mt-1 leading-tight">{fmtPct(collectionRate)}</p>
-          <p className="text-[11px] text-violet-100 font-medium mt-1">Day collection efficiency</p>
+
+          <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-none mt-2">
+            {fmtPct(collectionRate)}
+          </p>
+
+          <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-violet-700 dark:text-violet-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-violet-500 flex-shrink-0" />
+            <span className="truncate">Day collection efficiency</span>
+          </div>
         </div>
       </div>
 

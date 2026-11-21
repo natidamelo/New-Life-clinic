@@ -75,30 +75,29 @@ const NavCard: React.FC<{ to: string; icon: React.ReactNode; label: string; sub:
 // ─── Stat Card ────────────────────────────────────────────────────────────────
 const StatCard: React.FC<{
   title: string; value: string | number; icon: React.ReactNode;
-  bg: string; trend?: number; sub?: string; to?: string;
-}> = ({ title, value, icon, bg, trend, sub, to }) => {
+  accent: string; iconBg: string; iconColor: string;
+  trend?: number; sub?: string; to?: string;
+}> = ({ title, value, icon, accent, iconBg, iconColor, trend, sub, to }) => {
   const inner = (
-    <Card className={`${bg} border-0 shadow-lg overflow-hidden group ${to ? 'cursor-pointer hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200' : ''}`}>
-      <CardContent className="p-5 relative">
-        <div className="absolute top-0 right-0 w-24 h-24 rounded-full bg-white/10 -translate-y-8 translate-x-8" />
-        <div className="flex items-start justify-between relative">
-          <div className="flex-1">
-            <p className="text-white/80 text-xs font-semibold uppercase tracking-wider">{title}</p>
-            <p className="text-white text-2xl font-black mt-1 leading-tight">{value}</p>
-            {sub && <p className="text-white/70 text-xs mt-1">{sub}</p>}
-          </div>
-          <div className="flex flex-col items-end gap-2">
-            <div className="p-2.5 bg-white/20 rounded-xl">{icon}</div>
-            {trend !== undefined && (
-              <span className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-bold ${trend >= 0 ? 'bg-emerald-500/80' : 'bg-red-500/80'} text-white`}>
-                {trend >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                {Math.abs(trend)}%
-              </span>
-            )}
-          </div>
+    <div className={`group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ${to ? 'cursor-pointer' : ''}`}>
+      <div className={`absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r ${accent}`} />
+      <div className="flex items-start justify-between relative">
+        <div className="flex-1 min-w-0 pr-3">
+          <p className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">{title}</p>
+          <p className="text-slate-900 dark:text-white text-2xl font-black mt-2 tracking-tight leading-tight">{value}</p>
+          {sub && <p className="text-slate-500 dark:text-slate-400 text-xs mt-1.5 font-medium">{sub}</p>}
         </div>
-      </CardContent>
-    </Card>
+        <div className="flex flex-col items-end gap-2">
+          <div className={`p-2.5 rounded-xl ${iconBg} ${iconColor} border border-slate-100 dark:border-slate-800 shadow-xs group-hover:scale-110 transition-transform`}>{icon}</div>
+          {trend !== undefined && (
+            <span className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-bold ${trend >= 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-400'}`}>
+              {trend >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+              {Math.abs(trend)}%
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
   );
   return to ? <Link to={to}>{inner}</Link> : inner;
 };
@@ -285,29 +284,37 @@ const BillingDashboard: React.FC = () => {
           <div className="space-y-8 p-6 max-w-7xl mx-auto">
 
             {/* ── Hero Header ─────────────────────────────────────────────────── */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-700 to-violet-800 p-6 text-white shadow-xl">
-              <div className="absolute -top-12 -right-12 h-56 w-56 rounded-full bg-white/5" />
-              <div className="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-white/5" />
-              <div className="absolute top-6 right-40 h-24 w-24 rounded-full bg-white/5" />
-              <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 p-6 sm:p-8 text-white shadow-2xl border border-indigo-500/20">
+              <div className="absolute -top-16 -right-16 h-72 w-72 rounded-full bg-blue-500/15 blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-16 -left-16 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none" />
+              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Wallet className="h-5 w-5 text-blue-200" />
-                    <span className="text-blue-200 text-sm font-medium">New Life Clinic — Finance</span>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-cyan-300 border border-cyan-400/30 flex items-center gap-1.5 backdrop-blur-md">
+                      <Wallet className="h-3.5 w-3.5 text-cyan-400" /> New Life Clinic — Finance
+                    </span>
                   </div>
-                  <h1 className="text-2xl md:text-3xl font-black">Billing Dashboard</h1>
-                  <p className="text-blue-200 text-sm mt-1 max-w-lg">
+                  <h1
+                    className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white !text-white drop-shadow-sm"
+                    style={{ color: '#ffffff' }}
+                  >
+                    Billing Dashboard
+                  </h1>
+                  <p
+                    className="text-slate-300 text-sm sm:text-base mt-1.5 max-w-lg font-medium"
+                    style={{ color: '#cbd5e1' }}
+                  >
                     Comprehensive overview of your clinic's financial performance and revenue analytics
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2.5">
                   <Button size="sm" onClick={() => navigate('/app/billing/invoices/new')}
-                    className="bg-white text-indigo-700 hover:bg-blue-50 font-semibold shadow-lg">
-                    <Plus className="h-3.5 w-3.5 mr-1.5" /> New Invoice
+                    className="bg-white hover:bg-slate-100 text-slate-900 font-bold px-4 py-2.5 h-auto rounded-xl shadow-lg transition-all active:scale-95 gap-1.5">
+                    <Plus className="h-4 w-4 text-indigo-600" /> New Invoice
                   </Button>
                   <Button size="sm" variant="secondary" onClick={() => fetchStats(startDate, endDate, true)} disabled={refreshing}
-                    className="bg-white/20 hover:bg-white/30 text-white border-white/30 backdrop-blur-sm">
-                    <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${refreshing ? 'animate-spin' : ''}`} />
+                    className="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold px-4 py-2.5 h-auto rounded-xl backdrop-blur-md transition-all active:scale-95 gap-1.5">
+                    <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
                     {refreshing ? 'Refreshing…' : 'Refresh'}
                   </Button>
                 </div>
@@ -408,25 +415,63 @@ const BillingDashboard: React.FC = () => {
               <>
                 {/* ── Stat Cards ─────────────────────────────────────────────── */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <StatCard title="Total Revenue"      value={fmtCurrency(stats.totalRevenue)}      icon={<DollarSign className="h-5 w-5 text-white" />}     bg="bg-gradient-to-br from-blue-600 to-indigo-700"   trend={12}  sub="All-time earnings"          to="/app/billing/invoices?status=paid" />
-                  <StatCard title="Outstanding"        value={fmtCurrency(stats.outstandingAmount)} icon={<Clock className="h-5 w-5 text-white" />}           bg="bg-gradient-to-br from-violet-600 to-purple-700"  trend={-5}  sub="Pending payments"           to="/app/billing/invoices?status=overdue" />
-                  <StatCard title="Paid Invoices"      value={stats.invoicesCount.paid}             icon={<CheckCircle2 className="h-5 w-5 text-white" />}    bg="bg-gradient-to-br from-emerald-500 to-teal-600"   trend={8}   sub="Successfully completed" />
-                  <StatCard title="Overdue Invoices"   value={stats.invoicesCount.overdue}          icon={<AlertCircle className="h-5 w-5 text-white" />}     bg="bg-gradient-to-br from-orange-500 to-red-600"     trend={-2}  sub="Requires attention" />
+                  <StatCard
+                    title="Total Revenue"
+                    value={fmtCurrency(stats.totalRevenue)}
+                    icon={<DollarSign className="h-5 w-5" />}
+                    accent="from-blue-600 to-indigo-500"
+                    iconBg="bg-blue-50 dark:bg-blue-950/60"
+                    iconColor="text-blue-600 dark:text-blue-400"
+                    trend={12}
+                    sub="All-time earnings"
+                    to="/app/billing/invoices?status=paid"
+                  />
+                  <StatCard
+                    title="Outstanding"
+                    value={fmtCurrency(stats.outstandingAmount)}
+                    icon={<Clock className="h-5 w-5" />}
+                    accent="from-amber-500 to-orange-400"
+                    iconBg="bg-amber-50 dark:bg-amber-950/60"
+                    iconColor="text-amber-600 dark:text-amber-400"
+                    trend={-5}
+                    sub="Pending payments"
+                    to="/app/billing/invoices?status=overdue"
+                  />
+                  <StatCard
+                    title="Paid Invoices"
+                    value={stats.invoicesCount.paid}
+                    icon={<CheckCircle2 className="h-5 w-5" />}
+                    accent="from-emerald-500 to-teal-400"
+                    iconBg="bg-emerald-50 dark:bg-emerald-950/60"
+                    iconColor="text-emerald-600 dark:text-emerald-400"
+                    trend={8}
+                    sub="Successfully completed"
+                  />
+                  <StatCard
+                    title="Overdue Invoices"
+                    value={stats.invoicesCount.overdue}
+                    icon={<AlertCircle className="h-5 w-5" />}
+                    accent="from-rose-500 to-red-500"
+                    iconBg="bg-rose-50 dark:bg-rose-950/60"
+                    iconColor="text-rose-600 dark:text-rose-400"
+                    trend={-2}
+                    sub="Requires attention"
+                  />
                 </div>
 
                 {/* ── KPI Strip ──────────────────────────────────────────────── */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {[
-                    { label: 'Collection Rate',  value: `${collectionRate}%`,                 icon: <ShieldCheck className="h-4 w-4 text-emerald-600" />, bg: 'bg-emerald-50', text: 'text-emerald-700' },
-                    { label: 'Total Invoices',   value: totalInvoices,                         icon: <Receipt className="h-4 w-4 text-blue-600" />,       bg: 'bg-blue-50',    text: 'text-blue-700' },
-                    { label: 'Pending Invoices', value: stats.invoicesCount.pending,           icon: <Activity className="h-4 w-4 text-amber-600" />,     bg: 'bg-amber-50',   text: 'text-amber-700' },
-                    { label: 'Partial Payments', value: stats.invoicesCount.partial,           icon: <Banknote className="h-4 w-4 text-violet-600" />,    bg: 'bg-violet-50',  text: 'text-violet-700' },
-                  ].map(({ label, value, icon, bg, text }) => (
-                    <div key={label} className={`flex items-center gap-3 p-4 rounded-xl ${bg} border border-transparent`}>
-                      <div className="p-2 bg-white rounded-lg shadow-sm">{icon}</div>
+                    { label: 'Collection Rate',  value: `${collectionRate}%`,                 icon: <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />, bg: 'bg-emerald-50/70 dark:bg-emerald-950/30', border: 'border-emerald-200/50 dark:border-emerald-800/40', text: 'text-emerald-700 dark:text-emerald-300' },
+                    { label: 'Total Invoices',   value: totalInvoices,                         icon: <Receipt className="h-4 w-4 text-blue-600 dark:text-blue-400" />,       bg: 'bg-blue-50/70 dark:bg-blue-950/30',       border: 'border-blue-200/50 dark:border-blue-800/40',       text: 'text-blue-700 dark:text-blue-300' },
+                    { label: 'Pending Invoices', value: stats.invoicesCount.pending,           icon: <Activity className="h-4 w-4 text-amber-600 dark:text-amber-400" />,     bg: 'bg-amber-50/70 dark:bg-amber-950/30',     border: 'border-amber-200/50 dark:border-amber-800/40',     text: 'text-amber-700 dark:text-amber-300' },
+                    { label: 'Partial Payments', value: stats.invoicesCount.partial,           icon: <Banknote className="h-4 w-4 text-violet-600 dark:text-violet-400" />,    bg: 'bg-violet-50/70 dark:bg-violet-950/30',   border: 'border-violet-200/50 dark:border-violet-800/40',   text: 'text-violet-700 dark:text-violet-300' },
+                  ].map(({ label, value, icon, bg, border, text }) => (
+                    <div key={label} className={`flex items-center gap-3.5 p-4 rounded-2xl ${bg} border ${border} shadow-xs`}>
+                      <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-100 dark:border-slate-800">{icon}</div>
                       <div>
-                        <p className="text-xs text-gray-500 font-medium">{label}</p>
-                        <p className={`text-xl font-black ${text}`}>{value}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">{label}</p>
+                        <p className={`text-xl font-black ${text} mt-0.5`}>{value}</p>
                       </div>
                     </div>
                   ))}

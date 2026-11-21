@@ -79,41 +79,42 @@ const BarTooltip = ({ active, payload, label }: any) => {
 
 // ─── Stat Card ────────────────────────────────────────────────────────────────
 const StatCard: React.FC<{
-  title: string; value: string; icon: React.ReactNode; bg: string;
+  title: string; value: string; icon: React.ReactNode;
+  accent: string; iconBg: string; iconColor: string;
   sub?: string; trend?: number; badge?: string;
-}> = ({ title, value, icon, bg, sub, trend, badge }) => (
-  <Card className={`${bg} border-0 shadow-lg overflow-hidden`}>
-    <CardContent className="p-5 relative">
-      <div className="absolute top-0 right-0 w-28 h-28 rounded-full bg-white/10 -translate-y-10 translate-x-10" />
-      <div className="relative">
-        <div className="flex items-start justify-between mb-3">
-          <div className="p-2.5 bg-white/20 rounded-xl">{icon}</div>
-          {trend !== undefined && (
-            <span className={`inline-flex items-center gap-0.5 px-2 py-1 rounded-full text-xs font-bold ${trend >= 0 ? 'bg-emerald-500/80' : 'bg-red-500/80'} text-white`}>
-              {trend >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-              {Math.abs(trend)}%
-            </span>
-          )}
-          {badge && <span className="text-xs font-semibold text-white/70 bg-white/20 px-2 py-1 rounded-full">{badge}</span>}
-        </div>
-        <p className="text-white/75 text-xs font-semibold uppercase tracking-wider">{title}</p>
-        <p className="text-white text-xl font-black mt-0.5 leading-tight">{value}</p>
-        {sub && <p className="text-white/60 text-xs mt-1">{sub}</p>}
+}> = ({ title, value, icon, accent, iconBg, iconColor, sub, trend, badge }) => (
+  <div className="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+    <div className={`absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r ${accent}`} />
+    <div className="flex items-start justify-between relative">
+      <div className="flex-1 min-w-0 pr-3">
+        <p className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">{title}</p>
+        <p className="text-slate-900 dark:text-white text-2xl font-black mt-2 tracking-tight leading-tight">{value}</p>
+        {sub && <p className="text-slate-500 dark:text-slate-400 text-xs mt-1.5 font-medium">{sub}</p>}
       </div>
-    </CardContent>
-  </Card>
+      <div className="flex flex-col items-end gap-2">
+        <div className={`p-2.5 rounded-xl ${iconBg} ${iconColor} border border-slate-100 dark:border-slate-800 shadow-xs group-hover:scale-110 transition-transform`}>{icon}</div>
+        {trend !== undefined && (
+          <span className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-bold ${trend >= 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-400'}`}>
+            {trend >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+            {Math.abs(trend)}%
+          </span>
+        )}
+        {badge && <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">{badge}</span>}
+      </div>
+    </div>
+  </div>
 );
 
 // ─── KPI Tile ─────────────────────────────────────────────────────────────────
 const KpiTile: React.FC<{ label: string; value: string; sub?: string; color: string; icon: React.ReactNode }> = ({
   label, value, sub, color, icon
 }) => (
-  <div className={`flex items-center gap-4 p-4 rounded-xl border bg-white shadow-sm`}>
-    <div className={`p-3 rounded-xl ${color}`}>{icon}</div>
+  <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md transition-all">
+    <div className={`p-3 rounded-xl ${color} shadow-xs`}>{icon}</div>
     <div>
-      <p className="text-xs text-gray-500 font-medium">{label}</p>
-      <p className="text-xl font-black text-gray-900 leading-tight">{value}</p>
-      {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
+      <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">{label}</p>
+      <p className="text-xl font-black text-slate-900 dark:text-white leading-tight mt-0.5">{value}</p>
+      {sub && <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{sub}</p>}
     </div>
   </div>
 );
@@ -285,41 +286,51 @@ const StandardFinancialReport: React.FC = () => {
     <div className="space-y-6 p-6 max-w-7xl mx-auto">
 
       {/* ── Hero Header ─────────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-cyan-800 p-6 text-white shadow-xl">
-        <div className="absolute -top-12 -right-12 h-56 w-56 rounded-full bg-white/5" />
-        <div className="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-white/5" />
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-teal-950 to-slate-900 p-6 sm:p-8 text-white shadow-2xl border border-teal-500/20">
+        <div className="absolute -top-16 -right-16 h-72 w-72 rounded-full bg-teal-500/15 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-16 -left-16 h-72 w-72 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none" />
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <BarChart3 className="h-5 w-5 text-emerald-200" />
-              <span className="text-emerald-200 text-sm font-medium">New Life Clinic — Finance</span>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-400/30 flex items-center gap-1.5 backdrop-blur-md">
+                <BarChart3 className="h-3.5 w-3.5 text-teal-400" /> New Life Clinic — Finance
+              </span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-black">Standard Financial Report</h1>
-            <p className="text-emerald-200 text-sm mt-1">
+            <h1
+              className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white !text-white drop-shadow-sm"
+              style={{ color: '#ffffff' }}
+            >
+              Standard Financial Report
+            </h1>
+            <p
+              className="text-slate-300 text-sm sm:text-base mt-1.5 font-medium"
+              style={{ color: '#cbd5e1' }}
+            >
               Comprehensive financial analysis and performance metrics
             </p>
-            <p className="text-emerald-300/70 text-xs mt-1">
-              {format(startDate, 'MMM d, yyyy')} – {format(endDate, 'MMM d, yyyy')}
-            </p>
-            {showEthiopianCalendar && (
-              <p className="text-emerald-200/90 text-xs mt-0.5 flex items-center gap-1">
-                <span className="opacity-80">የቀን አቆጣጠር:</span>
-                {gregorianToEthiopian(startDate).formatted} – {gregorianToEthiopian(endDate).formatted}
-              </p>
-            )}
+            <div className="mt-3 flex flex-wrap items-center gap-2.5 text-xs text-slate-300 font-medium">
+              <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10">
+                Gregorian: <strong className="text-white">{format(startDate, 'MMM d, yyyy')} – {format(endDate, 'MMM d, yyyy')}</strong>
+              </span>
+              {showEthiopianCalendar && (
+                <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10">
+                  የቀን አቆጣጠር: <strong className="text-white">{gregorianToEthiopian(startDate).formatted} – {gregorianToEthiopian(endDate).formatted}</strong>
+                </span>
+              )}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             <Button size="sm" onClick={() => downloadReport('pdf')} disabled={loading}
-              className="bg-white text-emerald-700 hover:bg-emerald-50 font-semibold shadow-lg">
-              <Download className="h-3.5 w-3.5 mr-1.5" /> PDF Report
+              className="bg-white hover:bg-slate-100 text-slate-900 font-bold px-4 py-2.5 h-auto rounded-xl shadow-lg transition-all active:scale-95 gap-1.5">
+              <Download className="h-4 w-4 text-teal-600" /> PDF Report
             </Button>
             <Button size="sm" variant="secondary" onClick={() => downloadReport('csv')} disabled={loading}
-              className="bg-white/20 hover:bg-white/30 text-white border-white/30 backdrop-blur-sm">
-              <Download className="h-3.5 w-3.5 mr-1.5" /> CSV
+              className="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold px-4 py-2.5 h-auto rounded-xl backdrop-blur-md transition-all active:scale-95 gap-1.5">
+              <Download className="h-4 w-4" /> CSV
             </Button>
             <Button size="sm" variant="secondary" onClick={fetchData} disabled={loading}
-              className="bg-white/20 hover:bg-white/30 text-white border-white/30 backdrop-blur-sm">
-              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
+              className="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold px-4 py-2.5 h-auto rounded-xl backdrop-blur-md transition-all active:scale-95 gap-1.5">
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               {loading ? 'Loading…' : 'Refresh'}
             </Button>
           </div>
@@ -425,10 +436,42 @@ const StandardFinancialReport: React.FC = () => {
           <div>
             <SectionHeader icon={<TrendingUp className="h-5 w-5 text-emerald-600" />} title="Executive Summary" sub="High-level financial overview for the selected period" />
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <StatCard title="Total Revenue" value={fmtCurrency(fs.totalInvoiced ?? fs.totalRevenue)} icon={<DollarSign className="h-5 w-5 text-white" />} bg="bg-gradient-to-br from-blue-600 to-indigo-700" sub="Total invoiced amount" />
-              <StatCard title="Collections" value={fmtCurrency(fs.totalCollections)} icon={<CheckCircle2 className="h-5 w-5 text-white" />} bg="bg-gradient-to-br from-emerald-500 to-teal-600" sub="Total collections in period" />
-              <StatCard title="Outstanding" value={fmtCurrency(fs.totalOutstanding)} icon={<Clock className="h-5 w-5 text-white" />} bg="bg-gradient-to-br from-amber-500 to-orange-600" sub="Pending collection" />
-              <StatCard title="Overdue" value={fmtCurrency(fs.totalOverdue)} icon={<AlertTriangle className="h-5 w-5 text-white" />} bg="bg-gradient-to-br from-red-500 to-rose-700" sub="Requires attention" />
+              <StatCard
+                title="Total Revenue"
+                value={fmtCurrency(fs.totalInvoiced ?? fs.totalRevenue)}
+                icon={<DollarSign className="h-5 w-5" />}
+                accent="from-blue-600 to-indigo-500"
+                iconBg="bg-blue-50 dark:bg-blue-950/60"
+                iconColor="text-blue-600 dark:text-blue-400"
+                sub="Total invoiced amount"
+              />
+              <StatCard
+                title="Collections"
+                value={fmtCurrency(fs.totalCollections)}
+                icon={<CheckCircle2 className="h-5 w-5" />}
+                accent="from-emerald-500 to-teal-400"
+                iconBg="bg-emerald-50 dark:bg-emerald-950/60"
+                iconColor="text-emerald-600 dark:text-emerald-400"
+                sub="Total collections in period"
+              />
+              <StatCard
+                title="Outstanding"
+                value={fmtCurrency(fs.totalOutstanding)}
+                icon={<Clock className="h-5 w-5" />}
+                accent="from-amber-500 to-orange-400"
+                iconBg="bg-amber-50 dark:bg-amber-950/60"
+                iconColor="text-amber-600 dark:text-amber-400"
+                sub="Pending collection"
+              />
+              <StatCard
+                title="Overdue"
+                value={fmtCurrency(fs.totalOverdue)}
+                icon={<AlertTriangle className="h-5 w-5" />}
+                accent="from-rose-500 to-red-500"
+                iconBg="bg-rose-50 dark:bg-rose-950/60"
+                iconColor="text-rose-600 dark:text-rose-400"
+                sub="Requires attention"
+              />
             </div>
           </div>
 

@@ -390,20 +390,23 @@ const DetailedBillingReport: React.FC = () => {
           {/* Summary Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: 'Total Revenue',   value: fmtCurrency(reportData.summary.totalRevenue),    icon: <DollarSign className="h-5 w-5 text-white" />,   bg: 'bg-gradient-to-br from-blue-600 to-indigo-700' },
-              { label: 'Total Paid',      value: fmtCurrency(reportData.summary.totalPaid),        icon: <CheckCircle2 className="h-5 w-5 text-white" />, bg: 'bg-gradient-to-br from-emerald-500 to-teal-600' },
-              { label: 'Outstanding',     value: fmtCurrency(reportData.summary.totalOutstanding), icon: <Clock className="h-5 w-5 text-white" />,        bg: 'bg-gradient-to-br from-amber-500 to-orange-600' },
-              { label: 'Total Invoices',  value: reportData.summary.totalInvoices,                 icon: <FileText className="h-5 w-5 text-white" />,     bg: 'bg-gradient-to-br from-violet-600 to-purple-700' },
-            ].map(({ label, value, icon, bg }) => (
-              <Card key={label} className={`${bg} border-0 shadow-md`}>
-                <CardContent className="p-4 flex items-center gap-3">
-                  <div className="p-2.5 bg-white/20 rounded-xl">{icon}</div>
+              { label: 'Total Revenue',   value: fmtCurrency(reportData.summary.totalRevenue),    icon: <DollarSign className="h-5 w-5" />,   accent: 'from-blue-600 to-indigo-500',   iconBg: 'bg-blue-50 dark:bg-blue-950/60',   iconColor: 'text-blue-600 dark:text-blue-400' },
+              { label: 'Total Paid',      value: fmtCurrency(reportData.summary.totalPaid),        icon: <CheckCircle2 className="h-5 w-5" />, accent: 'from-emerald-500 to-teal-400',  iconBg: 'bg-emerald-50 dark:bg-emerald-950/60', iconColor: 'text-emerald-600 dark:text-emerald-400' },
+              { label: 'Outstanding',     value: fmtCurrency(reportData.summary.totalOutstanding), icon: <Clock className="h-5 w-5" />,        accent: 'from-amber-500 to-orange-400',  iconBg: 'bg-amber-50 dark:bg-amber-950/60',  iconColor: 'text-amber-600 dark:text-amber-400' },
+              { label: 'Total Invoices',  value: reportData.summary.totalInvoices,                 icon: <FileText className="h-5 w-5" />,     accent: 'from-violet-600 to-purple-500', iconBg: 'bg-violet-50 dark:bg-violet-950/60', iconColor: 'text-violet-600 dark:text-violet-400' },
+            ].map(({ label, value, icon, accent, iconBg, iconColor }) => (
+              <div key={label} className="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                <div className={`absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r ${accent}`} />
+                <div className="flex items-start justify-between relative">
                   <div>
-                    <p className="text-white/80 text-xs font-medium">{label}</p>
-                    <p className="text-white font-black text-lg leading-tight">{value}</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">{label}</p>
+                    <p className="text-slate-900 dark:text-white font-black text-xl tracking-tight leading-tight mt-2">{value}</p>
                   </div>
-                </CardContent>
-              </Card>
+                  <div className={`p-2.5 rounded-xl ${iconBg} ${iconColor} border border-slate-100 dark:border-slate-800 shadow-xs group-hover:scale-110 transition-transform`}>
+                    {icon}
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
 
