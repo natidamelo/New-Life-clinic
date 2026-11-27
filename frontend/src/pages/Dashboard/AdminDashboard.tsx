@@ -189,8 +189,8 @@ const LiveClock: React.FC = () => {
     return () => clearInterval(id);
   }, []);
   return (
-    <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-cyan-400 bg-cyan-950/40 border border-cyan-800/40 px-3 py-1.5 rounded-full shadow-inner">
-      <Clock className="h-3.5 w-3.5 text-cyan-400 animate-spin-slow" />
+    <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-violet-300 bg-indigo-950/50 border border-indigo-700/40 px-3 py-1.5 rounded-full shadow-inner">
+      <Clock className="h-3.5 w-3.5 text-violet-400 animate-spin-slow" />
       <span>{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
     </div>
   );
@@ -270,9 +270,9 @@ const AdminDashboard: React.FC = () => {
         icon: '⚡',
         style: {
           borderRadius: '12px',
-          background: '#0c192c',
-          color: '#38bdf8',
-          border: '1px solid #0284c7',
+          background: '#120b2e',
+          color: '#a78bfa',
+          border: '1px solid #6366f1',
         }
       });
     }, 600);
@@ -347,16 +347,16 @@ const AdminDashboard: React.FC = () => {
         {/* ═══════════════════════════════════════════════════════════════════════
             1. HIGH-TECH COMMAND CENTER HERO BANNER
         ═══════════════════════════════════════════════════════════════════════ */}
-        <div className="relative overflow-hidden rounded-3xl p-6 md:p-8 text-white shadow-2xl transition-all duration-300 border border-cyan-500/20"
+        <div className="relative overflow-hidden rounded-3xl p-6 md:p-8 text-white shadow-2xl transition-all duration-300 border border-indigo-500/30"
           style={{
-            background: 'linear-gradient(135deg, #061124 0%, #0c1a32 45%, #081226 100%)',
-            boxShadow: '0 20px 50px -10px rgba(2,132,199,0.25), inset 0 1px 0 rgba(255,255,255,0.1)'
+            background: 'linear-gradient(135deg, #0f0526 0%, #1a0d3d 30%, #0d1b3d 60%, #0a1628 100%)',
+            boxShadow: '0 25px 60px -15px rgba(99,102,241,0.3), inset 0 1px 0 rgba(255,255,255,0.08)'
           }}
         >
           {/* Neon background blur orbs */}
-          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
-          <div className="absolute top-1/2 left-1/3 h-40 w-40 rounded-full bg-indigo-500/10 blur-2xl pointer-events-none" />
+          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-violet-500/20 blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-indigo-600/20 blur-3xl pointer-events-none" />
+          <div className="absolute top-1/2 left-1/3 h-40 w-40 rounded-full bg-fuchsia-500/10 blur-2xl pointer-events-none" />
 
           {/* SVG Animated ECG Rhythm Line in background */}
           <div className="absolute inset-x-0 bottom-0 h-16 opacity-20 pointer-events-none overflow-hidden">
@@ -364,7 +364,7 @@ const AdminDashboard: React.FC = () => {
               <path
                 d="M0,30 L200,30 L210,10 L220,50 L230,20 L240,35 L250,30 L500,30 L510,5 L520,55 L530,15 L540,40 L550,30 L800,30 L810,12 L820,52 L830,18 L840,36 L850,30 L1200,30"
                 fill="none"
-                stroke="#38bdf8"
+                stroke="#818cf8"
                 strokeWidth="2"
                 strokeDasharray="8 4"
               />
@@ -378,8 +378,8 @@ const AdminDashboard: React.FC = () => {
                   <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
                   Live Clinical Ops
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-cyan-200 border border-white/10">
-                  <Sparkles className="h-3 w-3 text-cyan-400" />
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-violet-200 border border-white/10">
+                  <Sparkles className="h-3 w-3 text-violet-300" />
                   Natan Clinic Central Hub
                 </span>
               </div>
@@ -389,13 +389,13 @@ const AdminDashboard: React.FC = () => {
                 style={{ color: '#ffffff' }}
               >
                 Healthcare Command Center
-                <span className="hidden sm:inline-block text-cyan-400 font-light text-2xl">•</span>
-                <span className="text-cyan-300 text-xl md:text-2xl font-medium">
+                <span className="hidden sm:inline-block text-violet-400 font-light text-2xl">•</span>
+                <span className="text-indigo-300 text-xl md:text-2xl font-medium">
                   {user?.firstName || 'Admin'}
                 </span>
               </h1>
 
-              <p className="text-cyan-100/70 text-xs md:text-sm max-w-2xl leading-relaxed">
+              <p className="text-indigo-100/60 text-xs md:text-sm max-w-2xl leading-relaxed">
                 Real-time clinical telemetry, triage queues, physician availability, and departmental workload.
               </p>
             </div>
@@ -403,7 +403,7 @@ const AdminDashboard: React.FC = () => {
             <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-3 shrink-0">
               <div className="flex items-center gap-2.5">
                 <LiveClock />
-                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   99.9% Uptime
                 </span>
@@ -414,9 +414,9 @@ const AdminDashboard: React.FC = () => {
                   size="sm"
                   onClick={handleRefresh}
                   disabled={refreshing}
-                  className="rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 backdrop-blur-md text-xs font-semibold shadow-sm transition-all"
+                  className="rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 backdrop-blur-md text-xs font-semibold shadow-sm transition-all"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${refreshing ? 'animate-spin text-cyan-400' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${refreshing ? 'animate-spin text-indigo-300' : ''}`} />
                   {refreshing ? 'Synchronizing…' : 'Sync Live Data'}
                 </Button>
                 <Button
@@ -434,14 +434,14 @@ const AdminDashboard: React.FC = () => {
           </div>
 
           {/* Quick Date & Shift Strip */}
-          <div className="relative z-10 mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between text-xs text-cyan-200/80 gap-3">
+          <div className="relative z-10 mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between text-xs text-indigo-200/70 gap-3">
             <div className="flex items-center gap-2">
-              <Calendar className="h-3.5 w-3.5 text-cyan-400" />
+              <Calendar className="h-3.5 w-3.5 text-violet-400" />
               <span>{todayStr}</span>
             </div>
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+                <span className="h-2 w-2 rounded-full bg-violet-400 animate-pulse" />
                 Shift: Day Operations (08:00 – 20:00)
               </span>
               <span className="hidden sm:inline text-white/30">•</span>
@@ -456,10 +456,10 @@ const AdminDashboard: React.FC = () => {
         <div>
           <div className="flex items-center justify-between mb-3 px-1">
             <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <Radio className="h-4 w-4 text-cyan-500 animate-pulse" />
+              <Radio className="h-4 w-4 text-violet-500 animate-pulse" />
               Clinical Telemetry & Station Metrics
             </h2>
-            <span className="text-[11px] font-semibold text-cyan-500 bg-cyan-500/10 px-2.5 py-0.5 rounded-full border border-cyan-500/20">
+            <span className="text-[11px] font-semibold text-violet-500 bg-violet-500/10 px-2.5 py-0.5 rounded-full border border-violet-500/20">
               Live Monitor
             </span>
           </div>
@@ -678,7 +678,7 @@ const AdminDashboard: React.FC = () => {
         <div className="rounded-3xl border border-border/80 bg-card/50 backdrop-blur-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <Zap className="h-4 w-4 text-amber-500" />
+              <Zap className="h-4 w-4 text-violet-500" />
               Fast Command Launcher
             </h2>
             <span className="text-xs text-muted-foreground font-medium">Quick One-Click Access</span>
@@ -736,7 +736,7 @@ const AdminDashboard: React.FC = () => {
           <div className="lg:col-span-2 rounded-3xl border border-border/80 bg-card/60 backdrop-blur-xl p-6 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                <Activity className="h-4 w-4 text-cyan-500" />
+                <Activity className="h-4 w-4 text-violet-500" />
                 Live Clinical Operations Feed
               </h2>
 
@@ -830,7 +830,7 @@ const AdminDashboard: React.FC = () => {
               disabled={diagnosticsRunning}
               variant="outline"
               size="sm"
-              className="w-full rounded-xl text-xs font-semibold border-cyan-500/30 hover:bg-cyan-500/10 text-cyan-600 dark:text-cyan-400"
+              className="w-full rounded-xl text-xs font-semibold border-violet-500/30 hover:bg-violet-500/10 text-violet-600 dark:text-violet-400"
             >
               <Cpu className={`h-3.5 w-3.5 mr-1.5 ${diagnosticsRunning ? 'animate-spin' : ''}`} />
               {diagnosticsRunning ? 'Running Diagnostic Sweep…' : 'Run Diagnostics Sweep'}

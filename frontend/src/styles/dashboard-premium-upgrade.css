@@ -1,0 +1,1028 @@
+/* ============================================================================
+   CLINIC NEW LIFE — PREMIUM DASHBOARD UPGRADE STYLESHEET
+   ----------------------------------------------------------------------------
+   High-craft glassmorphism, deep indigo-purple command center surfaces,
+   electric violet-blue accents with subtle cyan sparkle highlights,
+   tabular telemetry typography, and full light/dark mode support.
+   ============================================================================ */
+
+/* ============================================================================
+   1. NEW PREMIUM COLOR PALETTE VARIABLES
+   ============================================================================ */
+
+:root {
+  /* Hero Gradient Stops: Deep Indigo-to-Purple (richer than plain navy) */
+  --premium-hero-start: #0f0526;
+  --premium-hero-mid: #1a0d3d;
+  --premium-hero-end: #0a1628;
+  --premium-hero-gradient: linear-gradient(
+    135deg,
+    var(--premium-hero-start) 0%,
+    var(--premium-hero-mid) 48%,
+    var(--premium-hero-end) 100%
+  );
+  --premium-hero-border: rgba(167, 139, 250, 0.28);
+  --premium-hero-shadow:
+    0 24px 60px -12px rgba(79, 70, 229, 0.34),
+    0 12px 28px -8px rgba(15, 5, 38, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  /* Primary Accent: Vivid Electric Violet-Blue + Cyan Sparkle Highlights */
+  --premium-accent: #818cf8;
+  --premium-accent-bright: #a78bfa;
+  --premium-accent-deep: #6366f1;
+  --premium-accent-gradient: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%);
+  --premium-sparkle-cyan: #22d3ee;
+  --premium-sparkle-glow: rgba(34, 211, 238, 0.35);
+  --premium-accent-tint: rgba(129, 140, 248, 0.12);
+  --premium-accent-border: rgba(129, 140, 248, 0.28);
+  --premium-accent-glow: rgba(129, 140, 248, 0.28);
+
+  /* Success Palette: Richer Emerald-Teal */
+  --premium-success-start: #34d399;
+  --premium-success-end: #2dd4bf;
+  --premium-success-gradient: linear-gradient(135deg, #34d399 0%, #2dd4bf 100%);
+  --premium-success-tint: rgba(52, 211, 153, 0.12);
+  --premium-success-border: rgba(45, 212, 191, 0.32);
+  --premium-success-glow: rgba(52, 211, 153, 0.36);
+
+  /* Glassmorphism Surfaces (Light Mode) */
+  --premium-glass-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(245, 243, 255, 0.72) 100%
+  );
+  --premium-glass-hover-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(238, 242, 255, 0.88) 100%
+  );
+  --premium-glass-border: rgba(129, 140, 248, 0.22);
+  --premium-glass-border-hover: rgba(129, 140, 248, 0.48);
+  --premium-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --premium-glass-shadow:
+    0 10px 30px -10px rgba(67, 56, 202, 0.12),
+    0 4px 12px -4px rgba(15, 23, 42, 0.06);
+  --premium-glass-shadow-hover:
+    0 20px 40px -12px rgba(99, 102, 241, 0.24),
+    0 8px 18px -6px rgba(15, 23, 42, 0.1);
+
+  /* Telemetry Dark Glass Surfaces (Light & Dark Contexts) */
+  --premium-telemetry-bg: linear-gradient(
+    145deg,
+    rgba(15, 5, 38, 0.94) 0%,
+    rgba(26, 13, 61, 0.9) 55%,
+    rgba(10, 22, 40, 0.95) 100%
+  );
+  --premium-telemetry-border: rgba(167, 139, 250, 0.28);
+  --premium-telemetry-border-hover: rgba(129, 140, 248, 0.56);
+  --premium-telemetry-shadow:
+    0 14px 34px -10px rgba(15, 5, 38, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  /* Activity Feed & System Health Row Surfaces */
+  --premium-row-bg: rgba(255, 255, 255, 0.68);
+  --premium-row-hover-bg: rgba(238, 242, 255, 0.85);
+  --premium-row-border: rgba(129, 140, 248, 0.16);
+  --premium-shimmer-color: rgba(255, 255, 255, 0.45);
+}
+
+.dark {
+  /* Hero Gradient Stops remain deep cosmic indigo-purple with richer glow */
+  --premium-hero-start: #0f0526;
+  --premium-hero-mid: #1a0d3d;
+  --premium-hero-end: #0a1628;
+  --premium-hero-border: rgba(167, 139, 250, 0.34);
+  --premium-hero-shadow:
+    0 26px 68px -12px rgba(129, 140, 248, 0.28),
+    0 12px 32px -8px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(196, 181, 253, 0.18);
+
+  /* Brighter electric violet-blue luminance on dark surfaces */
+  --premium-accent: #818cf8;
+  --premium-accent-bright: #a78bfa;
+  --premium-accent-tint: rgba(129, 140, 248, 0.16);
+  --premium-accent-border: rgba(167, 139, 250, 0.32);
+  --premium-accent-glow: rgba(167, 139, 250, 0.34);
+
+  /* Richer Emerald-Teal Glow in Dark Mode */
+  --premium-success-tint: rgba(52, 211, 153, 0.16);
+  --premium-success-border: rgba(45, 212, 191, 0.36);
+  --premium-success-glow: rgba(45, 212, 191, 0.45);
+
+  /* Glassmorphism Surfaces (Dark Mode) */
+  --premium-glass-bg: linear-gradient(
+    145deg,
+    rgba(22, 14, 48, 0.78) 0%,
+    rgba(13, 18, 40, 0.82) 100%
+  );
+  --premium-glass-hover-bg: linear-gradient(
+    145deg,
+    rgba(30, 19, 64, 0.88) 0%,
+    rgba(17, 24, 52, 0.92) 100%
+  );
+  --premium-glass-border: rgba(167, 139, 250, 0.22);
+  --premium-glass-border-hover: rgba(167, 139, 250, 0.52);
+  --premium-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --premium-glass-shadow:
+    0 12px 32px -10px rgba(0, 0, 0, 0.55),
+    0 2px 10px -2px rgba(129, 140, 248, 0.12);
+  --premium-glass-shadow-hover:
+    0 22px 46px -12px rgba(0, 0, 0, 0.68),
+    0 0 26px -4px rgba(129, 140, 248, 0.28);
+
+  /* Telemetry Dark Glass Surfaces (Dark Mode — Deeper Obsidian Indigo) */
+  --premium-telemetry-bg: linear-gradient(
+    145deg,
+    rgba(12, 5, 32, 0.96) 0%,
+    rgba(24, 11, 56, 0.94) 52%,
+    rgba(8, 17, 34, 0.97) 100%
+  );
+  --premium-telemetry-border: rgba(167, 139, 250, 0.3);
+  --premium-telemetry-border-hover: rgba(167, 139, 250, 0.62);
+  --premium-telemetry-shadow:
+    0 16px 38px -10px rgba(0, 0, 0, 0.65),
+    0 0 22px -6px rgba(129, 140, 248, 0.22),
+    inset 0 1px 0 rgba(196, 181, 253, 0.12);
+
+  /* Activity Feed & System Health Row Surfaces (Dark Mode) */
+  --premium-row-bg: rgba(19, 14, 42, 0.62);
+  --premium-row-hover-bg: rgba(34, 24, 72, 0.78);
+  --premium-row-border: rgba(167, 139, 250, 0.18);
+  --premium-shimmer-color: rgba(167, 139, 250, 0.16);
+}
+
+
+/* ============================================================================
+   2. KEYFRAME ANIMATIONS
+   ============================================================================ */
+
+/* Slow 15s color-cycle background-position shift for the hero command banner */
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Soft 2s infinite glow pulse for live status indicators and health dots */
+@keyframes glow-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 var(--pulse-glow-color, rgba(52, 211, 153, 0.65)),
+      0 0 8px 1px var(--pulse-glow-color, rgba(45, 212, 191, 0.45));
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.15);
+    box-shadow:
+      0 0 0 6px rgba(45, 212, 191, 0),
+      0 0 14px 3px var(--pulse-glow-color, rgba(45, 212, 191, 0.65));
+  }
+}
+
+/* Subtle diagonal glass sheen sweep triggered on card hover */
+@keyframes card-shimmer {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+/* Reusable animation helper classes */
+.status-dot-pulse {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.card-shimmer-hover {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-shimmer-hover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--premium-shimmer-color) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card-shimmer-hover:hover::after {
+  animation: card-shimmer 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+
+/* ============================================================================
+   3. GLASSMORPHISM ENHANCEMENT CLASSES
+   ============================================================================ */
+
+/* 3.1 Animated Gradient Command Center Hero */
+.dashboard-hero-premium {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  color: #ffffff;
+  background: linear-gradient(
+    130deg,
+    var(--premium-hero-start) 0%,
+    var(--premium-hero-mid) 34%,
+    #241154 52%,
+    var(--premium-hero-end) 80%,
+    #130933 100%
+  );
+  background-size: 240% 240%;
+  animation: gradient-shift 15s ease-in-out infinite alternate;
+  border: 1px solid var(--premium-hero-border);
+  box-shadow: var(--premium-hero-shadow);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.dashboard-hero-premium::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 88% 14%, rgba(167, 139, 250, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 12% 88%, rgba(34, 211, 238, 0.14) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dashboard-hero-premium > * {
+  position: relative;
+  z-index: 1;
+}
+
+.dark .dashboard-hero-premium {
+  border-color: var(--premium-hero-border);
+  box-shadow: var(--premium-hero-shadow);
+}
+
+.dark .dashboard-hero-premium::before {
+  background:
+    radial-gradient(circle at 88% 14%, rgba(167, 139, 250, 0.26) 0%, transparent 45%),
+    radial-gradient(circle at 12% 88%, rgba(34, 211, 238, 0.16) 0%, transparent 42%);
+}
+
+/* 3.2 Stat Card Premium — Tinted Glass + 24px Blur + Border Glow */
+.stat-card-premium {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  background: var(--premium-glass-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--premium-glass-border);
+  box-shadow:
+    var(--premium-glass-shadow),
+    var(--premium-glass-highlight);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    background 0.28s ease;
+}
+
+.stat-card-premium::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--premium-shimmer-color) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.stat-card-premium:hover {
+  transform: translateY(-3px);
+  background: var(--premium-glass-hover-bg);
+  border-color: var(--premium-glass-border-hover);
+  box-shadow:
+    0 10px 15px -3px rgba(99, 102, 241, 0.16),
+    0 4px 6px -4px rgba(129, 140, 248, 0.12),
+    0 0 0 1px rgba(129, 140, 248, 0.18),
+    var(--premium-glass-highlight);
+}
+
+.stat-card-premium:hover::after {
+  animation: card-shimmer 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dark .stat-card-premium {
+  background: var(--premium-glass-bg);
+  border-color: var(--premium-glass-border);
+  box-shadow:
+    var(--premium-glass-shadow),
+    var(--premium-glass-highlight);
+}
+
+.dark .stat-card-premium:hover {
+  background: var(--premium-glass-hover-bg);
+  border-color: var(--premium-glass-border-hover);
+  box-shadow:
+    0 16px 32px -8px rgba(0, 0, 0, 0.65),
+    0 0 22px -4px var(--premium-accent-glow),
+    var(--premium-glass-highlight);
+}
+
+/* 3.3 Telemetry Card Premium — Richer Dark Glass Telemetry Widgets */
+.telemetry-card-premium {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  color: #f8fafc;
+  background: var(--premium-telemetry-bg);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid var(--premium-telemetry-border);
+  box-shadow: var(--premium-telemetry-shadow);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.telemetry-card-premium::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(167, 139, 250, 0.65),
+    rgba(34, 211, 238, 0.45),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.telemetry-card-premium::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(167, 139, 250, 0.14) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.telemetry-card-premium:hover {
+  transform: translateY(-2px);
+  border-color: var(--premium-telemetry-border-hover);
+  box-shadow:
+    0 18px 42px -10px rgba(15, 5, 38, 0.58),
+    0 0 24px -4px rgba(129, 140, 248, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.telemetry-card-premium:hover::after {
+  animation: card-shimmer 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dark .telemetry-card-premium {
+  background: var(--premium-telemetry-bg);
+  border-color: var(--premium-telemetry-border);
+  box-shadow: var(--premium-telemetry-shadow);
+}
+
+.dark .telemetry-card-premium:hover {
+  border-color: var(--premium-telemetry-border-hover);
+  box-shadow:
+    0 20px 48px -12px rgba(0, 0, 0, 0.75),
+    0 0 28px -4px rgba(167, 139, 250, 0.34),
+    inset 0 1px 0 rgba(196, 181, 253, 0.2);
+}
+
+/* 3.4 Activity Feed Item — Subtle Left Border Accent + Hover Glow */
+.activity-feed-item {
+  position: relative;
+  border-radius: 1rem;
+  background: var(--premium-row-bg);
+  border: 1px solid var(--premium-row-border);
+  border-left: 3px solid var(--premium-accent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    transform 0.22s ease,
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.activity-feed-item:hover {
+  transform: translateX(3px);
+  background: var(--premium-row-hover-bg);
+  border-color: rgba(129, 140, 248, 0.34);
+  border-left-color: var(--premium-accent-bright);
+  box-shadow:
+    0 8px 22px -8px rgba(99, 102, 241, 0.22),
+    -2px 0 14px -2px rgba(129, 140, 248, 0.28);
+}
+
+.dark .activity-feed-item {
+  background: var(--premium-row-bg);
+  border-color: var(--premium-row-border);
+  border-left: 3px solid var(--premium-accent-bright);
+}
+
+.dark .activity-feed-item:hover {
+  background: var(--premium-row-hover-bg);
+  border-color: rgba(167, 139, 250, 0.38);
+  border-left-color: var(--premium-sparkle-cyan);
+  box-shadow:
+    0 10px 26px -8px rgba(0, 0, 0, 0.55),
+    -3px 0 16px -2px rgba(167, 139, 250, 0.34);
+}
+
+/* 3.5 Quick Action Premium — Glass Button with Hover Lift & Glow */
+.quick-action-premium {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--premium-glass-bg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--premium-glass-border);
+  box-shadow:
+    0 4px 14px -4px rgba(79, 70, 229, 0.1),
+    var(--premium-glass-highlight);
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.26s ease,
+    background 0.26s ease;
+}
+
+.quick-action-premium:hover {
+  transform: translateY(-4px);
+  background: var(--premium-glass-hover-bg);
+  border-color: var(--premium-glass-border-hover);
+  box-shadow:
+    0 14px 28px -8px rgba(99, 102, 241, 0.26),
+    0 0 18px -4px rgba(167, 139, 250, 0.28),
+    var(--premium-glass-highlight);
+}
+
+.quick-action-premium:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.dark .quick-action-premium {
+  background: rgba(24, 16, 52, 0.68);
+  border-color: rgba(167, 139, 250, 0.22);
+  box-shadow:
+    0 6px 18px -4px rgba(0, 0, 0, 0.45),
+    var(--premium-glass-highlight);
+}
+
+.dark .quick-action-premium:hover {
+  background: rgba(34, 23, 74, 0.88);
+  border-color: rgba(167, 139, 250, 0.54);
+  box-shadow:
+    0 16px 32px -8px rgba(0, 0, 0, 0.65),
+    0 0 22px -4px rgba(129, 140, 248, 0.36),
+    var(--premium-glass-highlight);
+}
+
+/* 3.6 Module Card Premium — Department Station Card with Gradient Border on Hover */
+.module-card-premium {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  background: var(--premium-glass-bg);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--premium-glass-border);
+  box-shadow:
+    var(--premium-glass-shadow),
+    var(--premium-glass-highlight);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+/* Gradient border ring masked cleanly around the rounded card on hover */
+.module-card-premium::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    #818cf8 0%,
+    #a78bfa 45%,
+    #22d3ee 75%,
+    #34d399 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.module-card-premium::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--premium-shimmer-color) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.module-card-premium:hover {
+  transform: translateY(-4px);
+  background: var(--premium-glass-hover-bg);
+  border-color: transparent;
+  box-shadow:
+    var(--premium-glass-shadow-hover),
+    0 0 24px -6px rgba(129, 140, 248, 0.3);
+}
+
+.module-card-premium:hover::before {
+  opacity: 1;
+}
+
+.module-card-premium:hover::after {
+  animation: card-shimmer 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dark .module-card-premium {
+  background: var(--premium-glass-bg);
+  border-color: var(--premium-glass-border);
+  box-shadow:
+    var(--premium-glass-shadow),
+    var(--premium-glass-highlight);
+}
+
+.dark .module-card-premium:hover {
+  background: var(--premium-glass-hover-bg);
+  border-color: transparent;
+  box-shadow:
+    0 24px 48px -12px rgba(0, 0, 0, 0.72),
+    0 0 28px -4px rgba(167, 139, 250, 0.35);
+}
+
+.dark .module-card-premium::before {
+  background: linear-gradient(
+    135deg,
+    #a78bfa 0%,
+    #818cf8 42%,
+    #22d3ee 78%,
+    #2dd4bf 100%
+  );
+}
+
+/* 3.7 System Health Item — Row with Glowing Status Indicator */
+.system-health-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.875rem;
+  background: var(--premium-row-bg);
+  border: 1px solid var(--premium-row-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
+}
+
+.system-health-item::before {
+  content: '';
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.625rem;
+  border-radius: 9999px;
+  background: var(--premium-success-gradient);
+  --pulse-glow-color: rgba(52, 211, 153, 0.65);
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+/* Allow hiding the pseudo-dot if a custom indicator element is already rendered */
+.system-health-item.has-custom-indicator::before {
+  display: none;
+}
+
+.system-health-item .status-indicator,
+.system-health-item [data-status-dot] {
+  background: var(--premium-success-gradient);
+  --pulse-glow-color: rgba(45, 212, 191, 0.65);
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.system-health-item:hover {
+  background: var(--premium-row-hover-bg);
+  border-color: var(--premium-success-border);
+  box-shadow: 0 6px 18px -6px rgba(45, 212, 191, 0.22);
+  transform: translateY(-1px);
+}
+
+.dark .system-health-item {
+  background: var(--premium-row-bg);
+  border-color: var(--premium-row-border);
+}
+
+.dark .system-health-item:hover {
+  background: var(--premium-row-hover-bg);
+  border-color: var(--premium-success-border);
+  box-shadow: 0 8px 22px -6px rgba(45, 212, 191, 0.28);
+}
+
+
+/* ============================================================================
+   4. TYPOGRAPHY HELPERS (WITH DARK MODE VARIANTS)
+   ============================================================================ */
+
+/* Left 3px gradient accent bar on section headers */
+.section-header-bar {
+  position: relative;
+  padding-left: 0.875rem;
+  display: flex;
+  align-items: center;
+}
+
+.section-header-bar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.125rem;
+  bottom: 0.125rem;
+  width: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    #818cf8 0%,
+    #a78bfa 55%,
+    #22d3ee 100%
+  );
+  box-shadow: 0 0 10px rgba(129, 140, 248, 0.45);
+}
+
+.dark .section-header-bar::before {
+  background: linear-gradient(
+    180deg,
+    #a78bfa 0%,
+    #818cf8 55%,
+    #22d3ee 100%
+  );
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.58);
+}
+
+/* Tabular high-impact stat numbers */
+.stat-number {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "cv05" 1;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: hsl(var(--foreground));
+}
+
+.dark .stat-number {
+  color: #f8fafc;
+  text-shadow: 0 2px 14px rgba(129, 140, 248, 0.18);
+}
+
+/* Crisp wide-tracked uppercase labels */
+.label-uppercase {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  font-size: 0.6875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.dark .label-uppercase {
+  color: rgba(196, 181, 253, 0.78);
+}
+
+
+/* ============================================================================
+   5. OVERRIDE EXISTING DASHBOARD HERO BANNER & COLORS
+   ----------------------------------------------------------------------------
+   Upgrades legacy dark navy hero banners (#061124 -> #0c1a32 -> #081226,
+   from-slate-950 / from-slate-900 / via-indigo-950) to the deep animated
+   indigo-purple palette (#0f0526 -> #1a0d3d -> #0a1628).
+   ============================================================================ */
+
+/* Target inline-styled dark navy heroes (raw hex & browser-serialized rgb()) */
+.rounded-3xl[style*="#061124"],
+.rounded-3xl[style*="061124"],
+.rounded-3xl[style*="0c1a32"],
+.rounded-3xl[style*="081226"],
+.rounded-3xl[style*="rgb(6, 17, 36)"],
+.rounded-3xl[style*="rgb(12, 26, 50)"],
+.rounded-3xl[style*="rgb(8, 18, 38)"],
+/* Target Tailwind navy/slate gradient hero banners */
+.rounded-3xl.text-white[class*="from-slate-950"],
+.rounded-3xl.text-white[class*="from-slate-900"],
+.rounded-3xl.text-white[class*="via-indigo-950"],
+.rounded-3xl.text-white[class*="border-cyan-500"],
+.dark-hero {
+  background: linear-gradient(
+    130deg,
+    var(--premium-hero-start) 0%,
+    var(--premium-hero-mid) 35%,
+    #251159 55%,
+    var(--premium-hero-end) 82%,
+    #140834 100%
+  ) !important;
+  background-size: 240% 240% !important;
+  animation: gradient-shift 15s ease-in-out infinite alternate !important;
+  border-color: var(--premium-hero-border) !important;
+  box-shadow: var(--premium-hero-shadow) !important;
+}
+
+.dark .rounded-3xl[style*="#061124"],
+.dark .rounded-3xl[style*="061124"],
+.dark .rounded-3xl[style*="0c1a32"],
+.dark .rounded-3xl[style*="081226"],
+.dark .rounded-3xl[style*="rgb(6, 17, 36)"],
+.dark .rounded-3xl[style*="rgb(12, 26, 50)"],
+.dark .rounded-3xl[style*="rgb(8, 18, 38)"],
+.dark .rounded-3xl.text-white[class*="from-slate-950"],
+.dark .rounded-3xl.text-white[class*="from-slate-900"],
+.dark .rounded-3xl.text-white[class*="via-indigo-950"],
+.dark .rounded-3xl.text-white[class*="border-cyan-500"],
+.dark .dark-hero {
+  background: linear-gradient(
+    130deg,
+    var(--premium-hero-start) 0%,
+    var(--premium-hero-mid) 35%,
+    #281261 55%,
+    var(--premium-hero-end) 82%,
+    #120730 100%
+  ) !important;
+  background-size: 240% 240% !important;
+  border-color: var(--premium-hero-border) !important;
+  box-shadow: var(--premium-hero-shadow) !important;
+}
+
+/* Shift ambient blur orbs inside hero banners from plain cyan/blue to electric violet */
+.rounded-3xl.text-white .bg-cyan-500\/15,
+.rounded-3xl.text-white .bg-blue-600\/15,
+.rounded-3xl.text-white .bg-blue-500\/15,
+.dashboard-hero-premium .bg-cyan-500\/15,
+.dashboard-hero-premium .bg-blue-600\/15 {
+  background-color: rgba(139, 92, 246, 0.22) !important;
+}
+
+/* Upgrade hero ECG waveform stroke from flat cyan to luminous electric violet-blue */
+.rounded-3xl.text-white svg path[stroke="#38bdf8"],
+.dashboard-hero-premium svg path[stroke="#38bdf8"] {
+  stroke: var(--premium-accent-bright) !important;
+}
+
+/* Enhance dark telemetry cards (from-slate-900/90 / dark:from-[#0a1528]) to deeper indigo glass */
+.rounded-2xl.text-white[class*="from-slate-900"],
+.dark .rounded-2xl.text-white[class*="from-[#0a1528]"] {
+  background-image: var(--premium-telemetry-bg) !important;
+  border-color: rgba(129, 140, 248, 0.32) !important;
+  box-shadow: var(--premium-telemetry-shadow) !important;
+}
+
+
+/* ============================================================================
+   6. OVERRIDE CYAN ACCENTS TO VIOLET/INDIGO IN DASHBOARD CONTEXT
+   ----------------------------------------------------------------------------
+   Scoped to dashboard containers (.space-y-7, .max-w-7xl, hero & premium cards)
+   so global semantic theme styles outside dashboards remain untouched.
+   ============================================================================ */
+
+/* 6.1 Text Cyan -> Electric Violet-Blue (#818cf8 / #a78bfa) */
+.space-y-7 .text-cyan-300,
+.max-w-7xl .text-cyan-300,
+.dashboard-hero-premium .text-cyan-300,
+.telemetry-card-premium .text-cyan-300,
+.rounded-3xl.text-white .text-cyan-300 {
+  color: #c4b5fd !important;
+}
+
+.space-y-7 .text-cyan-400,
+.max-w-7xl .text-cyan-400,
+.dashboard-hero-premium .text-cyan-400,
+.telemetry-card-premium .text-cyan-400,
+.rounded-3xl.text-white .text-cyan-400 {
+  color: var(--premium-accent-bright) !important;
+}
+
+.space-y-7 .text-cyan-500,
+.max-w-7xl .text-cyan-500,
+.stat-card-premium .text-cyan-500,
+.module-card-premium .text-cyan-500 {
+  color: var(--premium-accent) !important;
+}
+
+.space-y-7 .text-cyan-600,
+.max-w-7xl .text-cyan-600 {
+  color: var(--premium-accent-deep) !important;
+}
+
+.dark .space-y-7 .text-cyan-600,
+.dark .max-w-7xl .text-cyan-600,
+.dark .space-y-7 .dark\:text-cyan-400,
+.dark .max-w-7xl .dark\:text-cyan-400 {
+  color: var(--premium-accent-bright) !important;
+}
+
+.space-y-7 .text-cyan-100\/70,
+.max-w-7xl .text-cyan-100\/70,
+.rounded-3xl.text-white .text-cyan-100\/70 {
+  color: rgba(221, 214, 254, 0.78) !important;
+}
+
+.space-y-7 .text-cyan-200,
+.space-y-7 .text-cyan-200\/70,
+.space-y-7 .text-cyan-200\/80,
+.max-w-7xl .text-cyan-200,
+.max-w-7xl .text-cyan-200\/70,
+.max-w-7xl .text-cyan-200\/80 {
+  color: rgba(196, 181, 253, 0.85) !important;
+}
+
+.space-y-7 .text-cyan-300\/80,
+.max-w-7xl .text-cyan-300\/80 {
+  color: rgba(196, 181, 253, 0.88) !important;
+}
+
+/* Preserve crisp cyan sparkle accents inside hero/live badges when paired with Sparkles icon */
+.rounded-3xl.text-white .lucide-sparkles.text-cyan-400,
+.dashboard-hero-premium .lucide-sparkles.text-cyan-400 {
+  color: var(--premium-sparkle-cyan) !important;
+  filter: drop-shadow(0 0 6px var(--premium-sparkle-glow));
+}
+
+/* 6.2 Background Cyan -> Electric Violet-Indigo Tints */
+.space-y-7 .bg-cyan-400,
+.max-w-7xl .bg-cyan-400,
+.rounded-3xl.text-white .bg-cyan-400 {
+  background-color: var(--premium-accent-bright) !important;
+}
+
+.space-y-7 .bg-cyan-500\/10,
+.max-w-7xl .bg-cyan-500\/10,
+.dark .space-y-7 .dark\:bg-cyan-500\/15,
+.dark .max-w-7xl .dark\:bg-cyan-500\/15 {
+  background-color: rgba(129, 140, 248, 0.14) !important;
+}
+
+.space-y-7 .bg-cyan-500\/20,
+.max-w-7xl .bg-cyan-500\/20,
+.rounded-3xl.text-white .bg-cyan-500\/20 {
+  background-color: rgba(129, 140, 248, 0.22) !important;
+}
+
+.space-y-7 .hover\:bg-cyan-500\/10:hover,
+.max-w-7xl .hover\:bg-cyan-500\/10:hover {
+  background-color: rgba(129, 140, 248, 0.16) !important;
+}
+
+.space-y-7 .hover\:bg-cyan-500\/30:hover,
+.max-w-7xl .hover\:bg-cyan-500\/30:hover,
+.rounded-3xl.text-white .hover\:bg-cyan-500\/30:hover {
+  background-color: rgba(129, 140, 248, 0.34) !important;
+}
+
+.space-y-7 .bg-cyan-950\/40,
+.max-w-7xl .bg-cyan-950\/40,
+.rounded-3xl.text-white .bg-cyan-950\/40 {
+  background-color: rgba(49, 46, 129, 0.45) !important;
+}
+
+/* Cyan progress bar gradients -> Violet-to-Indigo with subtle cyan tip */
+.space-y-7 .from-cyan-400,
+.max-w-7xl .from-cyan-400 {
+  --tw-gradient-from: #a78bfa var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(167 139 250 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #818cf8 var(--tw-gradient-to-position) !important;
+}
+
+/* 6.3 Border Cyan -> Violet-Indigo Borders */
+.space-y-7 .border-cyan-400\/30,
+.max-w-7xl .border-cyan-400\/30,
+.space-y-7 .border-cyan-500\/20,
+.max-w-7xl .border-cyan-500\/20,
+.space-y-7 .border-cyan-500\/30,
+.max-w-7xl .border-cyan-500\/30,
+.space-y-7 .border-cyan-500\/40,
+.max-w-7xl .border-cyan-500\/40,
+.space-y-7 .border-cyan-800\/40,
+.max-w-7xl .border-cyan-800\/40 {
+  border-color: rgba(167, 139, 250, 0.34) !important;
+}
+
+.space-y-7 .hover\:border-cyan-500\/40:hover,
+.max-w-7xl .hover\:border-cyan-500\/40:hover,
+.space-y-7 .hover\:border-cyan-500\/60:hover,
+.max-w-7xl .hover\:border-cyan-500\/60:hover {
+  border-color: rgba(167, 139, 250, 0.62) !important;
+}
+
+/* 6.4 Emerald Success Accent Upgrade in Dashboard Context */
+.space-y-7 .bg-emerald-500,
+.max-w-7xl .bg-emerald-500 {
+  background-image: var(--premium-success-gradient);
+}
+
+.dark .space-y-7 .text-emerald-400,
+.dark .max-w-7xl .text-emerald-400,
+.dark .space-y-7 .text-emerald-500,
+.dark .max-w-7xl .text-emerald-500 {
+  color: var(--premium-success-start) !important;
+}
+
+
+/* ============================================================================
+   7. ACCESSIBILITY & MOTION PREFERENCES
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-hero-premium,
+  .rounded-3xl[style*="061124"],
+  .rounded-3xl[style*="rgb(6, 17, 36)"],
+  .rounded-3xl.text-white[class*="from-slate-950"],
+  .rounded-3xl.text-white[class*="from-slate-900"],
+  .dark-hero,
+  .status-dot-pulse,
+  .system-health-item::before,
+  .system-health-item .status-indicator,
+  .system-health-item [data-status-dot] {
+    animation: none !important;
+  }
+
+  .stat-card-premium:hover::after,
+  .telemetry-card-premium:hover::after,
+  .module-card-premium:hover::after,
+  .card-shimmer-hover:hover::after {
+    animation: none !important;
+    display: none;
+  }
+
+  .stat-card-premium,
+  .telemetry-card-premium,
+  .activity-feed-item,
+  .quick-action-premium,
+  .module-card-premium,
+  .system-health-item {
+    transition: none !important;
+    transform: none !important;
+  }
+}

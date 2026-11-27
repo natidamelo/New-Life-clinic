@@ -10,6 +10,8 @@
 @import './text-visibility-fixes.css';
 /* Import comprehensive theme color overrides — must be last to win specificity */
 @import './theme-color-overrides.css';
+/* Import dashboard premium upgrade styles */
+@import './dashboard-premium-upgrade.css';
 
 :root {
   --forest: #2F5233;
