@@ -6,6 +6,7 @@ import {
   MapPin, Phone, Mail, Sparkles, Star, Calendar, User, ShieldCheck, ChevronDown, CheckCircle
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { formatLocalDateInput } from '../utils/formatters';
 
 interface Service {
   _id: string;
@@ -298,7 +299,7 @@ export const ClinicalServicesPage: React.FC<ClinicalServicesPageProps> = ({
     });
 
     setBookingDoctor(matchingDoc?.id || doctors[0]?.id || '');
-    setBookingDate(new Date().toISOString().split('T')[0]);
+    setBookingDate(formatLocalDateInput());
     setBookingTimeSlot('10:00 AM');
     setIsSuccessBooking(false);
   };
@@ -1094,7 +1095,7 @@ export const ClinicalServicesPage: React.FC<ClinicalServicesPageProps> = ({
                       <input
                         type="date"
                         value={bookingDate}
-                        min={new Date().toISOString().split('T')[0]}
+                        min={formatLocalDateInput()}
                         onChange={(e) => setBookingDate(e.target.value)}
                         className="w-full h-10 px-3 text-xs rounded-xl outline-none border border-slate-700/10 bg-slate-50 dark:bg-slate-955 text-slate-700 dark:text-slate-300"
                       />

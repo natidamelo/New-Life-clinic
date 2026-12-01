@@ -5,6 +5,7 @@ import { useSafeTheme } from '../../hooks/useSafeTheme';
 import { useClinic } from '../../context/ClinicContext';
 import api from '../../services/apiService';
 import { toast } from 'react-hot-toast';
+import { parseLocalDateTimeToISO } from '../../utils/formatters';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis,
@@ -998,19 +999,15 @@ const PatientDashboard: React.FC = () => {
     try {
       setIsSubmittingAppointment(true);
 
-      // Parse time string e.g. "09:00 AM" or "02:30 PM"
-      const [timePart, meridiem] = rescheduleTime.split(' ');
-      const [h, m] = timePart.split(':');
-      let hourNum = parseInt(h, 10);
-      if (meridiem === 'PM' && hourNum < 12) hourNum += 12;
-      if (meridiem === 'AM' && hourNum === 12) hourNum = 0;
-
-      const combinedDate = new Date(rescheduleDate);
-      combinedDate.setHours(hourNum, parseInt(m, 10), 0, 0);
+      const newDateTimeIso = parseLocalDateTimeToISO(`${rescheduleDate} ${rescheduleTime}`);
+      if (!newDateTimeIso) {
+        toast.error('Please select a valid date and time.');
+        return;
+      }
 
       const res = await api.post('/api/patient-portal/appointments/reschedule', {
         appointmentId: selectedAppointmentForReschedule._id,
-        newDateTime: combinedDate.toISOString(),
+        newDateTime: newDateTimeIso,
         doctorId: rescheduleDoctorId || undefined,
         reason: rescheduleReason
       });
@@ -1062,17 +1059,14 @@ const PatientDashboard: React.FC = () => {
     try {
       setIsSubmittingAppointment(true);
 
-      const [timePart, meridiem] = newApptTime.split(' ');
-      const [h, m] = timePart.split(':');
-      let hourNum = parseInt(h, 10);
-      if (meridiem === 'PM' && hourNum < 12) hourNum += 12;
-      if (meridiem === 'AM' && hourNum === 12) hourNum = 0;
-
-      const combinedDate = new Date(newApptDate);
-      combinedDate.setHours(hourNum, parseInt(m, 10), 0, 0);
+      const appointmentIso = parseLocalDateTimeToISO(`${newApptDate} ${newApptTime}`);
+      if (!appointmentIso) {
+        toast.error('Please select a valid date and time.');
+        return;
+      }
 
       const res = await api.post('/api/patient-portal/appointments', {
-        appointmentDateTime: combinedDate.toISOString(),
+        appointmentDateTime: appointmentIso,
         doctorId: newApptDoctorId || undefined,
         type: newApptType,
         reason: newApptReason || 'Self-booked consultation via patient portal'

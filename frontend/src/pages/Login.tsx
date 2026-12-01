@@ -19,6 +19,7 @@ import { useClinic } from '../context/ClinicContext';
 import { ClinicalServicesPage } from '../components/ClinicalServicesPage';
 import { ClinicalHomePage } from '../components/ClinicalHomePage';
 import homeContentService, { HomeContent, DEFAULT_HOME_CONTENT } from '../services/homeContentService';
+import { formatDateTimeLocal, parseLocalDateTimeToISO } from '../utils/formatters';
 
 const LoginSchema = Yup.object().shape({
   email: Yup.string().required('Username or email is required'),
@@ -1307,6 +1308,11 @@ const Login: React.FC = () => {
       toast.error('Please select a doctor, appointment date/time, and type.');
       return;
     }
+    const isoDateTime = parseLocalDateTimeToISO(bookingDetails.appointmentDateTime);
+    if (!isoDateTime) {
+      toast.error('Please enter a valid appointment date and time.');
+      return;
+    }
     setBookingLoading(true);
     try {
       const payload = {
@@ -1315,7 +1321,7 @@ const Login: React.FC = () => {
         appointmentData: {
           patientId: isNewPatient ? undefined : returningPatientData?._id,
           doctorId: bookingDetails.doctorId || undefined,
-          appointmentDateTime: bookingDetails.appointmentDateTime,
+          appointmentDateTime: isoDateTime,
           type: bookingDetails.type,
           reason: bookingDetails.reason,
           durationMinutes: 30,
@@ -1652,12 +1658,13 @@ const Login: React.FC = () => {
                   if (tab === 'appointment') {
                     setBookingStep(1);
                     if (details) {
+                      const formattedDateTime = formatDateTimeLocal(details.date, details.timeSlot);
                       setBookingDetails(prev => ({
                         ...prev,
                         doctorId: details.doctorId || prev.doctorId,
                         department: details.department || prev.department,
                         reason: details.reason || prev.reason,
-                        appointmentDateTime: details.date ? `${details.date} ${details.timeSlot || ''}`.trim() : prev.appointmentDateTime
+                        appointmentDateTime: formattedDateTime || prev.appointmentDateTime
                       }));
                     }
                   }
@@ -1682,23 +1689,7 @@ const Login: React.FC = () => {
                   setActiveTab('appointment');
                   setBookingStep(1);
 
-                  // Convert date + timeSlot into formatted datetime-local (YYYY-MM-DDTHH:mm)
-                  let formattedDateTime = '';
-                  if (details?.date) {
-                    let timePart = '10:00';
-                    if (details?.timeSlot) {
-                      const match = details.timeSlot.match(/(\d+):(\d+)\s*(AM|PM)/i);
-                      if (match) {
-                        let hours = parseInt(match[1], 10);
-                        const minutes = match[2];
-                        const ampm = match[3].toUpperCase();
-                        if (ampm === 'PM' && hours < 12) hours += 12;
-                        if (ampm === 'AM' && hours === 12) hours = 0;
-                        timePart = `${String(hours).padStart(2, '0')}:${minutes}`;
-                      }
-                    }
-                    formattedDateTime = `${details.date}T${timePart}`;
-                  }
+                  const formattedDateTime = formatDateTimeLocal(details?.date, details?.timeSlot);
 
                   const sCat = (service.category || '').toLowerCase();
                   const department = (sCat.includes('imaging') || sCat.includes('ultrasound'))

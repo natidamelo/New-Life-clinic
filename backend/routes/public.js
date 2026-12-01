@@ -7,7 +7,7 @@ const PatientCard = require('../models/PatientCard');
 const Appointment = require('../models/Appointment');
 const User = require('../models/User');
 const CardType = require('../models/CardType');
-const { checkDoctorAvailability } = require('../utils/appointmentValidation');
+const { checkDoctorAvailability, parseClinicDateTime, CLINIC_TIMEZONE } = require('../utils/appointmentValidation');
 
 function getEffectiveClinic(req, fallback = 'new-life') {
   const c = req.body?.clinicId || req.query?.clinicId || req.query?.clinic || req.headers['x-clinic-id'] || req.tenantId;
@@ -293,11 +293,17 @@ router.post('/book-appointment', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please select a doctor or staff member for your appointment.' });
     }
 
+    const parsedAppointmentDateTime = parseClinicDateTime(appointmentData.appointmentDateTime);
+    if (isNaN(parsedAppointmentDateTime.getTime())) {
+      return res.status(400).json({ success: false, message: 'Invalid appointment date and time.' });
+    }
+
     // Verify Doctor Availability & Schedule Slots
     const availability = await checkDoctorAvailability(
       appointmentData.doctorId,
-      appointmentData.appointmentDateTime,
-      appointmentData.durationMinutes || 30
+      parsedAppointmentDateTime,
+      appointmentData.durationMinutes || 30,
+      appointmentData.rescheduleAppointmentId || null
     );
 
     if (!availability.available) {
@@ -429,12 +435,12 @@ router.post('/book-appointment', async (req, res) => {
       appointment = await Appointment.findById(appointmentData.rescheduleAppointmentId);
       if (appointment) {
         const originalTime = appointment.appointmentDateTime;
-        appointment.appointmentDateTime = new Date(appointmentData.appointmentDateTime);
+        appointment.appointmentDateTime = parsedAppointmentDateTime;
         if (appointmentData.doctorId) appointment.doctorId = appointmentData.doctorId;
         if (appointmentData.type) appointment.type = appointmentData.type;
         if (appointmentData.reason) appointment.reason = appointmentData.reason.trim();
         appointment.status = 'Scheduled';
-        appointment.notes = (appointment.notes || '') + ` | Rescheduled from ${new Date(originalTime).toLocaleString()} on ${new Date().toLocaleString()}`;
+        appointment.notes = (appointment.notes || '') + ` | Rescheduled from ${new Date(originalTime).toLocaleString('en-US', { timeZone: CLINIC_TIMEZONE })} on ${new Date().toLocaleString('en-US', { timeZone: CLINIC_TIMEZONE })}`;
         await appointment.save();
         isRescheduled = true;
       }
@@ -445,7 +451,7 @@ router.post('/book-appointment', async (req, res) => {
         clinicId: getEffectiveClinic(req, patientDoc.clinicId || 'new-life'),
         patientId,
         doctorId: appointmentData.doctorId || undefined,
-        appointmentDateTime: new Date(appointmentData.appointmentDateTime),
+        appointmentDateTime: parsedAppointmentDateTime,
         durationMinutes: appointmentData.durationMinutes ? Number(appointmentData.durationMinutes) : 30,
         reason: appointmentData.reason ? appointmentData.reason.trim() : 'Self-scheduled visit',
         type: appointmentData.type,

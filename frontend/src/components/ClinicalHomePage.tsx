@@ -10,6 +10,7 @@ import { toast } from 'react-hot-toast';
 import { HomeContent } from '../services/homeContentService';
 import { normalizeCategory } from './ClinicalServicesPage';
 import { HeroSection } from './HeroSection';
+import { formatLocalDateInput } from '../utils/formatters';
 
 interface Doctor {
   id: string;
@@ -77,7 +78,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
   // ── Interactive Quick-Booking State
   const [bookingDept, setBookingDept] = useState('General Medicine');
   const [bookingDay, setBookingDay] = useState<'today' | 'tomorrow'>('today');
-  const [bookingDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [bookingDate] = useState(() => formatLocalDateInput());
   const [selectedSlot, setSelectedSlot] = useState('09:00 AM');
 
   // ── Testimonials Carousel State
@@ -170,11 +171,11 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
   const handleQuickBookingSubmit = () => {
     let targetDate = bookingDate;
     if (bookingDay === 'today') {
-      targetDate = new Date().toISOString().split('T')[0];
+      targetDate = formatLocalDateInput();
     } else if (bookingDay === 'tomorrow') {
       const d = new Date();
       d.setDate(d.getDate() + 1);
-      targetDate = d.toISOString().split('T')[0];
+      targetDate = formatLocalDateInput(d);
     }
 
     toast.success(`Selected ${bookingDept} for ${selectedSlot}. Continuing to confirmation...`);

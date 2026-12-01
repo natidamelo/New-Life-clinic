@@ -194,11 +194,83 @@ export const formatDisplayAge = (age: any): string => {
 
 // You can add other formatting functions here (like getStatusColor if needed) 
 
+/**
+ * Formats a Date into a local YYYY-MM-DD string (avoiding UTC day-shift from toISOString()).
+ */
+export const formatLocalDateInput = (date: Date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+/**
+ * Formats a YYYY-MM-DD date string and optional time slot (e.g. "09:30 AM")
+ * into a datetime-local string ("YYYY-MM-DDTHH:mm").
+ */
+export const formatDateTimeLocal = (dateStr?: string, timeSlot?: string): string => {
+  if (!dateStr) return '';
+  let timePart = '10:00';
+  if (timeSlot) {
+    const match12h = timeSlot.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+    const match24h = timeSlot.match(/^(\d{1,2}):(\d{2})$/);
+    if (match12h) {
+      let hours = parseInt(match12h[1], 10);
+      const minutes = match12h[2];
+      const ampm = match12h[3].toUpperCase();
+      if (ampm === 'PM' && hours < 12) hours += 12;
+      if (ampm === 'AM' && hours === 12) hours = 0;
+      timePart = `${String(hours).padStart(2, '0')}:${minutes}`;
+    } else if (match24h) {
+      timePart = `${String(parseInt(match24h[1], 10)).padStart(2, '0')}:${match24h[2]}`;
+    }
+  }
+  return `${dateStr}T${timePart}`;
+};
+
+/**
+ * Parses a local datetime string (or date + time) into a UTC ISO-8601 string
+ * preserving the user's local wall-clock time.
+ */
+export const parseLocalDateTimeToISO = (value: string): string | null => {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  if (/(Z|[+-]\d{2}:\d{2})$/i.test(trimmed)) {
+    const d = new Date(trimmed);
+    return isNaN(d.getTime()) ? null : d.toISOString();
+  }
+
+  const match = trimmed.match(
+    /^(\d{4})-(\d{2})-(\d{2})[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(AM|PM))?$/i
+  );
+  if (match) {
+    const year = parseInt(match[1], 10);
+    const month = parseInt(match[2], 10);
+    const day = parseInt(match[3], 10);
+    let hours = parseInt(match[4], 10);
+    const minutes = parseInt(match[5], 10);
+    const seconds = match[6] ? parseInt(match[6], 10) : 0;
+    const ampm = match[7]?.toUpperCase();
+    if (ampm === 'PM' && hours < 12) hours += 12;
+    if (ampm === 'AM' && hours === 12) hours = 0;
+
+    const localDate = new Date(year, month - 1, day, hours, minutes, seconds, 0);
+    return isNaN(localDate.getTime()) ? null : localDate.toISOString();
+  }
+
+  const fallback = new Date(trimmed);
+  return isNaN(fallback.getTime()) ? null : fallback.toISOString();
+};
+
 export default {
   safeArray,
   formatCurrency,
   formatDate,
   formatTime,
   formatDateTime,
-  formatDisplayAge
+  formatDisplayAge,
+  formatLocalDateInput,
+  formatDateTimeLocal,
+  parseLocalDateTimeToISO
 }; 
