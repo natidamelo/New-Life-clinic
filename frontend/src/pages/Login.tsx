@@ -1547,19 +1547,19 @@ const Login: React.FC = () => {
       <div className="bg-glow-orb bg-glow-orb-3" />
 
       {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b backdrop-blur-md transition-all duration-300 font-sans"
+      <header className="sticky top-0 z-50 w-full border-b backdrop-blur-xl transition-all duration-300 font-sans"
         style={{
-          background: isDarkMode ? 'rgba(16, 23, 42, 0.75)' : 'rgba(250, 250, 247, 0.75)',
-          borderColor: isDarkMode ? 'rgba(243, 241, 236, 0.08)' : 'rgba(21, 32, 59, 0.08)'
+          background: isDarkMode ? 'rgba(16, 23, 42, 0.80)' : 'rgba(255, 255, 255, 0.90)',
+          borderColor: isDarkMode ? 'rgba(243, 241, 236, 0.08)' : 'rgba(14, 165, 233, 0.14)'
         }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3 cursor-pointer group" onClick={() => setActiveTab('home')}>
-            <div className="h-12 min-w-[48px] max-w-[140px] px-1.5 py-1 rounded-xl flex items-center justify-center overflow-hidden bg-white border border-slate-200/60 shadow-sm group-hover:scale-105 transition-transform duration-300">
+            <div className="h-12 min-w-[48px] max-w-[140px] px-1.5 py-1 rounded-xl flex items-center justify-center overflow-hidden bg-white border border-sky-200/70 shadow-sm group-hover:scale-105 transition-transform duration-300">
               <img src={clinic?.logo || "/assets/images/logo.jpg"} alt={`${clinic?.name || CLINIC_INFO.name} Logo`} className="h-full w-auto max-w-full object-contain" />
             </div>
             <div>
-              <span className="font-extrabold text-md tracking-tight uppercase text-ink dark:text-paper group-hover:text-pulse transition-colors duration-300">{clinic?.name || CLINIC_INFO.name}</span>
-              <span className="block text-[9px] tracking-widest uppercase text-pulse font-bold">{clinic?.tagline || CLINIC_INFO.tagline}</span>
+              <span className="font-extrabold text-md tracking-tight uppercase text-slate-900 dark:text-paper group-hover:text-sky-600 transition-colors duration-300">{clinic?.name || CLINIC_INFO.name}</span>
+              <span className="block text-[9px] tracking-widest uppercase text-teal-600 font-bold">{clinic?.tagline || CLINIC_INFO.tagline}</span>
             </div>
           </div>
 
@@ -1579,17 +1579,17 @@ const Login: React.FC = () => {
                   if (tab.id === 'appointment') setBookingStep(1);
                   if (tab.id === 'card') setCardStep(1);
                 }}
-                className={`px-4 py-2 rounded-xl transition-all duration-300 font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pulse focus-visible:ring-offset-2 relative ${
+                className={`px-4 py-2 rounded-xl transition-all duration-300 font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 relative ${
                   activeTab === tab.id
-                    ? 'text-pulse font-bold bg-pulse/8 dark:bg-pulse/12'
-                    : 'text-slate hover:text-ink hover:bg-mist dark:text-slate-400 dark:hover:text-paper dark:hover:bg-slate-800/40'
+                    ? 'text-sky-700 font-bold bg-sky-50/90 dark:bg-sky-500/15 dark:text-sky-300'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-sky-50/60 dark:text-slate-400 dark:hover:text-paper dark:hover:bg-slate-800/40'
                 }`}
               >
                 {tab.label}
                 {activeTab === tab.id && (
                   <motion.span 
                     layoutId="activeTabUnderline"
-                    className="absolute bottom-1.5 left-4 right-4 h-0.5 bg-pulse rounded-full"
+                    className="absolute bottom-1.5 left-4 right-4 h-0.5 bg-gradient-to-r from-sky-500 to-teal-500 rounded-full"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}
@@ -1601,7 +1601,7 @@ const Login: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/patient/login')}
-              className="px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300 border font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 bg-gradient-to-r from-teal-500 to-emerald-500 text-white border-teal-500 hover:from-teal-600 hover:to-emerald-600 hover:border-teal-600 shadow-md shadow-teal-500/20 hover:shadow-lg hover:shadow-teal-500/30 hover:scale-102 active:scale-98"
+              className="px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300 border font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 bg-gradient-to-r from-sky-500 to-teal-500 text-white border-sky-500 hover:from-sky-600 hover:to-teal-600 hover:border-sky-600 shadow-md shadow-sky-500/20 hover:shadow-lg hover:shadow-sky-500/30 hover:scale-102 active:scale-98"
             >
               Patient Portal
             </button>
@@ -1609,10 +1609,10 @@ const Login: React.FC = () => {
               onClick={() => {
                 setActiveTab(activeTab === 'login' ? 'home' : 'login');
               }}
-              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300 border font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pulse focus-visible:ring-offset-2 ${
+              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300 border font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
                 activeTab === 'login'
-                  ? 'bg-pulse text-paper border-pulse shadow-md shadow-pulse/20'
-                  : 'bg-ink text-paper border-ink hover:bg-pulse hover:border-pulse dark:bg-paper dark:text-ink dark:border-paper dark:hover:bg-pulse dark:hover:text-paper dark:hover:border-pulse hover:scale-102 active:scale-98'
+                  ? 'bg-sky-600 text-white border-sky-600 shadow-md shadow-sky-500/20'
+                  : 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-600 hover:text-white hover:border-sky-600 dark:bg-slate-800 dark:text-sky-300 dark:border-slate-700 hover:scale-102 active:scale-98'
               }`}
             >
               Staff Portal
@@ -2977,7 +2977,7 @@ const Login: React.FC = () => {
       <PulseDivider animate={false} />
 
       {/* Footer */}
-      <footer className="py-16 bg-mist/40 dark:bg-slate-900/60 text-ink dark:text-paper mt-auto text-xs font-sans border-t border-ink/10 dark:border-slate-800/80 backdrop-blur-sm relative z-20">
+      <footer className="py-16 bg-gradient-to-b from-sky-50/70 via-white to-teal-50/40 dark:bg-slate-900/60 text-slate-800 dark:text-paper mt-auto text-xs font-sans border-t border-sky-100 dark:border-slate-800/80 backdrop-blur-sm relative z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8 mb-12">
             {/* Column 1: Clinic Info */}
