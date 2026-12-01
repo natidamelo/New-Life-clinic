@@ -1,8 +1,7 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import {
   Heart, Clock, Star, Stethoscope, ArrowRight,
-  CheckCircle, Check, Search, Sparkles, FileText,
+  Check, Search, Sparkles, FileText,
   Activity, Pill, AlertCircle, Brain, Calendar, QrCode, Users, ShieldCheck
 } from 'lucide-react';
 
@@ -63,26 +62,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           stroke-dasharray: 200 40;
           animation: ecgScrollLight 20s linear infinite;
         }
-        @keyframes heartbeatHeroLight {
-          0%, 100% { transform: scale(1); }
-          25% { transform: scale(1.16); }
-          40% { transform: scale(1); }
-          55% { transform: scale(1.16); }
-        }
-        .animate-heartbeat-hero-light { animation: heartbeatHeroLight 2.2s infinite ease-in-out; }
-
-        @keyframes waveFloatHeroLight {
-          0%, 100% { transform: translateY(0px); }
-          50%       { transform: translateY(-9px); }
-        }
-        .float-a-hero-light { animation: waveFloatHeroLight 4.8s ease-in-out infinite; }
-
-        @keyframes rotateSlowHeroLight {
-          from { transform: rotate(0deg); }
-          to   { transform: rotate(360deg); }
-        }
-        .rotate-slow-hero-light     { animation: rotateSlowHeroLight 22s linear infinite; }
-        .rotate-slow-rev-hero-light { animation: rotateSlowHeroLight 28s linear infinite reverse; }
 
         @keyframes pulseRingLight {
           0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
@@ -91,22 +70,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         }
         .pulse-ring-light { animation: pulseRingLight 2.2s ease-out infinite; }
 
-        @keyframes progressFillHeroLight {
-          from { width: 0%; }
-          to   { width: var(--fill); }
-        }
-        .progress-fill-hero-light { animation: progressFillHeroLight 1.8s cubic-bezier(.22,.68,0,1.2) 0.9s both; }
-
         @keyframes particleDriftLight {
           0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.45; }
           50%       { transform: translateY(-14px) translateX(6px) scale(1.12); opacity: 0.8; }
         }
         .particle-hero-light { animation: particleDriftLight var(--dur,8s) ease-in-out infinite; }
 
-        @keyframes fadeInUpLight {
-          from { opacity: 0; transform: translateY(20px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
         @keyframes slideInLeftLight {
           from { opacity: 0; transform: translateX(-24px); }
           to   { opacity: 1; transform: translateX(0); }
@@ -123,14 +92,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         .hl-d4 { animation-delay: 0.30s; }
         .hl-d5 { animation-delay: 0.38s; }
         .hl-d6 { animation-delay: 0.46s; }
-
-        .light-glass-widget {
-          background: rgba(255, 255, 255, 0.90);
-          border: 1px solid rgba(255, 255, 255, 0.95);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          box-shadow: 0 18px 42px -12px rgba(14, 116, 144, 0.16), 0 4px 12px rgba(15, 23, 42, 0.04);
-        }
         .light-stat-pill {
           background: rgba(255, 255, 255, 0.88);
           border: 1px solid rgba(186, 230, 253, 0.75);
@@ -247,13 +208,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           />
         ))}
 
-        {/* Delicate Light Orbit Rings */}
-        <div className="absolute -top-24 -right-24 w-[420px] h-[420px] pointer-events-none opacity-45">
-          <div className="absolute inset-0 border border-sky-200 rounded-full rotate-slow-hero-light" />
-          <div className="absolute inset-8 border border-teal-200/80 rounded-full rotate-slow-rev-hero-light" />
-          <div className="absolute inset-16 border border-indigo-200/60 rounded-full rotate-slow-hero-light" style={{ animationDuration: '32s' }} />
-        </div>
-
         {/* Subtle ECG Heartbeat Line */}
         <div className="absolute left-0 right-0 top-[54%] opacity-[0.14] pointer-events-none">
           <svg className="w-full h-24 text-teal-500" preserveAspectRatio="none" viewBox="0 0 1000 80" fill="none">
@@ -267,11 +221,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </svg>
         </div>
 
-        {/* ── MAIN GRID ── */}
-        <div className="flex-1 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center pt-10 pb-8 relative z-10">
+          {/* ── MAIN GRID ── */}
+        <div className="flex-1 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center pt-10 pb-10 lg:pt-14 lg:pb-12 relative z-10">
 
-          {/* ════ LEFT: COPY ════ */}
-          <div className="space-y-6 text-slate-900">
+          {/* ════ LEFT: EDITORIAL COPY ════ */}
+          <div className="lg:col-span-7 space-y-6 text-slate-900">
 
             {/* Live Accredited Badge */}
             <div className="anim-left-light hl-d1 inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-bold text-sky-700 w-fit bg-white/95 border border-sky-200/80 shadow-sm shadow-sky-500/10">
@@ -284,22 +238,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Headline */}
             <div className="anim-left-light hl-d2 space-y-0.5">
-              <h1 className="text-[44px] sm:text-[56px] lg:text-[66px] font-black leading-[1.04] tracking-tight text-slate-900">
+              <h1 className="text-[42px] sm:text-[54px] lg:text-[64px] font-black leading-[1.04] tracking-tight text-slate-900">
                 {heroTitle}
               </h1>
               <h1
-                className="text-[44px] sm:text-[56px] lg:text-[66px] font-black leading-[1.04] tracking-tight text-transparent bg-clip-text"
+                className="text-[42px] sm:text-[54px] lg:text-[64px] font-black leading-[1.04] tracking-tight text-transparent bg-clip-text"
                 style={{ backgroundImage: 'linear-gradient(95deg, #0284c7 0%, #0d9488 52%, #10b981 100%)', WebkitBackgroundClip: 'text' }}
               >
                 {heroHighlight}
               </h1>
-              <h1 className="text-[44px] sm:text-[56px] lg:text-[66px] font-black leading-[1.04] tracking-tight text-slate-900">
+              <h1 className="text-[42px] sm:text-[54px] lg:text-[64px] font-black leading-[1.04] tracking-tight text-slate-900">
                 {heroTitleEnd}
               </h1>
             </div>
 
             {/* Subtitle */}
-            <p className="anim-left-light hl-d3 text-slate-600 text-sm sm:text-base lg:text-[17px] leading-relaxed max-w-[500px]">
+            <p className="anim-left-light hl-d3 text-slate-600 text-sm sm:text-base lg:text-[17px] leading-relaxed max-w-[520px]">
               {heroSubtitle}
             </p>
 
@@ -376,149 +330,93 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </div>
 
-          {/* ════ RIGHT: DAYLIGHT VISUAL SHOWCASE ════ */}
+          {/* ════ RIGHT: MODERN EDITORIAL PORTRAIT CARD + DOCKED STAT BAR ════ */}
           <div
-            className="relative flex justify-center items-center h-[500px] sm:h-[520px] w-full anim-right-light hl-d2"
+            className="lg:col-span-5 relative flex justify-center lg:justify-end items-center w-full anim-right-light hl-d2"
             style={{
-              transform: `translate(${parallax.x * 0.5}px, ${parallax.y * 0.5}px)`,
-              transition: 'transform 0.14s ease-out',
+              transform: `translate(${parallax.x * 0.25}px, ${parallax.y * 0.25}px)`,
+              transition: 'transform 0.16s ease-out',
             }}
           >
-            {/* Soft sunlit halo behind portrait */}
-            <div
-              className="absolute w-80 h-80 rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(20, 184, 166, 0.12) 48%, transparent 72%)' }}
-            />
-
-            {/* Light Orbit Rings */}
-            <svg className="absolute w-80 h-80 opacity-65 rotate-slow-hero-light" viewBox="0 0 320 320" fill="none">
-              <circle cx="160" cy="160" r="154" stroke="#7dd3fc" strokeWidth="1.2" strokeDasharray="7 7" />
-            </svg>
-            <svg className="absolute w-[395px] h-[395px] opacity-55 rotate-slow-rev-hero-light" viewBox="0 0 400 400" fill="none">
-              <circle cx="200" cy="200" r="195" stroke="#5eead4" strokeWidth="1.2" strokeDasharray="4 10" />
-            </svg>
-
-            {/* Doctor Portrait Frame */}
-            <div
-              className="relative z-10 h-64 w-64 md:h-[296px] md:w-[296px] rounded-full overflow-hidden float-a-hero-light bg-white"
-              style={{
-                border: '6px solid #ffffff',
-                boxShadow: '0 24px 60px -12px rgba(14, 165, 233, 0.28), 0 8px 24px -6px rgba(15, 23, 42, 0.10)',
-              }}
-            >
-              <img
-                src="/assets/hero_doctor.png"
-                alt="Professional Doctor at New Life Clinic"
-                className="w-full h-full object-cover object-top scale-105"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=500&q=80';
-                }}
+            <div className="relative w-full max-w-[440px]">
+              {/* Subtle architectural offset backdrop */}
+              <div
+                aria-hidden="true"
+                className="absolute -inset-3 rounded-[34px] bg-gradient-to-br from-sky-200/45 via-teal-100/35 to-emerald-100/40 blur-[1px] rotate-1 pointer-events-none"
               />
-            </div>
 
-            {/* Widget 1 – Next Slot (top-left) */}
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ repeat: Infinity, duration: 4.5, ease: 'easeInOut' }}
-              className="hidden sm:block absolute top-3 left-0 sm:-left-4 light-glass-widget rounded-2xl p-3.5 text-slate-800 w-44 z-20"
-            >
-              <div className="flex items-center gap-1.5 text-sky-600 font-bold text-[9px] uppercase tracking-widest mb-1.5">
-                <Clock className="h-3.5 w-3.5" /> Next Slot
-              </div>
-              <p className="font-extrabold text-sm text-slate-900">09:30 AM Today</p>
-              <p className="text-slate-500 text-[10px] mt-0.5">General Consultation</p>
-              <div className="mt-2 flex items-center gap-1.5">
-                <div className="h-1.5 flex-1 rounded-full overflow-hidden bg-sky-100">
-                  <div className="h-full bg-gradient-to-r from-sky-500 to-teal-500 rounded-full progress-fill-hero-light" style={{ '--fill': '65%' } as React.CSSProperties} />
+              {/* Main Editorial Card */}
+              <div className="relative rounded-[28px] bg-white p-2.5 border border-sky-100/90 shadow-[0_28px_65px_-18px_rgba(2,132,199,0.22),0_8px_24px_-8px_rgba(15,23,42,0.08)]">
+                {/* Portrait Frame */}
+                <div className="relative h-[420px] sm:h-[465px] w-full rounded-[22px] overflow-hidden bg-gradient-to-b from-sky-50 to-slate-100">
+                  <img
+                    src="/assets/hero_doctor.png"
+                    alt="Professional Doctor at New Life Clinic"
+                    className="w-full h-full object-cover object-top"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=700&q=85';
+                    }}
+                  />
+
+                  {/* Soft bottom gradient scrim for docked bar legibility */}
+                  <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-slate-950/60 via-slate-900/20 to-transparent pointer-events-none" />
+
+                  {/* Top Row: Subtle Status & Rating Pills (safely inset inside frame) */}
+                  <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2 z-10">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/92 backdrop-blur-md border border-white/90 shadow-sm">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500 pulse-ring-light" />
+                      <span className="text-[11px] font-bold text-slate-800">24/7 Care & Emergency</span>
+                    </div>
+
+                    <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/92 backdrop-blur-md border border-white/90 shadow-sm">
+                      <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
+                      <span className="text-[11px] font-extrabold text-slate-900">98%</span>
+                      <span className="text-[10px] font-medium text-slate-500 hidden sm:inline">Verified</span>
+                    </div>
+                  </div>
+
+                  {/* Docked Glass Stat & Next-Slot Bar */}
+                  <div className="absolute bottom-3.5 inset-x-3.5 z-10 rounded-2xl bg-white/94 backdrop-blur-xl border border-white shadow-[0_14px_34px_-10px_rgba(15,23,42,0.22)] p-3.5 space-y-3">
+                    {/* Top row: Next Available Slot + Quick Action */}
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-600">
+                          <Clock className="h-3 w-3 shrink-0" />
+                          <span>Next Available Slot</span>
+                        </div>
+                        <p className="text-sm font-extrabold text-slate-900 truncate mt-0.5">
+                          09:30 AM Today · General Consultation
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => onNavigateTab('appointment')}
+                        className="shrink-0 px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white text-[11px] font-bold shadow-sm shadow-sky-500/25 transition-all cursor-pointer flex items-center gap-1"
+                      >
+                        Book
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                    </div>
+
+                    {/* Bottom row: Clean 3-column clinic metrics */}
+                    <div className="grid grid-cols-3 pt-2.5 border-t border-slate-200/80 text-center">
+                      <div>
+                        <span className="text-base font-black text-sky-600 block leading-tight">30+</span>
+                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Specialists</span>
+                      </div>
+                      <div className="border-x border-slate-200/80">
+                        <span className="text-base font-black text-teal-600 block leading-tight">15 Yrs</span>
+                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Experience</span>
+                      </div>
+                      <div>
+                        <span className="text-base font-black text-emerald-600 block leading-tight">30k+</span>
+                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Patients</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <span className="text-[9px] text-sky-700 font-bold shrink-0">65%</span>
               </div>
-            </motion.div>
-
-            {/* Widget 2 – Heart Rate (top-right) */}
-            <motion.div
-              animate={{ y: [0, 9, 0] }}
-              transition={{ repeat: Infinity, duration: 5.1, ease: 'easeInOut' }}
-              className="hidden sm:block absolute top-6 right-0 sm:right-2 light-glass-widget rounded-2xl p-3.5 text-slate-800 w-36 z-20"
-            >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Heart Rate</span>
-                <Heart className="h-4 w-4 text-rose-500 fill-rose-500/20 animate-heartbeat-hero-light" />
-              </div>
-              <span className="text-[22px] font-black text-slate-900 block leading-none">
-                72 <span className="text-xs font-semibold text-slate-400">BPM</span>
-              </span>
-              <svg viewBox="0 0 80 22" className="w-full mt-2" style={{ height: '22px' }}>
-                <polyline
-                  points="0,17 13,13 26,15 39,7 52,11 65,5 80,9"
-                  fill="none" stroke="#f43f5e" strokeWidth="1.8"
-                  strokeLinecap="round" strokeLinejoin="round"
-                />
-              </svg>
-            </motion.div>
-
-            {/* Widget 3 – Blood Pressure (mid-left) */}
-            <motion.div
-              animate={{ y: [0, -9, 0] }}
-              transition={{ repeat: Infinity, duration: 4.2, ease: 'easeInOut' }}
-              className="absolute top-1/2 -translate-y-1/2 left-0 sm:-left-8 light-glass-widget rounded-2xl p-3.5 text-slate-800 z-20"
-              style={{ width: '154px' }}
-            >
-              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">Blood Pressure</span>
-              <span className="text-[22px] font-black text-slate-900 mt-0.5 block leading-tight">120 / 80</span>
-              <span className="text-[10px] font-semibold text-emerald-600 flex items-center gap-1 mt-1">
-                <CheckCircle className="h-3 w-3" /> Optimal Range
-              </span>
-            </motion.div>
-
-            {/* Widget 4 – Rating (mid-right) */}
-            <motion.div
-              animate={{ y: [0, -7, 0] }}
-              transition={{ repeat: Infinity, duration: 3.8, ease: 'easeInOut' }}
-              className="absolute top-1/2 -translate-y-1/2 right-0 sm:-right-8 light-glass-widget rounded-2xl p-3.5 text-slate-800 w-32 z-20"
-            >
-              <div className="flex items-center gap-1.5 mb-1">
-                <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
-                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Rating</span>
-              </div>
-              <span className="text-[22px] font-black text-slate-900 block leading-none">98%</span>
-              <span className="text-[9px] text-slate-500 mt-0.5 block">Verified Care</span>
-              <div className="mt-2 h-1.5 rounded-full overflow-hidden bg-amber-100">
-                <div className="h-full bg-amber-400 rounded-full progress-fill-hero-light" style={{ '--fill': '98%' } as React.CSSProperties} />
-              </div>
-            </motion.div>
-
-            {/* Widget 5 – Stats footer (bottom center) */}
-            <motion.div
-              animate={{ y: [0, 7, 0] }}
-              transition={{ repeat: Infinity, duration: 5.5, ease: 'easeInOut' }}
-              className="absolute -bottom-2 left-1/2 -translate-x-1/2 light-glass-widget rounded-2xl px-5 py-3.5 text-slate-800 grid grid-cols-3 gap-3 z-20"
-              style={{ width: '295px' }}
-            >
-              <div className="text-center">
-                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wide block">Doctors</span>
-                <span className="text-lg font-black text-sky-600">30+</span>
-              </div>
-              <div className="text-center border-x border-slate-200/80">
-                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wide block">Experience</span>
-                <span className="text-lg font-black text-teal-600">15 Yrs</span>
-              </div>
-              <div className="text-center">
-                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wide block">Patients</span>
-                <span className="text-lg font-black text-sky-600">30k+</span>
-              </div>
-            </motion.div>
-
-            {/* Emergency badge */}
-            <motion.div
-              animate={{ scale: [1, 1.04, 1] }}
-              transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}
-              className="absolute bottom-14 right-0 sm:-right-4 rounded-xl px-3 py-2 flex items-center gap-1.5 z-20 bg-rose-50/95 border border-rose-200 shadow-md shadow-rose-500/10"
-            >
-              <AlertCircle className="h-3.5 w-3.5 text-rose-500 animate-pulse" />
-              <span className="text-[10px] font-extrabold text-rose-600 uppercase tracking-wider">Emergency 24/7</span>
-            </motion.div>
+            </div>
           </div>
         </div>
 
