@@ -10,7 +10,7 @@ import {
   Moon, Sun, Eye, EyeOff, Users, Activity, ShieldCheck, Clock,
   Calendar, CreditCard, Search, Filter, CheckCircle2, ChevronRight,
   ChevronLeft, ArrowRight, Printer, Sparkles, User, Phone, Mail,
-  Award, Check, BookOpen, Stethoscope, FileText, CheckCircle
+  Award, Check, BookOpen, Stethoscope, FileText, CheckCircle, RefreshCw
 } from 'lucide-react';
 import { getClinicTenantId } from '../utils/authToken';
 import api from '../services/apiService';
