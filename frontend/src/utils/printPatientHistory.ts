@@ -756,7 +756,8 @@ export function buildPatientHistoryHTML(options: PrintPatientHistoryOptions): st
       display: flex;
       align-items: center;
       gap: 14px;
-      flex: 1.4;
+      flex: 1;
+      min-width: 0;
     }
     .clinic-logo {
       height: 64px;
@@ -790,8 +791,24 @@ export function buildPatientHistoryHTML(options: PrintPatientHistoryOptions): st
       font-weight: 900;
       color: #0f172a;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+    }
+    .clinic-name--medium {
+      font-size: 14.5px;
+    }
+    .clinic-name--compact {
+      font-size: 12.5px;
+      letter-spacing: 0.2px;
+    }
+    .clinic-name-secondary {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e3a8a;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
       line-height: 1.2;
+      margin-top: 1px;
     }
     .clinic-tagline {
       font-size: 10px;
@@ -820,6 +837,7 @@ export function buildPatientHistoryHTML(options: PrintPatientHistoryOptions): st
     }
     .doc-titles {
       text-align: right;
+      max-width: 245px;
     }
     .doc-main-title {
       font-size: 15px;
@@ -1366,7 +1384,16 @@ export function buildPatientHistoryHTML(options: PrintPatientHistoryOptions): st
           <div class="clinic-logo-placeholder">➕</div>
         `}
         <div>
-          <h1 class="clinic-name">${escapeHtml(clinicName)}</h1>
+          ${(() => {
+            const parts = clinicName.split('|').map((p: string) => p.trim()).filter(Boolean);
+            const primaryName = parts[0] || clinicName;
+            const secondaryName = parts.slice(1).join(' | ');
+            const sizeClass = primaryName.length > 42 ? 'clinic-name--compact' : primaryName.length > 28 ? 'clinic-name--medium' : '';
+            return `
+              <h1 class="clinic-name ${sizeClass}">${escapeHtml(primaryName)}</h1>
+              ${secondaryName ? `<div class="clinic-name-secondary">${escapeHtml(secondaryName)}</div>` : ''}
+            `;
+          })()}
           <p class="clinic-tagline">${escapeHtml(clinicTagline)}</p>
           <div class="clinic-meta">📍 ${escapeHtml(clinicAddress)} · 📞 ${escapeHtml(clinicPhone)} · ✉️ ${escapeHtml(clinicEmail)}</div>
           <div class="clinic-license">${escapeHtml(clinicLicense)}</div>

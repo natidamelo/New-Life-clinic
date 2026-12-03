@@ -766,6 +766,9 @@ const ClinicBrandingSettings: React.FC = () => {
               className="w-full px-3 py-2 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-primary bg-primary-foreground text-foreground"
               required
             />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Tip: Keep concise, or separate a 2nd language with <code className="px-1 py-0.5 bg-muted/30 rounded">|</code> (e.g. <em>New Life Medium Clinic PLC | Kilinika Giddugaleessaa</em>) so it prints compactly.
+            </p>
           </div>
           <div>
             <label className="block text-sm font-semibold text-muted-foreground mb-1">Tagline / Slogan</label>
@@ -776,6 +779,9 @@ const ClinicBrandingSettings: React.FC = () => {
               onChange={handleChange}
               className="w-full px-3 py-2 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-primary bg-primary-foreground text-foreground"
             />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Tip: You can also put the clinic's second-language name here so it renders in smaller text below the main title.
+            </p>
           </div>
           <div>
             <label className="block text-sm font-semibold text-muted-foreground mb-1">TIN</label>

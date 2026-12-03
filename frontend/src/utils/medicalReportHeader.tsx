@@ -174,8 +174,24 @@ export function getMedicalReportHeaderStyles(): string {
       font-weight: 800;
       color: #1a365d;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+    }
+    .med-clinic-name--medium {
+      font-size: 14.5px;
+    }
+    .med-clinic-name--compact {
+      font-size: 12.5px;
+      letter-spacing: 0.2px;
+    }
+    .med-clinic-name-secondary {
+      font-size: 11px;
+      font-weight: 700;
+      color: #2c5282;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
       line-height: 1.2;
+      margin-top: 1px;
     }
     .med-clinic-sub {
       font-size: 10.5px;
@@ -362,8 +378,17 @@ export function generateMedicalReportHeaderHTML(options: MedicalReportHeaderOpti
               <div style="width:48px;height:48px;background:#1a365d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;border-radius:4px;">${clinicName[0]}</div>
             `}
             <div>
-              <div class="med-clinic-name">${clinicName}</div>
-              <div class="med-clinic-sub">Comprehensive Diagnostic &amp; Healthcare Services</div>
+              ${(() => {
+                const parts = String(clinicName).split('|').map(p => p.trim()).filter(Boolean);
+                const primaryName = parts[0] || clinicName;
+                const secondaryName = parts.slice(1).join(' | ');
+                const sizeClass = primaryName.length > 42 ? 'med-clinic-name--compact' : primaryName.length > 28 ? 'med-clinic-name--medium' : '';
+                return `
+                  <div class="med-clinic-name ${sizeClass}">${primaryName}</div>
+                  ${secondaryName ? `<div class="med-clinic-name-secondary">${secondaryName}</div>` : ''}
+                `;
+              })()}
+              <div class="med-clinic-sub">${(clinic as any)?.tagline || 'Comprehensive Diagnostic &amp; Healthcare Services'}</div>
             </div>
           </div>
           <div class="med-clinic-contact">
