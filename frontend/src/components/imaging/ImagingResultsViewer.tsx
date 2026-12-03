@@ -1404,26 +1404,26 @@ This is an official medical report - Confidential patient information
           </div>
 
           {/* Screen Header (Visible on screen, hidden on print) */}
-          <div className="sticky top-0 z-10 bg-gradient-to-r from-blue-600 to-blue-700 text-primary-foreground px-6 py-4 no-print">
+          <div className="sticky top-0 z-10 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-4 no-print">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
                 <div className="flex-shrink-0">
-                  <FileText className="h-8 w-8 text-primary/30" />
+                  <FileText className="h-8 w-8 text-white/90" />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold">Imaging Report</h2>
-                  <p className="text-primary/20 text-sm">
+                  <h2 className="text-2xl font-bold text-white">Imaging Report</h2>
+                  <p className="text-white/80 text-sm">
                     {order.imagingType || 'Unknown'} • {order.bodyPart || 'Unknown'} • {typeof order.patient === 'object' ? order.patient.name || `Unknown Patient (ID: ${(order.patient as any)?._id || order.patientId || 'N/A'})` : `Unknown Patient (ID: ${(order.patient as any)?._id || order.patientId || 'N/A'})`}
                   </p>
                 </div>
               </div>
             <div className="flex items-center space-x-2">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary text-primary-foreground">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/15 text-white border border-white/25">
                   Report ID: #{order._id?.slice(-6) || 'N/A'}
                 </span>
               <button
                 onClick={handleDownload}
-                  className="p-2 text-primary/30 hover:text-primary-foreground hover:bg-primary rounded-lg transition-colors"
+                  className="p-2 text-white/90 hover:text-white hover:bg-white/20 rounded-lg transition-colors"
                 title="Download Report"
               >
                 <Download size={20} />
@@ -1431,15 +1431,16 @@ This is an official medical report - Confidential patient information
               <button
                 onClick={handlePrint}
                 disabled={isPrinting}
-                  className="p-2 text-primary/30 hover:text-primary-foreground hover:bg-primary rounded-lg transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-white/15 hover:bg-white/25 border border-white/25 rounded-lg transition-colors disabled:opacity-50"
                 title="Print Report"
               >
-                <Printer size={20} />
+                <Printer size={18} />
+                <span>{isPrinting ? 'Printing...' : 'Print'}</span>
               </button>
               {onEdit && (
                 <button
                   onClick={onEdit}
-                  className="p-2 text-primary/30 hover:text-primary-foreground hover:bg-primary rounded-lg transition-colors"
+                  className="p-2 text-white/90 hover:text-white hover:bg-white/20 rounded-lg transition-colors"
                   title="Edit Results"
                 >
                   <FileText size={20} />
@@ -1447,7 +1448,7 @@ This is an official medical report - Confidential patient information
               )}
              <button
                 onClick={onClose}
-                  className="p-2 text-primary/30 hover:text-primary-foreground hover:bg-primary rounded-lg transition-colors"
+                  className="p-2 text-white/90 hover:text-white hover:bg-white/20 rounded-lg transition-colors"
                 title="Close"
               >
                 <X size={20} />
@@ -1695,6 +1696,14 @@ This is an official medical report - Confidential patient information
                 className="px-4 py-2 text-muted-foreground bg-muted/20 hover:bg-muted/30 rounded-lg transition-colors"
               >
                 Close
+              </button>
+              <button
+                onClick={handlePrint}
+                disabled={isPrinting}
+                className="inline-flex items-center gap-2 px-4 py-2 text-primary bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded-lg transition-colors disabled:opacity-50"
+              >
+                <Printer size={16} />
+                <span>{isPrinting ? 'Printing...' : 'Print Report'}</span>
               </button>
               {onEdit && (
                 <button
