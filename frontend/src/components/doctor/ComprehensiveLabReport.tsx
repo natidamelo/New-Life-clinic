@@ -65,9 +65,25 @@ const ComprehensiveLabReport: React.FC<ComprehensiveLabReportProps> = ({ patient
         <head>
           <title>Lab Report - ${patientResults.patientName}</title>
           <style>
-            * {
+            *:not(.watermark) {
               color: #000000 !important;
               border-color: #000000 !important;
+            }
+            .watermark {
+              position: fixed;
+              top: 50%;
+              left: 50%;
+              transform: translate(-50%, -50%) rotate(-45deg);
+              font-size: 52px;
+              font-weight: 700;
+              letter-spacing: 2px;
+              color: rgba(0, 0, 0, 0.08) !important;
+              z-index: -1;
+              pointer-events: none;
+              user-select: none;
+              white-space: nowrap;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
             }
             body { 
               font-family: Arial, sans-serif; 
@@ -276,16 +292,21 @@ const ComprehensiveLabReport: React.FC<ComprehensiveLabReportProps> = ({ patient
               button { display: none; }
               .page-break { page-break-after: always; }
               .watermark {
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%) rotate(-45deg);
-                font-size: 80px;
-                color: rgba(200, 200, 200, 0.15);
-                font-weight: bold;
-                z-index: -100;
-                pointer-events: none;
-                white-space: nowrap;
+                position: fixed !important;
+                top: 50% !important;
+                left: 50% !important;
+                transform: translate(-50%, -50%) rotate(-45deg) !important;
+                font-size: 52px !important;
+                font-weight: 700 !important;
+                letter-spacing: 2px !important;
+                color: rgba(0, 0, 0, 0.08) !important;
+                opacity: 1 !important;
+                z-index: -1 !important;
+                pointer-events: none !important;
+                user-select: none !important;
+                white-space: nowrap !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
               }
             }
             .print-btn {
