@@ -42,6 +42,85 @@ export interface MedicalReportHeaderOptions {
 }
 
 /**
+ * Escapes HTML special characters for safe clinic header interpolation.
+ */
+function escapeHeaderHtml(str: string): string {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Splits a clinic full name on `|` into primary and optional second-language parts,
+ * and computes a size tier for compact rendering.
+ */
+export function splitClinicName(rawName?: string): {
+  primary: string;
+  secondary: string;
+  sizeTier: 'normal' | 'medium' | 'compact';
+} {
+  const safe = String(rawName || 'New Life Medium Clinic PLC');
+  const parts = safe.split('|').map((p) => p.trim()).filter(Boolean);
+  const primary = parts[0] || safe.trim() || 'New Life Medium Clinic PLC';
+  const secondary = parts.slice(1).join(' | ');
+  const sizeTier: 'normal' | 'medium' | 'compact' =
+    primary.length > 42 ? 'compact' : primary.length > 28 ? 'medium' : 'normal';
+  return { primary, secondary, sizeTier };
+}
+
+/**
+ * Renders a primary + optional second-language clinic name HTML snippet for print templates.
+ */
+export function renderClinicNameHTML(
+  rawName?: string,
+  options: {
+    primaryClass?: string;
+    secondaryClass?: string;
+    normalPx?: number;
+    mediumPx?: number;
+    compactPx?: number;
+    secondaryPx?: number;
+  } = {}
+): string {
+  const {
+    primaryClass = 'clinic-name',
+    secondaryClass = 'clinic-name-secondary',
+    normalPx = 15,
+    mediumPx = 13.5,
+    compactPx = 12,
+    secondaryPx = 10.5
+  } = options;
+
+  const { primary, secondary, sizeTier } = splitClinicName(rawName);
+  const fontSize =
+    sizeTier === 'compact' ? compactPx : sizeTier === 'medium' ? mediumPx : normalPx;
+
+  return `
+    <div class="${primaryClass}" style="font-size:${fontSize}px;line-height:1.15;">${escapeHeaderHtml(primary)}</div>
+    ${secondary ? `<div class="${secondaryClass}" style="font-size:${secondaryPx}px;font-weight:700;line-height:1.2;margin-top:1px;opacity:0.9;text-transform:uppercase;letter-spacing:0.3px;">${escapeHeaderHtml(secondary)}</div>` : ''}
+  `;
+}
+
+/**
+ * React component that formats a primary + optional `|`-separated second-language clinic name.
+ */
+export const ClinicNameDisplay: React.FC<{
+  name?: string;
+  className?: string;
+  secondaryClassName?: string;
+}> = ({ name, className = '', secondaryClassName = 'text-xs font-semibold opacity-85 mt-0.5 uppercase tracking-wide' }) => {
+  const { primary, secondary } = splitClinicName(name);
+  return (
+    <>
+      <span className={className}>{primary}</span>
+      {secondary && <span className={`block ${secondaryClassName}`}>{secondary}</span>}
+    </>
+  );
+};
+
+/**
  * Formats a date-time into the standard hospital format: DD-MMM-YYYY HH:mm (e.g. 14-OCT-2026 20:33)
  */
 export function formatMedicalDateTime(dateVal: any): string {
@@ -379,16 +458,19 @@ export function generateMedicalReportHeaderHTML(options: MedicalReportHeaderOpti
             `}
             <div>
               ${(() => {
-                const parts = String(clinicName).split('|').map(p => p.trim()).filter(Boolean);
-                const primaryName = parts[0] || clinicName;
-                const secondaryName = parts.slice(1).join(' | ');
-                const sizeClass = primaryName.length > 42 ? 'med-clinic-name--compact' : primaryName.length > 28 ? 'med-clinic-name--medium' : '';
+                const { primary, secondary, sizeTier } = splitClinicName(clinicName);
+                const sizeClass =
+                  sizeTier === 'compact'
+                    ? 'med-clinic-name--compact'
+                    : sizeTier === 'medium'
+                    ? 'med-clinic-name--medium'
+                    : '';
                 return `
-                  <div class="med-clinic-name ${sizeClass}">${primaryName}</div>
-                  ${secondaryName ? `<div class="med-clinic-name-secondary">${secondaryName}</div>` : ''}
+                  <div class="med-clinic-name ${sizeClass}">${escapeHeaderHtml(primary)}</div>
+                  ${secondary ? `<div class="med-clinic-name-secondary">${escapeHeaderHtml(secondary)}</div>` : ''}
                 `;
               })()}
-              <div class="med-clinic-sub">${(clinic as any)?.tagline || 'Comprehensive Diagnostic &amp; Healthcare Services'}</div>
+              <div class="med-clinic-sub">${escapeHeaderHtml((clinic as any)?.tagline || 'Comprehensive Diagnostic & Healthcare Services')}</div>
             </div>
           </div>
           <div class="med-clinic-contact">

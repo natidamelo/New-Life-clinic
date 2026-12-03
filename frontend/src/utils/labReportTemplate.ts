@@ -1,6 +1,6 @@
 // Professional Lab Report Template — Hospital-Grade Design
 // New Life Medium Clinic — Laboratory Report System
-import { generateMedicalReportHeaderHTML, getMedicalReportHeaderStyles, formatFileNo } from './medicalReportHeader';
+import { generateMedicalReportHeaderHTML, getMedicalReportHeaderStyles, formatFileNo, splitClinicName } from './medicalReportHeader';
 import { API_BASE_URL } from '../config';
 
 export const generateProfessionalLabReportHTML = (selectedPatient: any, clinic?: any) => {
@@ -938,7 +938,7 @@ export const generateProfessionalLabReportHTML = (selectedPatient: any, clinic?:
       <body>
         <div class="page">
           <!-- Watermark -->
-          <div class="watermark">${clinicName}</div>
+          <div class="watermark">${splitClinicName(clinicName).primary}</div>
           
           <!-- Official Medical Header -->
           ${generateMedicalReportHeaderHTML({

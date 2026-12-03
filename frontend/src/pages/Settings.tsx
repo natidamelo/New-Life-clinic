@@ -12,6 +12,7 @@ import RoleSettings from '../components/settings/RoleSettings';
 import ThemeSettings from './ThemeSettings';
 import { useClinic } from '../context/ClinicContext';
 import api from '../services/apiService';
+import { splitClinicName } from '../utils/medicalReportHeader';
 
 // Define types for settings sections
 type SettingsSection = 'overview' | 'appearance' | 'notifications' | 'security' | 'advanced' | 'profile' | 'global-dashboards' | 'role-settings' | 'clinic-branding';
@@ -664,9 +665,11 @@ const Settings: React.FC = () => {
 
 const ClinicBrandingSettings: React.FC = () => {
   const { clinic, updateClinicState } = useClinic();
+  const initialSplit = clinic?.fullName ? splitClinicName(clinic.fullName) : { primary: '', secondary: '' };
   const [formData, setFormData] = useState({
     name: clinic?.name || '',
-    fullName: clinic?.fullName || '',
+    fullName: initialSplit.primary,
+    secondaryFullName: initialSplit.secondary,
     tagline: clinic?.tagline || '',
     address: clinic?.address || '',
     contactPhone: clinic?.contactPhone || '',
@@ -679,9 +682,11 @@ const ClinicBrandingSettings: React.FC = () => {
   // Sync state if clinic loaded after initial render
   useEffect(() => {
     if (clinic) {
+      const parsed = clinic.fullName ? splitClinicName(clinic.fullName) : { primary: '', secondary: '' };
       setFormData({
         name: clinic.name || '',
-        fullName: clinic.fullName || '',
+        fullName: parsed.primary,
+        secondaryFullName: parsed.secondary,
         tagline: clinic.tagline || '',
         address: clinic.address || '',
         contactPhone: clinic.contactPhone || '',
@@ -721,7 +726,13 @@ const ClinicBrandingSettings: React.FC = () => {
     e.preventDefault();
     setSaving(true);
     try {
-      const response = await api.put(`/api/clinics/${clinic?.slug}/profile`, formData);
+      const primaryClean = formData.fullName.trim();
+      const secondaryClean = formData.secondaryFullName.trim();
+      const combinedFullName = secondaryClean ? `${primaryClean} | ${secondaryClean}` : primaryClean;
+      const { secondaryFullName: _ignored, ...rest } = formData;
+      const payload = { ...rest, fullName: combinedFullName };
+
+      const response = await api.put(`/api/clinics/${clinic?.slug}/profile`, payload);
       if (response.data?.success) {
         updateClinicState(response.data.data);
         toast.success('Clinic branding profile updated successfully!');
@@ -743,7 +754,7 @@ const ClinicBrandingSettings: React.FC = () => {
         <p className="text-sm text-muted-foreground">Customize your clinic's identity, logo, address, and credentials. These details are used dynamically on prescriptions, lab reports, invoices, and certificates.</p>
       </div>
       
-      <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl">
+      <form onSubmit={handleSubmit} className="space-y-4 max-w-4xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-semibold text-muted-foreground mb-1">Short Name</label>
@@ -757,17 +768,29 @@ const ClinicBrandingSettings: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-muted-foreground mb-1">Legal / Full Name</label>
+            <label className="block text-sm font-semibold text-muted-foreground mb-1">Legal / Full Name (Primary Language)</label>
             <input
               type="text"
               name="fullName"
               value={formData.fullName}
               onChange={handleChange}
+              placeholder="e.g. New Life Medium Clinic PLC"
               className="w-full px-3 py-2 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-primary bg-primary-foreground text-foreground"
               required
             />
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-sm font-semibold text-muted-foreground mb-1">Second Language Name (Optional)</label>
+            <input
+              type="text"
+              name="secondaryFullName"
+              value={formData.secondaryFullName}
+              onChange={handleChange}
+              placeholder="e.g. Kilinika Giddugaleessaa Niwu Laayif"
+              className="w-full px-3 py-2 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-primary bg-primary-foreground text-foreground"
+            />
             <p className="mt-1 text-xs text-muted-foreground">
-              Tip: Keep concise, or separate a 2nd language with <code className="px-1 py-0.5 bg-muted/30 rounded">|</code> (e.g. <em>New Life Medium Clinic PLC | Kilinika Giddugaleessaa</em>) so it prints compactly.
+              Automatically prints on a compact second line underneath the primary name on prescriptions, lab reports, invoices, and encounter summaries.
             </p>
           </div>
           <div>
@@ -779,9 +802,6 @@ const ClinicBrandingSettings: React.FC = () => {
               onChange={handleChange}
               className="w-full px-3 py-2 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-primary bg-primary-foreground text-foreground"
             />
-            <p className="mt-1 text-xs text-muted-foreground">
-              Tip: You can also put the clinic's second-language name here so it renders in smaller text below the main title.
-            </p>
           </div>
           <div>
             <label className="block text-sm font-semibold text-muted-foreground mb-1">TIN</label>

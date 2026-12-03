@@ -8,6 +8,7 @@ import AIAssistantService, { GrammarError } from '../../../services/aiAssistantS
 import { specialtyConfigs, specialtyColors } from '../../../config/specialtyConfigs';
 import { useClinic } from '../../../context/ClinicContext';
 import { printPatientHistory } from '../../../utils/printPatientHistory';
+import { ClinicNameDisplay } from '../../../utils/medicalReportHeader';
 import { MedicalRecordContext } from '../../../contexts/MedicalRecordContext';
 import { DynamicSpecialtyFields } from '../../medical/DynamicSpecialtyFields';
 import { toast } from 'react-toastify';
@@ -8054,7 +8055,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
               />
               <Box>
                 <Typography variant="subtitle2" fontWeight={700} sx={{ color: '#1e3a8a', lineHeight: 1.2 }}>
-                  {clinic?.fullName || clinic?.name || 'New Life Clinic'}
+                  <ClinicNameDisplay name={clinic?.fullName || clinic?.name || 'New Life Clinic'} secondaryClassName="block text-[11px] font-semibold opacity-85 uppercase tracking-wide" />
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
                   {clinic?.tagline || 'Electronic Medical Record & Clinical Encounter'}

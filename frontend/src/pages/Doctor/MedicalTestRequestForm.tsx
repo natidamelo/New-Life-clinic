@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { useClinic } from '../../context/ClinicContext';
+import { renderClinicNameHTML } from '../../utils/medicalReportHeader';
 import patientService from '../../services/patientService';
 import imagingService from '../../services/imagingService';
 import api from '../../services/api';
@@ -1082,7 +1083,7 @@ const MedicalTestRequestForm: React.FC = () => {
               <div class="clinic-logo-container">
                 <img src="${clinic?.logo || '/assets/images/logo.jpg'}" alt="Clinic Logo" class="clinic-logo" onerror="this.style.display='none'">
                 <div class="clinic-header-info">
-                  <div class="clinic-name">${clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC'}</div>
+                  ${renderClinicNameHTML(clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC', { normalPx: 18, mediumPx: 15, compactPx: 13, secondaryPx: 11 })}
                   <div class="clinic-subtitle">Laboratory & Diagnostic Imaging Services</div>
                 </div>
               </div>

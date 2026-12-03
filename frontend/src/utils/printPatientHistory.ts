@@ -3,7 +3,7 @@
  * Formats patient medical history into a standard, executive A4 clinical document.
  */
 
-import { generateQRCodeSVG } from './medicalReportHeader';
+import { generateQRCodeSVG, splitClinicName } from './medicalReportHeader';
 
 export interface PatientDemographics {
   firstName?: string;
@@ -1385,10 +1385,8 @@ export function buildPatientHistoryHTML(options: PrintPatientHistoryOptions): st
         `}
         <div>
           ${(() => {
-            const parts = clinicName.split('|').map((p: string) => p.trim()).filter(Boolean);
-            const primaryName = parts[0] || clinicName;
-            const secondaryName = parts.slice(1).join(' | ');
-            const sizeClass = primaryName.length > 42 ? 'clinic-name--compact' : primaryName.length > 28 ? 'clinic-name--medium' : '';
+            const { primary: primaryName, secondary: secondaryName, sizeTier } = splitClinicName(clinicName);
+            const sizeClass = sizeTier === 'compact' ? 'clinic-name--compact' : sizeTier === 'medium' ? 'clinic-name--medium' : '';
             return `
               <h1 class="clinic-name ${sizeClass}">${escapeHtml(primaryName)}</h1>
               ${secondaryName ? `<div class="clinic-name-secondary">${escapeHtml(secondaryName)}</div>` : ''}

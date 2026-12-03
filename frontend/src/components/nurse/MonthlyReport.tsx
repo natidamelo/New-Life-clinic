@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Calendar, Download, TrendingUp, Users, Activity, FileText, BarChart3, PieChart, Clock, AlertTriangle, Pill, Stethoscope, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useClinic } from '../../context/ClinicContext';
+import { renderClinicNameHTML } from '../../utils/medicalReportHeader';
 import api from '../../services/api';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart as RechartsPieChart, Pie, Cell } from 'recharts';
 import { isEthiopianLeapYear, toEthiopian, toGregorian } from 'ethiopian-calendar-new';
@@ -358,7 +359,7 @@ const NurseReport: React.FC = () => {
       <div class="header">
         <img src="${clinic?.logo || "/assets/images/logo.jpg"}" alt="Logo" class="clinic-logo" onerror="this.style.display='none'">
         <div class="clinic-info-center">
-          <div class="clinic-name">${clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC'}</div>
+          ${renderClinicNameHTML(clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC', { normalPx: 15, mediumPx: 13.5, compactPx: 12, secondaryPx: 10 })}
           <div class="clinic-subtitle">Region: ${clinic?.address || 'Addis Ababa'}</div>
         </div>
         <div class="clinic-contact-right">

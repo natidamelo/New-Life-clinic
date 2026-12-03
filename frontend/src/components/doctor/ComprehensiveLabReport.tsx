@@ -7,7 +7,7 @@ import { useClinic } from '../../context/ClinicContext';
 
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
-import { generateMedicalReportHeaderHTML, getMedicalReportHeaderStyles, MedicalReportHeaderReact, formatFileNo } from '../../utils/medicalReportHeader';
+import { generateMedicalReportHeaderHTML, getMedicalReportHeaderStyles, MedicalReportHeaderReact, formatFileNo, ClinicNameDisplay } from '../../utils/medicalReportHeader';
 
 interface ComprehensiveLabReportProps {
   patientResults: PatientLabResults;
@@ -1852,7 +1852,9 @@ const ComprehensiveLabReport: React.FC<ComprehensiveLabReportProps> = ({ patient
             />
           </div>
           <div>
-            <h1 className="text-base font-bold text-gray-900 leading-tight">{clinic?.fullName || clinic?.name || 'New Life Medium Clinic'}</h1>
+            <h1 className="text-base font-bold text-gray-900 leading-tight">
+              <ClinicNameDisplay name={clinic?.fullName || clinic?.name || 'New Life Medium Clinic'} secondaryClassName="block text-xs font-semibold text-blue-800 mt-0.5 uppercase tracking-wide" />
+            </h1>
             <p className="text-xs text-gray-500">Comprehensive Lab Report · {clinic?.address || 'Lafto, beside Kebron Guest House'}</p>
           </div>
         </div>

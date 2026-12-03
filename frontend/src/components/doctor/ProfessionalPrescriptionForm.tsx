@@ -17,7 +17,7 @@ import type { Service } from '../../types/service';
 import { useClinic } from '../../context/ClinicContext';
 // PrescriptionExtensionModal import removed - simplified prescription system
 import { formatDisplayAge } from '../../utils/formatters';
-import { generateMedicalReportHeaderHTML, getMedicalReportHeaderStyles, formatFileNo } from '../../utils/medicalReportHeader';
+import { generateMedicalReportHeaderHTML, getMedicalReportHeaderStyles, formatFileNo, ClinicNameDisplay } from '../../utils/medicalReportHeader';
 
 // Add logo path constants
 const LOGO_PATH = '/assets/images/logo.jpg';
@@ -3720,7 +3720,9 @@ const ProfessionalPrescriptionForm: React.FC<ProfessionalPrescriptionFormProps> 
                                 />
                             </div>
                             <div>
-                                <h1 className="text-base font-semibold text-foreground leading-tight">{clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC'}</h1>
+                                <h1 className="text-base font-semibold text-foreground leading-tight">
+                                    <ClinicNameDisplay name={clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC'} secondaryClassName="block text-xs font-medium text-muted-foreground mt-0.5 uppercase tracking-wide" />
+                                </h1>
                                 <p className="text-xs text-muted-foreground">Create Prescription</p>
                             </div>
                         </div>

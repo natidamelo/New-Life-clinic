@@ -13,6 +13,7 @@ import { toast } from 'react-toastify';
 import inventoryService from '../../services/inventoryService';
 import { useClinic } from '../../context/ClinicContext';
 import { useAuth } from '../../context/AuthContext';
+import { ClinicNameDisplay } from '../../utils/medicalReportHeader';
 
 const getStatusColor = (status: InvoiceStatus | string | undefined) => {
   switch (status) {
@@ -1544,7 +1545,11 @@ const InvoiceDetail: React.FC = () => {
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
             <div className="clinic-info-center">
-              <div className="clinic-name">{clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC'}</div>
+              <ClinicNameDisplay
+                name={clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC'}
+                className="clinic-name block"
+                secondaryClassName="block text-[10px] font-bold opacity-90 uppercase tracking-wide mt-0.5"
+              />
               <div className="clinic-subtitle"><strong>Healthcare Billing Services</strong></div>
             </div>
             <div className="clinic-contact-right">

@@ -28,6 +28,7 @@ import { toast, Toaster } from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { useSafeTheme } from '../../hooks/useSafeTheme'; // Import safe theme hook
 import { formatDistanceToNow } from 'date-fns';
+import { renderClinicNameHTML, ClinicNameDisplay } from '../../utils/medicalReportHeader';
 import axios from 'axios';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -5324,7 +5325,9 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                                 }
                                 .clinic-name {
                                   color: #0f172a !important;
-                                  font-size: 13px !important;
+                                }
+                                .clinic-name-secondary {
+                                  color: #1e3a8a !important;
                                 }
                                 .clinic-subtitle {
                                   color: #475569 !important;
@@ -5397,7 +5400,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                               <div class="clinic-header">
                                 <img src="${clinic?.logo || '/assets/images/logo.jpg'}" alt="Logo" class="clinic-logo" onerror="this.style.display='none'">
                                 <div class="clinic-info-center">
-                                  <div class="clinic-name">${clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC'}</div>
+                                  ${renderClinicNameHTML(clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC', { normalPx: 14, mediumPx: 12.5, compactPx: 11, secondaryPx: 9.5 })}
                                   <div class="clinic-subtitle"><strong>Pharmaceutical Services</strong></div>
                                 </div>
                                 <div class="clinic-contact-right">
@@ -5725,7 +5728,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                   <div className="clinic-header">
                     <img src={clinic?.logo || "/assets/images/logo.jpg"} alt="Logo" className="clinic-logo" onError={(e) => e.currentTarget.style.display = 'none'} />
                     <div className="clinic-info-center">
-                      <div className="clinic-name">{clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC'}</div>
+                      <ClinicNameDisplay name={clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC'} className="clinic-name block" secondaryClassName="block text-[11px] font-bold opacity-90 uppercase tracking-wide mt-0.5" />
                       <div className="clinic-subtitle"><strong>Pharmaceutical Services</strong></div>
                     </div>
                     <div className="clinic-contact-right">

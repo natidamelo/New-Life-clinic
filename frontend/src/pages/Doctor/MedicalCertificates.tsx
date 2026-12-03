@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useClinic } from '../../context/ClinicContext';
+import { renderClinicNameHTML } from '../../utils/medicalReportHeader';
 import { toast } from 'react-hot-toast';
 import { isAuthenticated, getAuthToken, getAuthHeaders, clearAuthData, handleAuthError } from '../../utils/authUtils';
 import { API_BASE_URL } from '../../config';
@@ -1070,7 +1071,8 @@ const MedicalCertificates: React.FC = () => {
                   flex-grow: 1;
                   padding-left: 10px;
                 }
-                .clinic-details h1 {
+                .clinic-details h1,
+                .clinic-details .clinic-cert-name {
                   font-family: Georgia, serif;
                   font-size: 14px;
                   font-weight: bold;
@@ -1334,7 +1336,7 @@ const MedicalCertificates: React.FC = () => {
                 <div class="clinic-header">
                   <img src="${clinic?.logo || "/assets/images/logo.jpg"}" alt="Logo" class="clinic-logo" onerror="this.style.display='none'">
                   <div class="clinic-details">
-                    <h1>${certificateData.clinic.name || 'New Life Medium Clinic PLC'}</h1>
+                    ${renderClinicNameHTML(certificateData.clinic.name || 'New Life Medium Clinic PLC', { primaryClass: 'clinic-cert-name', normalPx: 14, mediumPx: 12.5, compactPx: 11, secondaryPx: 9.5 })}
                     <p>Primary Healthcare & Specialty Clinical Services</p>
                     <p>📍 ${certificateData.clinic.address || 'Lafto, beside Kebron Guest House, Addis Ababa, Ethiopia'}</p>
                   </div>
