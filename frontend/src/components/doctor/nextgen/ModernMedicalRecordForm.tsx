@@ -1469,10 +1469,84 @@ export const ModernMedicalRecordForm: React.FC<ModernMedicalRecordFormProps> = (
   const [ipdDischargeNotes, setIpdDischargeNotes] = useState('');
   const [ipdSubmitting, setIpdSubmitting] = useState(false);
   
+  // Normalize vital signs from either VitalSigns API document or patient.vitals sub-object
+  const normalizeNurseVitals = useCallback((raw: any) => {
+    if (!raw || typeof raw !== 'object') return null;
+
+    const toStr = (v: any) => (v !== undefined && v !== null && String(v).trim() !== '' ? String(v).trim() : '');
+
+    const systolic = toStr(raw.systolic ?? raw.bloodPressure?.systolic);
+    const diastolic = toStr(raw.diastolic ?? raw.bloodPressure?.diastolic);
+    const bloodPressure =
+      typeof raw.bloodPressure === 'string' && raw.bloodPressure.trim() !== ''
+        ? raw.bloodPressure.trim()
+        : systolic && diastolic
+          ? `${systolic}/${diastolic}`
+          : '';
+
+    const heartRate = toStr(raw.heartRate ?? raw.pulse);
+    const temperature = toStr(raw.temperature);
+    const spo2 = toStr(raw.spo2 ?? raw.oxygenSaturation);
+    const respiratoryRate = toStr(raw.respiratoryRate);
+    const weight = toStr(raw.weight);
+    const height = toStr(raw.height);
+    let bmi = toStr(raw.bmi);
+    if (!bmi && weight && height) {
+      const w = parseFloat(weight);
+      const h = parseFloat(height);
+      if (!isNaN(w) && !isNaN(h) && h > 0) {
+        bmi = (w / Math.pow(h / 100, 2)).toFixed(1);
+      }
+    }
+    const bloodSugar = toStr(raw.bloodSugar);
+    const pain = toStr(raw.pain);
+
+    const hasAnyValue = Boolean(
+      bloodPressure || heartRate || temperature || spo2 || respiratoryRate ||
+      weight || height || bmi || bloodSugar || pain
+    );
+    if (!hasAnyValue) return null;
+
+    const measuredByName =
+      toStr(raw.measuredByName) ||
+      (raw.measuredBy && typeof raw.measuredBy === 'object'
+        ? [raw.measuredBy.firstName, raw.measuredBy.lastName].filter(Boolean).join(' ').trim()
+        : '');
+
+    const recordedAt = raw.measurementDate || raw.timestamp || raw.recordedAt || raw.updatedAt || raw.createdAt || null;
+
+    return {
+      bloodPressure,
+      heartRate,
+      temperature,
+      spo2,
+      respiratoryRate,
+      weight,
+      height,
+      bmi,
+      bloodSugar,
+      pain,
+      notes: toStr(raw.notes),
+      measuredByName,
+      recordedAt,
+    };
+  }, []);
+
+  const initialPatientVitals = useMemo(
+    () => (mode !== 'view' ? normalizeNurseVitals(propPatientData?.vitals) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // Nurse vital signs state
-  const [nurseVitalSigns, setNurseVitalSigns] = useState<any>(null);
+  const [nurseVitalSigns, setNurseVitalSigns] = useState<any>(() => initialPatientVitals);
+  const nurseVitalSignsRef = useRef<any>(initialPatientVitals);
   const [loadingVitalSigns, setLoadingVitalSigns] = useState(false);
   const [vitalSignsError, setVitalSignsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    nurseVitalSignsRef.current = nurseVitalSigns;
+  }, [nurseVitalSigns]);
 
   // Custom findings state - for user-added entries
   const [customFindings, setCustomFindings] = useState<{[key: string]: string[]}>({
@@ -2188,17 +2262,49 @@ export const ModernMedicalRecordForm: React.FC<ModernMedicalRecordFormProps> = (
     fetchPatientData();
   }, [patientId, propPatientData]);
 
+  const applyNurseVitalsToForm = useCallback((normalized: ReturnType<typeof normalizeNurseVitals>, forceOverwrite = false) => {
+    if (!normalized || mode === 'view') return;
+    const pick = (existing: string, incoming: string) =>
+      forceOverwrite ? (incoming || existing || '') : (existing || incoming || '');
+
+    setFormData(prev => ({
+      ...prev,
+      vitalSigns: {
+        temperature: pick(prev.vitalSigns?.temperature || '', normalized.temperature),
+        bloodPressure: pick(prev.vitalSigns?.bloodPressure || '', normalized.bloodPressure),
+        heartRate: pick(prev.vitalSigns?.heartRate || '', normalized.heartRate),
+        respiratoryRate: pick(prev.vitalSigns?.respiratoryRate || '', normalized.respiratoryRate),
+        oxygenSaturation: pick(prev.vitalSigns?.oxygenSaturation || '', normalized.spo2),
+        height: pick(prev.vitalSigns?.height || '', normalized.height),
+        weight: pick(prev.vitalSigns?.weight || '', normalized.weight),
+        bmi: pick(prev.vitalSigns?.bmi || '', normalized.bmi),
+      },
+      physicalExam: {
+        ...prev.physicalExam,
+        vitals: {
+          ...prev.physicalExam.vitals,
+          temperature: pick(prev.physicalExam.vitals?.temperature || '', normalized.temperature),
+          bloodPressure: pick(prev.physicalExam.vitals?.bloodPressure || '', normalized.bloodPressure),
+          heartRate: pick(prev.physicalExam.vitals?.heartRate || '', normalized.heartRate),
+          respiratoryRate: pick(prev.physicalExam.vitals?.respiratoryRate || '', normalized.respiratoryRate),
+          spo2: pick(prev.physicalExam.vitals?.spo2 || '', normalized.spo2),
+          height: pick(prev.physicalExam.vitals?.height || '', normalized.height),
+          weight: pick(prev.physicalExam.vitals?.weight || '', normalized.weight),
+          bmi: pick(prev.physicalExam.vitals?.bmi || '', normalized.bmi),
+        }
+      }
+    }));
+  }, [mode]);
+
   // Fetch nurse vital signs
-  const fetchNurseVitalSigns = async () => {
+  const fetchNurseVitalSigns = useCallback(async (isManualRefresh = false) => {
     if (!patientId) return;
-    
+
     try {
       setLoadingVitalSigns(true);
       setVitalSignsError(null);
-      
-      console.log('Fetching nurse vital signs for patient:', patientId);
-      
-      // Try the doctor routes API first (most comprehensive)
+
+      let rawVitals: any = null;
       const response = await fetch(`${API_BASE_URL}/api/doctor/vitals/latest/${patientId}`, {
         headers: {
           'Authorization': `Bearer ${getAuthToken()}`,
@@ -2206,114 +2312,83 @@ export const ModernMedicalRecordForm: React.FC<ModernMedicalRecordFormProps> = (
         }
       });
 
-      console.log(`[fetchNurseVitalSigns] API response status: ${response.status} ${response.statusText}`);
-      
       if (response.ok) {
         const data = await response.json();
-        console.log('[fetchNurseVitalSigns] Nurse vital signs API data:', data);
-        
         if (data.success && data.data) {
-          setNurseVitalSigns(data.data);
-          
-          // Construct blood pressure string from systolic/diastolic if raw field not present
-          const bpString = data.data.bloodPressure || 
-            (data.data.systolic && data.data.diastolic ? `${data.data.systolic}/${data.data.diastolic}` : '');
-          const hrValue = data.data.heartRate || data.data.pulse || '';
-          const spo2Value = data.data.oxygenSaturation || data.data.spo2 || '';
+          rawVitals = data.data;
+        }
+      }
 
-          // Auto-populate the form with nurse vital signs
-          setFormData(prev => ({
-            ...prev,
-            vitalSigns: {
-              temperature: data.data.temperature || '',
-              bloodPressure: bpString,
-              heartRate: hrValue,
-              respiratoryRate: data.data.respiratoryRate || '',
-              oxygenSaturation: spo2Value,
-              height: data.data.height || '',
-              weight: data.data.weight || '',
-              bmi: data.data.bmi || ''
-            },
-            physicalExam: {
-              ...prev.physicalExam,
-              vitals: {
-                ...prev.physicalExam.vitals,
-                temperature: data.data.temperature || '',
-                bloodPressure: bpString,
-                heartRate: hrValue,
-                respiratoryRate: data.data.respiratoryRate || '',
-                spo2: spo2Value,
-                height: data.data.height || '',
-                weight: data.data.weight || '',
-                bmi: data.data.bmi || ''
-              }
-            }
-          }));
-        } else {
-          setVitalSignsError('No vital signs found from nurse');
-          console.warn('[fetchNurseVitalSigns] API returned no vital signs data or success was false.', data);
-        }
-      } else {
-        console.warn(`[fetchNurseVitalSigns] API request failed with status ${response.status}. Attempting fallback to vitalSignsService.`);
-        // Fallback to vital signs service
+      if (!rawVitals) {
         try {
-          const vitals = await vitalSignsService.getLatestNurseVitals(patientId);
-          if (vitals) {
-            console.log('[fetchNurseVitalSigns] Fallback vital signs from service:', vitals);
-            setNurseVitalSigns(vitals);
-            
-            // Auto-populate the form with nurse vital signs
-            setFormData(prev => ({
-              ...prev,
-              vitalSigns: {
-                temperature: vitals.temperature || '',
-                bloodPressure: vitals.systolic && vitals.diastolic ? `${vitals.systolic}/${vitals.diastolic}` : '',
-                heartRate: vitals.pulse || '',
-                respiratoryRate: vitals.respiratoryRate || '',
-                oxygenSaturation: vitals.spo2 || '',
-                height: vitals.height || '',
-                weight: vitals.weight || '',
-                bmi: vitals.bmi || ''
-              },
-              physicalExam: {
-                ...prev.physicalExam,
-                vitals: {
-                  ...prev.physicalExam.vitals,
-                  temperature: vitals.temperature || '',
-                  bloodPressure: vitals.systolic && vitals.diastolic ? `${vitals.systolic}/${vitals.diastolic}` : '',
-                  heartRate: vitals.pulse || '',
-                  respiratoryRate: vitals.respiratoryRate || '',
-                  spo2: vitals.spo2 || '',
-                  height: vitals.height || '',
-                  weight: vitals.weight || '',
-                  bmi: vitals.bmi || ''
-                }
-              }
-            }));
-          } else {
-            setVitalSignsError('No vital signs found from nurse');
-            console.warn('[fetchNurseVitalSigns] Fallback service returned no vital signs data.');
-          }
+          rawVitals = await vitalSignsService.getLatestNurseVitals(patientId);
         } catch (fallbackError) {
-          console.error('[fetchNurseVitalSigns] Error during fallback vital signs service call:', fallbackError);
-          setVitalSignsError('Failed to fetch vital signs from nurse via fallback');
+          console.warn('[fetchNurseVitalSigns] Fallback vital signs service error:', fallbackError);
         }
+      }
+
+      const apiNormalized = normalizeNurseVitals(rawVitals);
+      const propNormalized = normalizeNurseVitals(propPatientData?.vitals);
+
+      // Merge API vitals with propPatientData.vitals so extra fields (e.g. bloodSugar/pain)
+      // or fresher patient-level vitals are preserved
+      let merged: ReturnType<typeof normalizeNurseVitals> = null;
+      if (apiNormalized && propNormalized) {
+        const apiTime = apiNormalized.recordedAt ? new Date(apiNormalized.recordedAt).getTime() : 0;
+        const propTime = propNormalized.recordedAt ? new Date(propNormalized.recordedAt).getTime() : 0;
+        const preferProp = propTime > apiTime;
+        const primary = preferProp ? propNormalized : apiNormalized;
+        const secondary = preferProp ? apiNormalized : propNormalized;
+        merged = {
+          bloodPressure: primary.bloodPressure || secondary.bloodPressure,
+          heartRate: primary.heartRate || secondary.heartRate,
+          temperature: primary.temperature || secondary.temperature,
+          spo2: primary.spo2 || secondary.spo2,
+          respiratoryRate: primary.respiratoryRate || secondary.respiratoryRate,
+          weight: primary.weight || secondary.weight,
+          height: primary.height || secondary.height,
+          bmi: primary.bmi || secondary.bmi,
+          bloodSugar: primary.bloodSugar || secondary.bloodSugar,
+          pain: primary.pain || secondary.pain,
+          notes: apiNormalized.notes || propNormalized.notes,
+          measuredByName: apiNormalized.measuredByName || propNormalized.measuredByName,
+          recordedAt: primary.recordedAt || secondary.recordedAt,
+        };
+      } else {
+        merged = apiNormalized || propNormalized;
+      }
+
+      if (merged) {
+        setNurseVitalSigns(merged);
+        nurseVitalSignsRef.current = merged;
+        applyNurseVitalsToForm(merged, isManualRefresh);
+      } else {
+        setNurseVitalSigns(null);
+        nurseVitalSignsRef.current = null;
+        setVitalSignsError('No vital signs found from nurse');
       }
     } catch (error) {
       console.error('Error fetching nurse vital signs:', error);
-      setVitalSignsError('Failed to fetch vital signs from nurse');
+      const propNormalized = normalizeNurseVitals(propPatientData?.vitals);
+      if (propNormalized) {
+        setNurseVitalSigns(propNormalized);
+        nurseVitalSignsRef.current = propNormalized;
+        applyNurseVitalsToForm(propNormalized, isManualRefresh);
+      } else {
+        setVitalSignsError('Failed to fetch vital signs from nurse');
+      }
     } finally {
       setLoadingVitalSigns(false);
     }
-  };
+  }, [patientId, propPatientData, normalizeNurseVitals, applyNurseVitalsToForm]);
 
   // Fetch nurse vital signs on component mount
   useEffect(() => {
-    fetchNurseVitalSigns();
-  }, [patientId]);
+    fetchNurseVitalSigns(false);
+  }, [fetchNurseVitalSigns]);
 
   // Form state
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     specialty: 'general',
     details: {} as Record<string, any>,
     historyOfPresentIllness: '',
@@ -2333,14 +2408,14 @@ export const ModernMedicalRecordForm: React.FC<ModernMedicalRecordFormProps> = (
       relieving: ''
     },
     vitalSigns: {
-      temperature: '98.6',
-      bloodPressure: '120/80',
-      heartRate: '72',
-      respiratoryRate: '16',
-      oxygenSaturation: '98',
-      height: '',
-      weight: '',
-      bmi: ''
+      temperature: initialPatientVitals?.temperature || '',
+      bloodPressure: initialPatientVitals?.bloodPressure || '',
+      heartRate: initialPatientVitals?.heartRate || '',
+      respiratoryRate: initialPatientVitals?.respiratoryRate || '',
+      oxygenSaturation: initialPatientVitals?.spo2 || '',
+      height: initialPatientVitals?.height || '',
+      weight: initialPatientVitals?.weight || '',
+      bmi: initialPatientVitals?.bmi || ''
     },
     physicalExamination: {
       general: '',
@@ -2361,14 +2436,14 @@ export const ModernMedicalRecordForm: React.FC<ModernMedicalRecordFormProps> = (
     } as PhysicalExaminationData,
     physicalExam: {
       vitals: {
-        bloodPressure: '120/80',
-        heartRate: '72',
-        temperature: '36.8',
-        spo2: '98',
-        respiratoryRate: '16',
-        weight: '',
-        height: '',
-        bmi: '',
+        bloodPressure: initialPatientVitals?.bloodPressure || '',
+        heartRate: initialPatientVitals?.heartRate || '',
+        temperature: initialPatientVitals?.temperature || '',
+        spo2: initialPatientVitals?.spo2 || '',
+        respiratoryRate: initialPatientVitals?.respiratoryRate || '',
+        weight: initialPatientVitals?.weight || '',
+        height: initialPatientVitals?.height || '',
+        bmi: initialPatientVitals?.bmi || '',
         headCircumference: '',
         muac: '',
         weightForAge: '',
@@ -2408,7 +2483,7 @@ export const ModernMedicalRecordForm: React.FC<ModernMedicalRecordFormProps> = (
       reviewedAndApproved: false,
       peerReviewed: false
     }
-  });
+  }));
 
   const [isHpiManuallyEdited, setIsHpiManuallyEdited] = useState(false);
 
@@ -3807,13 +3882,13 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
             },
             historyOfPresentIllness: record.historyOfPresentIllness || '',
             vitalSigns: {
-              temperature: record.physicalExamination?.vitals?.temperature?.toString() || record.vitalSigns?.temperature?.toString() || '98.6',
-              bloodPressure: record.physicalExamination?.vitals?.bloodPressure
+              temperature: record.physicalExamination?.vitals?.temperature?.toString() || record.vitalSigns?.temperature?.toString() || '',
+              bloodPressure: (record.physicalExamination?.vitals?.bloodPressure?.systolic && record.physicalExamination?.vitals?.bloodPressure?.diastolic)
                 ? `${record.physicalExamination.vitals.bloodPressure.systolic}/${record.physicalExamination.vitals.bloodPressure.diastolic}`
-                : record.vitalSigns?.bloodPressure || '120/80',
-              heartRate: record.physicalExamination?.vitals?.heartRate?.toString() || record.vitalSigns?.heartRate?.toString() || '72',
-              respiratoryRate: record.physicalExamination?.vitals?.respiratoryRate?.toString() || record.vitalSigns?.respiratoryRate?.toString() || '16',
-              oxygenSaturation: record.physicalExamination?.vitals?.oxygenSaturation?.toString() || record.vitalSigns?.oxygenSaturation?.toString() || '98',
+                : (typeof record.physicalExamination?.vitals?.bloodPressure === 'string' ? record.physicalExamination.vitals.bloodPressure : '') || record.vitalSigns?.bloodPressure || '',
+              heartRate: record.physicalExamination?.vitals?.heartRate?.toString() || record.vitalSigns?.heartRate?.toString() || '',
+              respiratoryRate: record.physicalExamination?.vitals?.respiratoryRate?.toString() || record.vitalSigns?.respiratoryRate?.toString() || '',
+              oxygenSaturation: record.physicalExamination?.vitals?.oxygenSaturation?.toString() || record.vitalSigns?.oxygenSaturation?.toString() || '',
               height: record.physicalExamination?.vitals?.height?.toString() || record.vitalSigns?.height?.toString() || '',
               weight: record.physicalExamination?.vitals?.weight?.toString() || record.vitalSigns?.weight?.toString() || '',
               bmi: record.physicalExamination?.vitals?.bmi?.toString() || record.vitalSigns?.bmi?.toString() || ''
@@ -3892,6 +3967,9 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
           
           // Set the form data to ensure the form is populated
           setFormData(loadedForm);
+          if (mode !== 'view' && nurseVitalSignsRef.current) {
+            applyNurseVitalsToForm(nurseVitalSignsRef.current, false);
+          }
           setIsFinalized(record.status === 'Finalized');
           console.log('🔍 [DEBUG] Treatment plan value:', loadedForm.assessment.plan);
           console.log('🔍 [DEBUG] Treatment plan type:', typeof loadedForm.assessment.plan);
@@ -3924,6 +4002,9 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
             assessmentPrimaryDiagnosis: loadedForm.assessment.primaryDiagnosis
           });
           setFormData(loadedForm);
+          if (mode !== 'view' && nurseVitalSignsRef.current) {
+            applyNurseVitalsToForm(nurseVitalSignsRef.current, false);
+          }
           setIsFinalized(record.status === 'Finalized');
           
           // Skip the rest of the loading logic since we have the data
@@ -4089,16 +4170,16 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
               timing: record.details?.oldcarts?.timing || ''
             },
             vitalSigns: {
-              temperature: record.physicalExamination?.vitals?.temperature?.toString() || '',
-              bloodPressure: record.physicalExamination?.vitals?.bloodPressure
+              temperature: record.physicalExamination?.vitals?.temperature?.toString() || record.vitalSigns?.temperature?.toString() || '',
+              bloodPressure: (record.physicalExamination?.vitals?.bloodPressure?.systolic && record.physicalExamination?.vitals?.bloodPressure?.diastolic)
                 ? `${record.physicalExamination.vitals.bloodPressure.systolic}/${record.physicalExamination.vitals.bloodPressure.diastolic}`
-                : '',
-              heartRate: record.physicalExamination?.vitals?.heartRate?.toString() || '',
-              respiratoryRate: record.physicalExamination?.vitals?.respiratoryRate?.toString() || '',
-              oxygenSaturation: record.physicalExamination?.vitals?.oxygenSaturation?.toString() || '',
-              height: record.physicalExamination?.vitals?.height?.toString() || '',
-              weight: record.physicalExamination?.vitals?.weight?.toString() || '',
-              bmi: record.physicalExamination?.vitals?.bmi?.toString() || ''
+                : (typeof record.physicalExamination?.vitals?.bloodPressure === 'string' ? record.physicalExamination.vitals.bloodPressure : '') || record.vitalSigns?.bloodPressure || '',
+              heartRate: record.physicalExamination?.vitals?.heartRate?.toString() || record.vitalSigns?.heartRate?.toString() || '',
+              respiratoryRate: record.physicalExamination?.vitals?.respiratoryRate?.toString() || record.vitalSigns?.respiratoryRate?.toString() || '',
+              oxygenSaturation: record.physicalExamination?.vitals?.oxygenSaturation?.toString() || record.vitalSigns?.oxygenSaturation?.toString() || '',
+              height: record.physicalExamination?.vitals?.height?.toString() || record.vitalSigns?.height?.toString() || '',
+              weight: record.physicalExamination?.vitals?.weight?.toString() || record.vitalSigns?.weight?.toString() || '',
+              bmi: record.physicalExamination?.vitals?.bmi?.toString() || record.vitalSigns?.bmi?.toString() || ''
             },
             physicalExamination: {
               general: record.physicalExamination?.general || '',
@@ -4157,6 +4238,9 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
             mappedFollowUp: loadedForm.assessment.followUp
           });
           setFormData(loadedForm);
+          if (mode !== 'view' && nurseVitalSignsRef.current) {
+            applyNurseVitalsToForm(nurseVitalSignsRef.current, false);
+          }
           setIsFinalized(record.status === 'Finalized');
           
           console.log('✅ Form data loaded successfully:', {
@@ -4418,6 +4502,269 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
       </Box>
     </Box>
   );
+
+  const getVitalSeverity = (key: string, rawVal: string): 'normal' | 'warning' | 'critical' => {
+    if (!rawVal) return 'normal';
+    if (key === 'bloodPressure') {
+      const match = rawVal.match(/(\d+)\s*\/\s*(\d+)/);
+      if (!match) return 'normal';
+      const sys = parseInt(match[1], 10);
+      const dia = parseInt(match[2], 10);
+      if (sys >= 160 || dia >= 100 || sys < 90 || dia < 60) return 'critical';
+      if (sys >= 140 || dia >= 90) return 'warning';
+      return 'normal';
+    }
+    const num = parseFloat(rawVal);
+    if (isNaN(num)) return 'normal';
+    if (key === 'temperature') {
+      if (num >= 38.0 || num < 35.5) return 'critical';
+      if (num >= 37.5) return 'warning';
+    } else if (key === 'heartRate') {
+      if (num > 120 || num < 50) return 'critical';
+      if (num > 100 || num < 60) return 'warning';
+    } else if (key === 'spo2') {
+      if (num < 90) return 'critical';
+      if (num < 95) return 'warning';
+    } else if (key === 'respiratoryRate') {
+      if (num > 25 || num < 10) return 'critical';
+      if (num > 20 || num < 12) return 'warning';
+    } else if (key === 'bloodSugar') {
+      if (num >= 250 || num < 70) return 'critical';
+      if (num >= 180) return 'warning';
+    } else if (key === 'pain') {
+      if (num >= 7) return 'critical';
+      if (num >= 4) return 'warning';
+    }
+    return 'normal';
+  };
+
+  const renderFrontVitalSignsBanner = () => {
+    const formVitals = formData.physicalExam?.vitals || ({} as Record<string, string>);
+    const nurse = nurseVitalSigns || {};
+
+    const merged = {
+      bloodPressure: formVitals.bloodPressure || nurse.bloodPressure || '',
+      heartRate: formVitals.heartRate || nurse.heartRate || '',
+      temperature: formVitals.temperature || nurse.temperature || '',
+      spo2: formVitals.spo2 || nurse.spo2 || '',
+      respiratoryRate: formVitals.respiratoryRate || nurse.respiratoryRate || '',
+      weight: formVitals.weight || nurse.weight || '',
+      height: formVitals.height || nurse.height || '',
+      bmi: formVitals.bmi || nurse.bmi || '',
+      bloodSugar: nurse.bloodSugar || '',
+      pain: nurse.pain || '',
+    };
+
+    const vitalDefs = [
+      { key: 'bloodPressure', label: 'BP', unit: 'mmHg', value: merged.bloodPressure },
+      { key: 'heartRate', label: 'Pulse / HR', unit: 'bpm', value: merged.heartRate },
+      { key: 'temperature', label: 'Temp', unit: '°C', value: merged.temperature },
+      { key: 'spo2', label: 'SpO₂', unit: '%', value: merged.spo2 },
+      { key: 'respiratoryRate', label: 'Resp. Rate', unit: '/min', value: merged.respiratoryRate },
+      { key: 'weight', label: 'Weight', unit: 'kg', value: merged.weight },
+      { key: 'height', label: 'Height', unit: 'cm', value: merged.height },
+      { key: 'bmi', label: 'BMI', unit: 'kg/m²', value: merged.bmi },
+      { key: 'bloodSugar', label: 'Blood Sugar', unit: 'mg/dL', value: merged.bloodSugar },
+      { key: 'pain', label: 'Pain', unit: '/10', value: merged.pain },
+    ].filter((item) => Boolean(item.value && String(item.value).trim() !== ''));
+
+    const evaluatedVitals = vitalDefs.map((item) => ({
+      ...item,
+      severity: getVitalSeverity(item.key, String(item.value)),
+    }));
+
+    const abnormalCount = evaluatedVitals.filter((v) => v.severity !== 'normal').length;
+    const hasCritical = evaluatedVitals.some((v) => v.severity === 'critical');
+    const recordedTimeLabel = nurse.recordedAt ? formatDateTime(nurse.recordedAt) : '';
+
+    return (
+      <Box
+        sx={{
+          mb: 2,
+          px: 2,
+          py: 1.5,
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: hasCritical ? 'error.light' : abnormalCount > 0 ? 'warning.light' : 'divider',
+          bgcolor: hasCritical ? alpha('#ef4444', 0.03) : 'background.paper',
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 1,
+            mb: evaluatedVitals.length > 0 ? 1.25 : 0,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+            <HeartRateIcon
+              sx={{
+                fontSize: '1.1rem',
+                color: hasCritical ? 'error.main' : abnormalCount > 0 ? 'warning.main' : '#0d9488',
+              }}
+            />
+            <Typography variant="subtitle2" fontWeight={700} sx={{ fontSize: '0.86rem', color: 'text.primary' }}>
+              Vital Signs
+            </Typography>
+            {evaluatedVitals.length > 0 && (
+              <Chip
+                size="small"
+                label={nurse.measuredByName ? `Nurse: ${nurse.measuredByName}` : 'From Nurse'}
+                sx={{
+                  height: 20,
+                  fontSize: '0.7rem',
+                  fontWeight: 600,
+                  bgcolor: alpha('#0d9488', 0.1),
+                  color: '#0f766e',
+                }}
+              />
+            )}
+            {recordedTimeLabel && recordedTimeLabel !== 'N/A' && recordedTimeLabel !== 'Invalid Date/Time' && (
+              <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.74rem' }}>
+                Recorded {recordedTimeLabel}
+              </Typography>
+            )}
+            {abnormalCount > 0 && (
+              <Chip
+                size="small"
+                color={hasCritical ? 'error' : 'warning'}
+                label={`${abnormalCount} Abnormal`}
+                sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+              />
+            )}
+            {loadingVitalSigns && evaluatedVitals.length === 0 && (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                <CircularProgress size={13} />
+                <Typography variant="caption" color="text.secondary">
+                  Loading vital signs from nurse…
+                </Typography>
+              </Box>
+            )}
+            {!loadingVitalSigns && evaluatedVitals.length === 0 && (
+              <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.76rem' }}>
+                {vitalSignsError || 'No vital signs sent from nurse yet'}
+              </Typography>
+            )}
+          </Box>
+
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Button
+              size="small"
+              variant="text"
+              startIcon={<RefreshIcon sx={{ fontSize: '0.9rem !important' }} />}
+              onClick={() => fetchNurseVitalSigns(true)}
+              disabled={loadingVitalSigns}
+              sx={{ textTransform: 'none', fontSize: '0.74rem', py: 0.25, px: 1, minHeight: 26 }}
+            >
+              {loadingVitalSigns ? 'Refreshing…' : 'Refresh'}
+            </Button>
+            {mode !== 'view' && activeStep !== 1 && (
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() => handleStepClick(1)}
+                sx={{ textTransform: 'none', fontSize: '0.74rem', py: 0.25, px: 1.1, minHeight: 26 }}
+              >
+                Edit Vitals
+              </Button>
+            )}
+          </Box>
+        </Box>
+
+        {evaluatedVitals.length > 0 && (
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'repeat(2, minmax(0, 1fr))',
+                sm: 'repeat(4, minmax(0, 1fr))',
+                md: `repeat(${Math.min(Math.max(evaluatedVitals.length, 4), 8)}, minmax(0, 1fr))`,
+              },
+              gap: 1,
+            }}
+          >
+            {evaluatedVitals.map((v) => {
+              const isCritical = v.severity === 'critical';
+              const isWarning = v.severity === 'warning';
+              return (
+                <Box
+                  key={v.key}
+                  sx={{
+                    px: 1.25,
+                    py: 0.85,
+                    borderRadius: 1.5,
+                    border: '1px solid',
+                    borderColor: isCritical ? '#fca5a5' : isWarning ? '#fcd34d' : 'divider',
+                    bgcolor: isCritical ? '#fef2f2' : isWarning ? '#fffbeb' : '#f8fafc',
+                    minWidth: 0,
+                  }}
+                >
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      display: 'block',
+                      fontSize: '0.68rem',
+                      fontWeight: 600,
+                      color: isCritical ? '#991b1b' : isWarning ? '#92400e' : 'text.secondary',
+                      lineHeight: 1.2,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {v.label}
+                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.4, mt: 0.25 }}>
+                    <Typography
+                      variant="body2"
+                      fontWeight={700}
+                      sx={{
+                        fontSize: '0.9rem',
+                        color: isCritical ? '#b91c1c' : isWarning ? '#b45309' : 'text.primary',
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      {v.value}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        fontSize: '0.68rem',
+                        color: isCritical ? '#b91c1c' : isWarning ? '#b45309' : 'text.secondary',
+                      }}
+                    >
+                      {v.unit}
+                    </Typography>
+                  </Box>
+                </Box>
+              );
+            })}
+          </Box>
+        )}
+
+        {nurse.notes && (
+          <Typography
+            variant="caption"
+            sx={{
+              display: 'block',
+              mt: 1,
+              px: 1.25,
+              py: 0.5,
+              borderRadius: 1,
+              bgcolor: alpha('#0d9488', 0.06),
+              color: 'text.primary',
+              fontSize: '0.75rem',
+            }}
+          >
+            <strong>Nurse Note:</strong> {nurse.notes}
+          </Typography>
+        )}
+      </Box>
+    );
+  };
 
   const renderModernStepper = () => (
     <motion.div
@@ -6476,7 +6823,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                     </Typography>
                     <Button
                       startIcon={<RefreshIcon />}
-                      onClick={fetchNurseVitalSigns}
+                      onClick={() => fetchNurseVitalSigns(true)}
                       disabled={loadingVitalSigns}
                       size="small"
                       variant="outlined"
@@ -8074,6 +8421,9 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
 
           {/* Patient Header */}
           {renderPatientHeader()}
+
+          {/* Front Nurse Vital Signs Banner (immediately visible on Step 1 & across all steps) */}
+          {renderFrontVitalSignsBanner()}
 
           {/* Mobile: horizontal scrollable step tabs */}
           <Box sx={{ display: { xs: 'flex', md: 'none' }, overflowX: 'auto', mb: 2, gap: 0, border: '1px solid', borderColor: 'divider', borderRadius: 2, bgcolor: 'background.paper' }}>

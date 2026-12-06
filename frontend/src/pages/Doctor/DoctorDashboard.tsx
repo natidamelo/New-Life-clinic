@@ -4104,6 +4104,30 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                                           )}
                                         </div>
                                         <p className="text-xs text-[var(--color-text-muted)]">{patient.gender}{patient.age ? `, ${patient.age}y` : ''}</p>
+                                        {patient.vitals && (patient.vitals.bloodPressure || patient.vitals.temperature || patient.vitals.heartRate || patient.vitals.oxygenSaturation) && (
+                                          <div className="flex items-center gap-1 flex-wrap mt-1">
+                                            {patient.vitals.bloodPressure && (
+                                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-teal-50 text-teal-800 border border-teal-200">
+                                                BP {patient.vitals.bloodPressure}
+                                              </span>
+                                            )}
+                                            {patient.vitals.temperature && (
+                                              <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border ${parseFloat(String(patient.vitals.temperature)) >= 38 ? 'bg-red-50 text-red-700 border-red-200' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>
+                                                {patient.vitals.temperature}°C
+                                              </span>
+                                            )}
+                                            {patient.vitals.heartRate && (
+                                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+                                                HR {patient.vitals.heartRate}
+                                              </span>
+                                            )}
+                                            {patient.vitals.oxygenSaturation && (
+                                              <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border ${parseInt(String(patient.vitals.oxygenSaturation), 10) < 95 ? 'bg-red-50 text-red-700 border-red-200' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>
+                                                SpO₂ {patient.vitals.oxygenSaturation}%
+                                              </span>
+                                            )}
+                                          </div>
+                                        )}
                                       </div>
                                     </div>
                                   </td>
