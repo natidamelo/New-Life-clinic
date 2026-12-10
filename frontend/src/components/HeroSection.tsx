@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Heart, Clock, Star, Stethoscope, ArrowRight,
   Check, Search, Sparkles, FileText, Activity,
@@ -27,6 +27,29 @@ const CONCIERGE_DEPTS = [
 ];
 
 const CONCIERGE_SLOTS = ['09:30 AM', '11:00 AM', '02:30 PM'];
+
+const HERO_SHOWCASE_SLIDES = [
+  {
+    src: '/assets/hero_health_family.jpg',
+    alt: 'Pediatrician caring for a smiling mother and young child at New Life Clinic',
+    label: 'Family & Pediatric Care',
+  },
+  {
+    src: '/assets/hero_health_lab.jpg',
+    alt: 'Medical laboratory specialist performing precision diagnostics',
+    label: 'Diagnostic Laboratory',
+  },
+  {
+    src: '/assets/hero_health_wellness.jpg',
+    alt: 'Clinician performing a gentle blood pressure and wellness checkup',
+    label: 'Preventive Wellness',
+  },
+  {
+    src: '/assets/hero_clinic_care.jpg',
+    alt: 'Physician welcoming patients at New Life Clinic',
+    label: 'Specialist Physicians',
+  },
+];
 
 interface HeroSectionProps {
   heroTitle: string;
@@ -65,6 +88,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const [selectedQuickDept, setSelectedQuickDept] = useState<string>('General Medicine');
   const [selectedQuickSlot, setSelectedQuickSlot] = useState<string>('09:30 AM');
+  const [activeSlide, setActiveSlide] = useState<number>(0);
+  const [isSlidePaused, setIsSlidePaused] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isSlidePaused) return;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SHOWCASE_SLIDES.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [isSlidePaused]);
+
+  const currentSlide = HERO_SHOWCASE_SLIDES[activeSlide];
 
   return (
     <section
@@ -226,30 +261,66 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         >
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
 
-            {/* Left Editorial Arch Portrait (borderless, no busy floating badges) */}
-            <div className="sm:col-span-7 relative rounded-t-[140px] rounded-b-[28px] overflow-hidden bg-[#E9F1EC] shadow-[0_24px_55px_-18px_rgba(15,76,69,0.22)] min-h-[340px] sm:min-h-[430px]">
-              <img
-                src="/assets/hero_clinic_care.jpg"
-                alt="Physician welcoming patients at New Life Clinic"
-                className="w-full h-full object-cover object-top"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = '/assets/hero_doctor.png';
-                }}
-              />
+            {/* Left Editorial Arch Health Showcase (rotates across multiple healthcare scenes) */}
+            <div
+              onMouseEnter={() => setIsSlidePaused(true)}
+              onMouseLeave={() => setIsSlidePaused(false)}
+              className="sm:col-span-7 relative rounded-t-[140px] rounded-b-[28px] overflow-hidden bg-[#E9F1EC] shadow-[0_24px_55px_-18px_rgba(15,76,69,0.22)] min-h-[340px] sm:min-h-[430px]"
+            >
+              <AnimatePresence initial={false}>
+                <motion.img
+                  key={currentSlide.src}
+                  src={currentSlide.src}
+                  alt={currentSlide.alt}
+                  initial={{ opacity: 0, scale: 1.03 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.75, ease: 'easeInOut' }}
+                  className="absolute inset-0 w-full h-full object-cover object-top"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/assets/hero_clinic_care.jpg';
+                  }}
+                />
+              </AnimatePresence>
+
               <div
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0B2E2A]/75 via-[#0B2E2A]/25 to-transparent"
+                className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0B2E2A]/80 via-[#0B2E2A]/30 to-transparent pointer-events-none"
               />
 
-              {/* Subtle bottom-left live clinic status inside portrait */}
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FCFBF7]/95 backdrop-blur-md shadow-sm">
-                  <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                  <span className="text-[11px] font-bold text-[#142A27]">Open Today · Mon–Sun</span>
+              {/* Subtle bottom status, active scene label & slide indicator dots */}
+              <div className="absolute bottom-4 left-4 right-4 z-10 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold tracking-wide text-[#FCFBF7]/95 drop-shadow-sm">
+                    {currentSlide.label}
+                  </span>
+                  <div className="flex items-center gap-1.5" aria-label="Healthcare showcase slides">
+                    {HERO_SHOWCASE_SLIDES.map((slide, idx) => {
+                      const isActive = idx === activeSlide;
+                      return (
+                        <button
+                          key={slide.src}
+                          type="button"
+                          onClick={() => setActiveSlide(idx)}
+                          aria-label={`Show ${slide.label}`}
+                          className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                            isActive ? 'w-5 bg-[#FCFBF7]' : 'w-1.5 bg-[#FCFBF7]/50 hover:bg-[#FCFBF7]/80'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-100/95 text-amber-900 text-[10px] font-extrabold shadow-sm">
-                  <PhoneCall className="h-3 w-3" /> 24/7 Care
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FCFBF7]/95 backdrop-blur-md shadow-sm">
+                    <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                    <span className="text-[11px] font-bold text-[#142A27]">Open Today · Mon–Sun</span>
+                  </div>
+                  <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-100/95 text-amber-900 text-[10px] font-extrabold shadow-sm">
+                    <PhoneCall className="h-3 w-3" /> 24/7 Care
+                  </div>
                 </div>
               </div>
             </div>
