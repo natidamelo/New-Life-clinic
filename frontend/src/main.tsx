@@ -11,6 +11,7 @@ import { GlobalSettingsProvider } from './context/GlobalSettingsContext'
 import { ToastProvider } from './components/ui/toast'
 import { Toaster } from './components/ui/toaster'
 import ErrorBoundary from './components/common/ErrorBoundary'
+import InstallAppPrompt from './components/InstallAppPrompt'
 import router from './router'
 import './index.css'
 import './styles/globals.css'
@@ -96,6 +97,14 @@ if (typeof window !== 'undefined') {
   }
 }
 
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
@@ -108,6 +117,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                     <CardTypeProvider>
                       <ToastProvider>
                         <RouterProvider router={router} />
+                        <InstallAppPrompt />
                         <Toaster />
                       </ToastProvider>
                     </CardTypeProvider>
