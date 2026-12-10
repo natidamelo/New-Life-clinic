@@ -96,7 +96,11 @@ router.post('/', auth, // Allow all authenticated users to create services
     const errors = validationResult(req);
     if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     try {
-      const service = new Service(req.body);
+      const payload = { ...req.body };
+      if (req.user?.role !== 'super_admin') {
+        delete payload.clinicId;
+      }
+      const service = new Service(payload);
       await service.save();
 
       // ✅ FIX: Always check for existing specialized inventory items first
@@ -258,7 +262,11 @@ router.put('/:id', auth, checkRole('admin'),
     const errors = validationResult(req);
     if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     try {
-      const service = await Service.findByIdAndUpdate(req.params.id, req.body, { new: true });
+      const updatePayload = { ...req.body };
+      if (req.user?.role !== 'super_admin') {
+        delete updatePayload.clinicId;
+      }
+      const service = await Service.findByIdAndUpdate(req.params.id, updatePayload, { new: true });
       if (!service) return res.status(404).json({ message: 'Service not found' });
 
       // ✅ FIX: Always check for existing specialized inventory items first

@@ -11,10 +11,14 @@ const { runWithTenantContext, bindTenantRequest } = require('../config/tenantCon
  * ignores it for non-super-admin roles.
  */
 function tenantContextMiddleware(req, res, next) {
-  const rawClinic = req.headers['x-clinic-id'] || req.query?.clinicId || req.query?.clinic;
-  const initialTenant = (typeof rawClinic === 'string' && rawClinic.trim())
-    ? rawClinic.trim()
-    : (process.env.PRIMARY_CLINIC_ID || 'default');
+  const queryRaw = req.query?.clinicId || req.query?.clinic;
+  const queryClinic = typeof queryRaw === 'string' ? queryRaw.trim() : '';
+  const headerClinic = typeof req.headers['x-clinic-id'] === 'string' ? req.headers['x-clinic-id'].trim() : '';
+  const rawClinic = (queryClinic && queryClinic !== 'default')
+    ? queryClinic
+    : (headerClinic || queryClinic);
+
+  const initialTenant = rawClinic || (process.env.PRIMARY_CLINIC_ID || 'default');
 
   req.tenantId = initialTenant;
   runWithTenantContext(initialTenant, () => {

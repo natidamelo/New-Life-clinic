@@ -215,13 +215,8 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
     }, 1200);
   };
 
-  // Doctor roster (fallback if empty)
-  const displayDoctors = doctors.length > 0 ? doctors : [
-    { id: '1', firstName: 'DR', lastName: 'Natan', role: 'doctor', specialization: 'Internal & General Medicine' },
-    { id: '2', firstName: 'Mahlet', lastName: 'Yohannes', role: 'imaging', specialization: 'Ultrasound & Radiology Specialist' },
-    { id: '3', firstName: 'Semhal', lastName: 'Melaku', role: 'nurse', specialization: 'Senior Clinical Nursing' },
-    { id: '4', firstName: 'Medina', lastName: 'Negash', role: 'lab', specialization: 'Chief Diagnostic Laboratory' }
-  ];
+  // Use strictly the isolated clinic's doctor roster (no cross-tenant fallback)
+  const displayDoctors = doctors;
 
   return (
     <div className="space-y-0 pb-20 font-sans bg-gradient-to-b from-[#FCFBF7] via-[#ffffff] to-[#F4F9F7] text-[#142A27] overflow-x-hidden">
@@ -560,52 +555,65 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           </div>
 
           {/* Services Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredServices.slice(0, 9).map((service) => {
-              const catBadge = CATEGORY_COLORS[service.category.toLowerCase()] || CATEGORY_COLORS.lab;
-              return (
-                <div
-                  key={service._id}
-                  className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:border-sky-300 transition-all flex flex-col justify-between group"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider ${catBadge.bg} ${catBadge.text} border ${catBadge.border}`}>
-                        {service.category}
-                      </span>
-                      <span className="text-base font-black text-slate-900">
-                        {service.price} <span className="text-xs font-semibold text-slate-400">ETB</span>
-                      </span>
+          {filteredServices.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredServices.slice(0, 9).map((service) => {
+                const catBadge = CATEGORY_COLORS[service.category.toLowerCase()] || CATEGORY_COLORS.lab;
+                return (
+                  <div
+                    key={service._id}
+                    className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:border-sky-300 transition-all flex flex-col justify-between group"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider ${catBadge.bg} ${catBadge.text} border ${catBadge.border}`}>
+                          {service.category}
+                        </span>
+                        <span className="text-base font-black text-slate-900">
+                          {service.price} <span className="text-xs font-semibold text-slate-400">ETB</span>
+                        </span>
+                      </div>
+                      <h4 className="text-base font-black text-slate-800 group-hover:text-sky-600 transition-colors">
+                        {service.name}
+                      </h4>
+                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                        {service.description || 'Standard high-precision diagnostic and clinical procedure performed by certified clinic specialists.'}
+                      </p>
                     </div>
-                    <h4 className="text-base font-black text-slate-800 group-hover:text-sky-600 transition-colors">
-                      {service.name}
-                    </h4>
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                      {service.description || 'Standard high-precision diagnostic and clinical procedure performed by certified clinic specialists.'}
-                    </p>
-                  </div>
 
-                  <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold">
-                      <Clock className="h-3.5 w-3.5 text-teal-500" />
-                      <span>{service.duration || 'Same-day report'}</span>
+                    <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold">
+                        <Clock className="h-3.5 w-3.5 text-teal-500" />
+                        <span>{service.duration || 'Same-day report'}</span>
+                      </div>
+                      <button
+                        onClick={() => {
+                          onNavigateTab('appointment', {
+                            reason: `Book service: ${service.name}`,
+                            department: service.category.toLowerCase().includes('lab') ? 'Laboratory' : service.category.toLowerCase().includes('imaging') ? 'Ultrasound' : 'General Medicine'
+                          });
+                        }}
+                        className="px-4 py-1.5 rounded-xl bg-sky-50 hover:bg-gradient-to-r hover:from-sky-500 hover:to-teal-500 hover:text-white text-sky-700 border border-sky-200 hover:border-transparent text-xs font-bold transition-all cursor-pointer"
+                      >
+                        Book Service
+                      </button>
                     </div>
-                    <button
-                      onClick={() => {
-                        onNavigateTab('appointment', {
-                          reason: `Book service: ${service.name}`,
-                          department: service.category.toLowerCase().includes('lab') ? 'Laboratory' : service.category.toLowerCase().includes('imaging') ? 'Ultrasound' : 'General Medicine'
-                        });
-                      }}
-                      className="px-4 py-1.5 rounded-xl bg-sky-50 hover:bg-gradient-to-r hover:from-sky-500 hover:to-teal-500 hover:text-white text-sky-700 border border-sky-200 hover:border-transparent text-xs font-bold transition-all cursor-pointer"
-                    >
-                      Book Service
-                    </button>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="p-10 rounded-3xl bg-white border border-dashed border-slate-200 text-center space-y-2">
+              <p className="text-sm font-bold text-slate-800">
+                {services.length === 0 ? 'No Clinical Services Published Yet' : 'No Matching Services Found'}
+              </p>
+              <p className="text-xs text-slate-500">
+                {services.length === 0
+                  ? 'This clinic has not added any public services or diagnostic tests yet.'
+                  : 'Try clearing your search or selecting All Services.'}
+              </p>
+            </div>
+          )}
 
           {/* View All Services Footer */}
           <div className="text-center pt-4">
@@ -613,7 +621,11 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
               onClick={() => onNavigateTab('services')}
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-xs font-bold bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 transition-all shadow-md shadow-sky-500/10 cursor-pointer"
             >
-              <span>View All 250+ Services & Clinical Tests</span>
+              <span>
+                {services.length > 0
+                  ? `View All ${services.length} Services & Clinical Tests`
+                  : 'Open Services Directory'}
+              </span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -621,6 +633,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       </section>
 
       {/* ─── 5. FEATURED DOCTORS & SPECIALISTS SHOWCASE ──────────────────────── */}
+      {displayDoctors.length > 0 && (
       <section id="doctors-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
@@ -694,6 +707,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           ))}
         </div>
       </section>
+      )}
 
       {/* ─── 6. 24/7 EMERGENCY & CRITICAL URGENT CARE BANNER (LIGHT EDITION) ── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">

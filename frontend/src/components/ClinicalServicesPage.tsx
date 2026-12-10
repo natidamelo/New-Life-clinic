@@ -76,17 +76,10 @@ export const isCategoryMatch = (serviceCat: string, selected: string) => {
   return false;
 };
 
-const FEATURED_SERVICES_MOCK = [
-  { id: '1', name: 'General Consultation', category: 'consultation', price: 300, duration: '20 mins', description: 'Comprehensive clinical evaluation with senior medical specialists.', availableToday: true },
-  { id: '2', name: 'Complete Blood Count (CBC)', category: 'lab', price: 300, duration: '15 mins', description: 'Full laboratory hematological analysis detailing immune, oxygen and platelet metrics.', availableToday: true },
-  { id: '3', name: 'Abdominal Ultrasound', category: 'imaging', price: 400, duration: '30 mins', description: 'High-resolution obstetric/pelvic scanning using state-of-the-art ultrasound imaging.', availableToday: true },
-  { id: '4', name: 'ECG (Electrocardiogram)', category: 'procedure', price: 600, duration: '15 mins', description: 'Routine checking of blood pressure levels and cardiodynamics with detailed printout report.', availableToday: true }
-];
-
 const TESTIMONIALS = [
   { id: 1, name: 'Tadesse Kassa', rating: 5, review: 'I am thoroughly impressed by the integration of clinical services, lab diagnostics, and patient portal workflows. It is a highly professional system.' },
-  { id: 2, name: 'Almaz Abraham', rating: 5, review: 'Fantastic patient experience. I booked an abdominal ultrasound through my phone, got immediate appointment confirmation, and my digital results were on Telegram.' },
-  { id: 3, name: 'Gedion Tesfaye', rating: 5, review: 'Super clean clinic, professional medical staff, and transparent pricing. Highly recommend New Life Clinic to everyone in Addis.' }
+  { id: 2, name: 'Almaz Abraham', rating: 5, review: 'Fantastic patient experience. I booked an abdominal ultrasound through my phone, got immediate appointment confirmation, and my digital results were delivered fast.' },
+  { id: 3, name: 'Gedion Tesfaye', rating: 5, review: 'Super clean clinic, professional medical staff, and transparent pricing. Highly recommend this clinic to families.' }
 ];
 
 const FAQS = [
@@ -114,7 +107,7 @@ export const ClinicalServicesPage: React.FC<ClinicalServicesPageProps> = ({
   const [sortBy, setSortBy] = useState<'name' | 'priceAsc' | 'priceDesc'>('name');
 
   // Search experiences states
-  const [recentSearches, setRecentSearches] = useState<string[]>(['CBC Test', 'Consultation', 'Ultrasound']);
+  const [recentSearches] = useState<string[]>([]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   // Booking Modal State
@@ -191,22 +184,10 @@ export const ClinicalServicesPage: React.FC<ClinicalServicesPageProps> = ({
     return counts;
   }, [uniqueServices]);
 
-  // Dynamic Featured Services based strictly on selectedCategory
+  // Dynamic Featured Services derived strictly from the active clinic's isolated services
   const featuredServices = useMemo(() => {
     if (uniqueServices.length === 0) {
-      return FEATURED_SERVICES_MOCK.map(m => ({
-        _id: m.id,
-        name: m.name,
-        category: m.category,
-        price: m.price,
-        description: m.description,
-        duration: m.duration,
-        availableToday: m.availableToday,
-        rating: 4.8,
-        insuranceAccepted: true,
-        preparation: 'No specific preparation required',
-        department: m.category === 'lab' ? 'Laboratory' : m.category === 'imaging' ? 'Imaging & Radiology' : 'General Practice'
-      }));
+      return [];
     }
 
     if (selectedCategory === 'All') {
@@ -396,42 +377,46 @@ export const ClinicalServicesPage: React.FC<ClinicalServicesPageProps> = ({
 
             {/* Live Search Suggestions Dropdown */}
             <AnimatePresence>
-              {isSearchFocused && (
+              {isSearchFocused && (recentSearches.length > 0 || uniqueServices.length > 0) && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10 }}
                   className="absolute top-14 left-0 right-0 p-4 rounded-2xl border bg-white dark:bg-slate-950 border-slate-700/10 dark:border-slate-800 shadow-xl z-50 space-y-3"
                 >
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-2">Recent Searches</span>
-                    <div className="flex flex-wrap gap-2">
-                      {recentSearches.map((term, i) => (
-                        <button
-                          key={i}
-                          onClick={() => handleSearchSelect(term)}
-                          className="px-2.5 py-1 rounded-lg text-[10px] font-bold border border-slate-700/10 hover:border-blue-500/30 hover:bg-blue-500/5 text-slate-600 dark:text-slate-400 cursor-pointer transition-colors"
-                        >
-                          {term}
-                        </button>
-                      ))}
+                  {recentSearches.length > 0 && (
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-2">Recent Searches</span>
+                      <div className="flex flex-wrap gap-2">
+                        {recentSearches.map((term, i) => (
+                          <button
+                            key={i}
+                            onClick={() => handleSearchSelect(term)}
+                            className="px-2.5 py-1 rounded-lg text-[10px] font-bold border border-slate-700/10 hover:border-blue-500/30 hover:bg-blue-500/5 text-slate-600 dark:text-slate-400 cursor-pointer transition-colors"
+                          >
+                            {term}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-1">Popular Services</span>
-                    <div className="divide-y divide-slate-700/10">
-                      {FEATURED_SERVICES_MOCK.map(s => (
-                        <button
-                          key={s.id}
-                          onClick={() => handleSearchSelect(s.name)}
-                          className="w-full text-left py-2 text-xs text-slate-700 dark:text-slate-300 hover:text-blue-500 flex items-center justify-between cursor-pointer"
-                        >
-                          <span>{s.name}</span>
-                          <ChevronRight className="h-3 w-3 opacity-60" />
-                        </button>
-                      ))}
+                  )}
+                  {uniqueServices.length > 0 && (
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-1">Popular Services</span>
+                      <div className="divide-y divide-slate-700/10">
+                        {uniqueServices.slice(0, 4).map(s => (
+                          <button
+                            key={s._id}
+                            onClick={() => handleSearchSelect(s.name)}
+                            className="w-full text-left py-2 text-xs text-slate-700 dark:text-slate-300 hover:text-blue-500 flex items-center justify-between cursor-pointer"
+                          >
+                            <span>{s.name}</span>
+                            <ChevronRight className="h-3 w-3 opacity-60" />
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -467,17 +452,17 @@ export const ClinicalServicesPage: React.FC<ClinicalServicesPageProps> = ({
         </div>
       </section>
 
-      {/* ─── Animated Statistics ─── */}
+      {/* ─── Dynamic Clinic Statistics ─── */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
         {[
-          { label: 'Clinical Services', val: 250 },
-          { label: 'Medical Doctors', val: 30 },
-          { label: 'Patients Cared', val: 15000, suffix: '+' },
-          { label: 'Satisfaction', val: 98, suffix: '%' }
+          { label: 'Clinical Services', val: uniqueServices.length },
+          { label: 'Medical Specialists', val: doctors.length },
+          { label: 'Service Categories', val: Object.entries(categoryCounts).filter(([k, count]) => k !== 'all' && count > 0).length },
+          { label: 'Available Today', val: uniqueServices.filter(s => s.availableToday).length }
         ].map((stat, i) => (
           <div key={i} className={`p-4 sm:p-5 rounded-2xl border bg-white dark:bg-slate-900/40 border-slate-700/10 text-center shadow-sm`}>
             <span className="text-2xl sm:text-3xl font-extrabold text-blue-500 block">
-              {stat.val.toLocaleString()}{stat.suffix || ''}
+              {stat.val.toLocaleString()}
             </span>
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mt-1">{stat.label}</span>
           </div>
@@ -885,23 +870,28 @@ export const ClinicalServicesPage: React.FC<ClinicalServicesPageProps> = ({
               <div className="h-12 w-12 mx-auto rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center">
                 <Search className="h-6 w-6" />
               </div>
-              <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">No Services Found</h4>
+              <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                {uniqueServices.length === 0 ? 'No Clinical Services Published Yet' : 'No Services Found'}
+              </h4>
               <p className="text-slate-500 text-xs max-w-sm mx-auto leading-relaxed">
-                No clinical services matched your current filters
-                {selectedCategory !== 'All' ? ` in ${CATEGORY_META[selectedCategory.toLowerCase() as keyof typeof CATEGORY_META]?.label || selectedCategory}` : ''}.
+                {uniqueServices.length === 0
+                  ? 'This clinic has not added any public clinical services or procedures yet.'
+                  : <>No clinical services matched your current filters{selectedCategory !== 'All' ? ` in ${CATEGORY_META[selectedCategory.toLowerCase() as keyof typeof CATEGORY_META]?.label || selectedCategory}` : ''}.</>}
               </p>
-              <button
-                onClick={() => {
-                  setPriceRange(3000);
-                  setOnlyAvailableToday(false);
-                  setOnlyInsurance(false);
-                  setSearchQuery('');
-                  setSelectedCategory('All');
-                }}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-500 text-white hover:bg-blue-600 transition-colors cursor-pointer"
-              >
-                Reset All Filters
-              </button>
+              {uniqueServices.length > 0 && (
+                <button
+                  onClick={() => {
+                    setPriceRange(3000);
+                    setOnlyAvailableToday(false);
+                    setOnlyInsurance(false);
+                    setSearchQuery('');
+                    setSelectedCategory('All');
+                  }}
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-500 text-white hover:bg-blue-600 transition-colors cursor-pointer"
+                >
+                  Reset All Filters
+                </button>
+              )}
             </div>
           )}
         </div>

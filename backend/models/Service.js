@@ -15,8 +15,6 @@ const ServiceSchema = new mongoose.Schema({
   },
   code: {
     type: String,
-    unique: true,
-    sparse: true,
     trim: true,
   },
   category: {
@@ -95,8 +93,9 @@ const ServiceSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-// Create indexes for more efficient queries
-ServiceSchema.index({ name: 1 });
+// Create indexes for more efficient per-clinic queries and code uniqueness
+ServiceSchema.index({ clinicId: 1, name: 1 });
+ServiceSchema.index({ clinicId: 1, code: 1 }, { unique: true, sparse: true });
 
 const Service = mongoose.model('Service', ServiceSchema);
 
