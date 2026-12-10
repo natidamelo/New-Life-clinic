@@ -4,7 +4,7 @@ import {
   Heart, Clock, Star, Stethoscope, ArrowRight,
   Check, Search, Sparkles, FileText, Activity,
   Pill, AlertCircle, Brain, Calendar, QrCode, Users,
-  ShieldCheck, PhoneCall, HeartHandshake
+  ShieldCheck, PhoneCall, Baby, Microscope
 } from 'lucide-react';
 
 const QUICK_SHORTCUTS = [
@@ -19,12 +19,14 @@ const QUICK_SHORTCUTS = [
   { icon: Brain,       label: 'Neurology',    category: 'consultation', dept: 'General Medicine' },
 ];
 
-const QUICK_BOOK_DEPTS = [
-  'General Medicine',
-  'Pediatrics',
-  'Gynecology',
-  'Laboratory',
+const CONCIERGE_DEPTS = [
+  { id: 'General Medicine', short: 'General', icon: Stethoscope },
+  { id: 'Pediatrics',       short: 'Pediatrics', icon: Baby },
+  { id: 'Gynecology',       short: 'Gynecology', icon: Heart },
+  { id: 'Laboratory',       short: 'Lab Tests',  icon: Microscope },
 ];
+
+const CONCIERGE_SLOTS = ['09:30 AM', '11:00 AM', '02:30 PM'];
 
 interface HeroSectionProps {
   heroTitle: string;
@@ -62,6 +64,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onMouseLeave,
 }) => {
   const [selectedQuickDept, setSelectedQuickDept] = useState<string>('General Medicine');
+  const [selectedQuickSlot, setSelectedQuickSlot] = useState<string>('09:30 AM');
 
   return (
     <section
@@ -72,7 +75,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         background: 'linear-gradient(155deg, #FCFBF7 0%, #F7F4EC 44%, #EEF6F2 100%)',
       }}
     >
-      {/* Subtle warm organic ambient glows */}
+      {/* Warm organic ambient glows */}
       <div
         aria-hidden="true"
         className="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full pointer-events-none"
@@ -85,7 +88,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 opacity-[0.35] pointer-events-none"
+        className="absolute inset-0 opacity-[0.30] pointer-events-none"
         style={{
           backgroundImage: 'radial-gradient(rgba(15, 76, 69, 0.12) 1px, transparent 1px)',
           backgroundSize: '30px 30px',
@@ -93,7 +96,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       />
 
       {/* ── MAIN HERO CONTENT ── */}
-      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
 
         {/* ════ LEFT: FAMILY CARE, TRUST & INSTANT BOOKING ════ */}
         <motion.div
@@ -115,7 +118,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           {/* Warm Editorial Headline */}
-          <h1 className="text-[40px] sm:text-[52px] lg:text-[60px] font-black leading-[1.06] tracking-tight text-[#142A27]">
+          <h1 className="text-[40px] sm:text-[52px] lg:text-[58px] font-black leading-[1.06] tracking-tight text-[#142A27]">
             <span className="block">{heroTitle}</span>
             <span
               className="block text-transparent bg-clip-text"
@@ -134,10 +137,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {heroSubtitle}
           </p>
 
-          {/* Primary Actions: Instant Appointment Booking + Find Doctor + Patient Card */}
+          {/* Primary Actions */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
-              onClick={() => onNavigateTab('appointment', { department: selectedQuickDept })}
+              onClick={() =>
+                onNavigateTab('appointment', {
+                  department: selectedQuickDept,
+                  timeSlot: selectedQuickSlot,
+                })
+              }
               className="inline-flex items-center gap-2.5 px-7 h-12 rounded-2xl text-sm font-bold text-white bg-[#0F4C45] hover:bg-[#0B3B35] shadow-lg shadow-[#0F4C45]/20 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
             >
               <Calendar className="h-4 w-4" />
@@ -205,123 +213,148 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </motion.div>
 
-        {/* ════ RIGHT: WARM DOCTOR PORTRAIT & LIVE AVAILABILITY CARD ════ */}
+        {/* ════ RIGHT: ASYMMETRIC EDITORIAL ARCH PORTRAIT + DARK FOREST-TEAL BOOKING CONCIERGE ════ */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
           className="lg:col-span-6 relative"
           style={{
-            transform: `translate(${parallax.x * 0.3}px, ${parallax.y * 0.3}px)`,
+            transform: `translate(${parallax.x * 0.25}px, ${parallax.y * 0.25}px)`,
             transition: 'transform 0.16s ease-out',
           }}
         >
-          <div className="relative rounded-[28px] bg-white border border-[#E4DEC9] p-4 sm:p-5 shadow-[0_24px_60px_-20px_rgba(15,76,69,0.16)]">
-            {/* Framed Portrait */}
-            <div className="relative rounded-2xl overflow-hidden bg-[#EEF5F1] aspect-[4/3] sm:aspect-[16/11]">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
+
+            {/* Left Editorial Arch Portrait (borderless, no busy floating badges) */}
+            <div className="sm:col-span-7 relative rounded-t-[140px] rounded-b-[28px] overflow-hidden bg-[#E9F1EC] shadow-[0_24px_55px_-18px_rgba(15,76,69,0.22)] min-h-[340px] sm:min-h-[430px]">
               <img
-                src="/assets/hero_doctor.png"
-                alt="Compassionate physician at New Life Clinic"
+                src="/assets/hero_clinic_care.jpg"
+                alt="Physician welcoming patients at New Life Clinic"
                 className="w-full h-full object-cover object-top"
                 onError={(e) => {
                   e.currentTarget.onerror = null;
-                  e.currentTarget.src =
-                    'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=900&q=80';
+                  e.currentTarget.src = '/assets/hero_doctor.png';
                 }}
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#0F4C45]/55 via-transparent to-transparent"
+                className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0B2E2A]/75 via-[#0B2E2A]/25 to-transparent"
               />
 
-              {/* Top-left Care Badge */}
-              <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#E5DFD3] shadow-sm">
-                <HeartHandshake className="h-3.5 w-3.5 text-[#0F4C45]" />
-                <span className="text-[11px] font-bold text-[#142A27]">Family-Centered Care</span>
-              </div>
-
-              {/* Top-right Emergency Line Pill */}
-              <div className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50/95 backdrop-blur-md border border-amber-200/90 shadow-sm">
-                <PhoneCall className="h-3 w-3 text-amber-700" />
-                <span className="text-[11px] font-extrabold text-amber-800">24/7 Urgent Care</span>
-              </div>
-
-              {/* Bottom caption over warm gradient */}
-              <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3 text-white">
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider font-bold text-emerald-100">
-                    Same-Day Consultations
-                  </p>
-                  <p className="text-base sm:text-lg font-extrabold leading-tight">
-                    30+ Specialists Ready to Care for You
-                  </p>
+              {/* Subtle bottom-left live clinic status inside portrait */}
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FCFBF7]/95 backdrop-blur-md shadow-sm">
+                  <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                  <span className="text-[11px] font-bold text-[#142A27]">Open Today · Mon–Sun</span>
                 </div>
-                <span className="shrink-0 px-3 py-1 rounded-full bg-emerald-500/90 text-white text-[11px] font-bold shadow">
-                  Open Now
-                </span>
+                <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-100/95 text-amber-900 text-[10px] font-extrabold shadow-sm">
+                  <PhoneCall className="h-3 w-3" /> 24/7 Care
+                </div>
               </div>
             </div>
 
-            {/* Integrated Doctor Availability & Instant Slot Card */}
-            <div className="mt-4 rounded-2xl bg-[#FAF8F3] border border-[#E6E0D3] p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-[#0F4C45]" />
-                  <span className="text-xs font-extrabold text-[#142A27]">
-                    Quick Reserve — Today&apos;s Next Available Slot
-                  </span>
-                </div>
-                <span className="text-[11px] font-bold text-[#0F4C45] bg-[#E6F3ED] px-2.5 py-0.5 rounded-full border border-[#C6E2D6]">
-                  09:30 AM · Zero Wait
+            {/* Right Deep Forest-Teal Instant Visit Concierge Panel */}
+            <div
+              className="sm:col-span-5 rounded-[28px] p-5 text-white flex flex-col justify-between gap-4 shadow-[0_24px_55px_-16px_rgba(15,76,69,0.35)] relative overflow-hidden"
+              style={{
+                background: 'linear-gradient(165deg, #134E4A 0%, #0F4C45 55%, #09332E 100%)',
+              }}
+            >
+              <div
+                aria-hidden="true"
+                className="absolute -top-12 -right-12 w-36 h-36 rounded-full pointer-events-none"
+                style={{ background: 'radial-gradient(circle, rgba(252, 211, 77, 0.18) 0%, transparent 70%)' }}
+              />
+
+              {/* Top Header */}
+              <div className="relative z-10 space-y-1.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+                  <Clock className="h-3 w-3" /> Same-Day Desk
                 </span>
+                <h2 className="text-lg font-black leading-snug text-[#FCFBF7]">
+                  Book Your Visit in Seconds
+                </h2>
+                <p className="text-[11px] text-emerald-100/80 leading-relaxed">
+                  Choose a specialty &amp; time slot with zero queue waiting.
+                </p>
               </div>
 
-              {/* Department quick-select chips */}
-              <div className="flex flex-wrap gap-1.5">
-                {QUICK_BOOK_DEPTS.map((dept) => {
-                  const active = selectedQuickDept === dept;
-                  return (
-                    <button
-                      key={dept}
-                      type="button"
-                      onClick={() => setSelectedQuickDept(dept)}
-                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
-                        active
-                          ? 'bg-[#0F4C45] text-white shadow-sm'
-                          : 'bg-white text-[#354844] border border-[#DFD9CB] hover:border-[#0F4C45]/50'
-                      }`}
-                    >
-                      {dept}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                <div className="flex items-center gap-4 text-[11px] text-[#566661] font-semibold">
-                  <span>
-                    <strong className="text-[#142A27]">15+ Yrs</strong> Serving Families
-                  </span>
-                  <span className="h-3 w-px bg-[#D7D1C3]" />
-                  <span>
-                    <strong className="text-[#142A27]">99%</strong> Patient Trust
-                  </span>
+              {/* 2x2 Department Tiles */}
+              <div className="relative z-10 space-y-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-200/80 block">
+                  Department
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  {CONCIERGE_DEPTS.map((dept) => {
+                    const active = selectedQuickDept === dept.id;
+                    const Icon = dept.icon;
+                    return (
+                      <button
+                        key={dept.id}
+                        type="button"
+                        onClick={() => setSelectedQuickDept(dept.id)}
+                        className={`flex flex-col items-start gap-1.5 p-2.5 rounded-2xl text-left transition-all cursor-pointer border ${
+                          active
+                            ? 'bg-[#FCFBF7] text-[#0F4C45] border-[#FCFBF7] shadow-md'
+                            : 'bg-white/10 text-white border-white/10 hover:bg-white/15'
+                        }`}
+                      >
+                        <Icon className={`h-4 w-4 ${active ? 'text-[#0D9488]' : 'text-emerald-200'}`} />
+                        <span className="text-[11px] font-extrabold leading-tight">{dept.short}</span>
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
+              {/* Time Slot Chips */}
+              <div className="relative z-10 space-y-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-200/80 block">
+                  Today&apos;s Next Slots
+                </span>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {CONCIERGE_SLOTS.map((slot) => {
+                    const active = selectedQuickSlot === slot;
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => setSelectedQuickSlot(slot)}
+                        className={`py-2 px-1 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer border ${
+                          active
+                            ? 'bg-amber-300 text-[#142A27] border-amber-200 shadow-sm'
+                            : 'bg-white/10 text-emerald-50 border-white/10 hover:bg-white/20'
+                        }`}
+                      >
+                        {slot}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Confirm CTA + Bottom Meta */}
+              <div className="relative z-10 space-y-3 pt-1">
                 <button
                   type="button"
                   onClick={() =>
                     onNavigateTab('appointment', {
                       department: selectedQuickDept,
-                      timeSlot: '09:30 AM',
-                      reason: `Quick Booking for ${selectedQuickDept}`,
+                      timeSlot: selectedQuickSlot,
+                      reason: `Quick Booking for ${selectedQuickDept} at ${selectedQuickSlot}`,
                     })
                   }
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer shadow-sm"
+                  className="w-full py-3 px-3 rounded-2xl bg-[#FCFBF7] hover:bg-amber-100 text-[#0F4C45] text-xs font-black transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
                 >
-                  Reserve {selectedQuickDept}
+                  <span>Reserve {selectedQuickSlot}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
+
+                <div className="flex items-center justify-between text-[10px] font-semibold text-emerald-100/80 pt-2 border-t border-white/15">
+                  <span>30+ Specialists</span>
+                  <span>No Upfront Fee</span>
+                </div>
               </div>
             </div>
           </div>
