@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ShieldCheck, Clock, ArrowRight, Activity,
@@ -224,9 +224,9 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
   ];
 
   return (
-    <div className="space-y-0 pb-20 font-sans bg-[#FAFAFB] text-slate-950 overflow-x-hidden">
+    <div className="space-y-0 pb-20 font-sans bg-gradient-to-b from-[#FCFBF7] via-[#ffffff] to-[#F4F9F7] text-[#142A27] overflow-x-hidden">
 
-      {/* ─── 1. APPLE / STRIPE HEALTH MINIMAL HERO ──────────────────────────────── */}
+      {/* ─── 1. WARM & TRUSTWORTHY CARE HERO SECTION ─────────────────────────── */}
       <HeroSection
         heroTitle={heroTitle}
         heroHighlight={heroHighlight}
@@ -245,40 +245,42 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
         onMouseLeave={handleMouseLeave}
       />
 
-      {/* ─── 2. INTERACTIVE QUICK-BOOKING BAR ───────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-30">
-        <div className="p-6 md:p-7 rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_40px_-18px_rgba(15,23,42,0.10)]">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200/70">
+      {/* ─── 2. INTERACTIVE QUICK-BOOKING TIME SLOT SELECTOR ─────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-30">
+        <div className="p-6 md:p-8 rounded-3xl bg-white/95 border border-[#DFD9CB] shadow-[0_24px_60px_-15px_rgba(15,76,69,0.14)] backdrop-blur-xl">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#EDE8DC]">
             <div>
               <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sky-600">
-                  Express Reservation
+                <span className="h-2 w-2 rounded-full bg-emerald-600 animate-ping" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C45]">
+                  Express Priority Reservation
                 </span>
               </div>
-              <h2 className="text-xl md:text-2xl font-extrabold text-slate-950 tracking-[-0.02em] mt-1">
-                Instant Care Booking — Pick a Specialty & Slot
+              <h2 className="text-xl md:text-2xl font-black text-[#142A27] tracking-tight mt-1">
+                Instant Care Booking — Pick a Specialty &amp; Slot
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-xs text-[#566661] mt-0.5">
                 Reserve your consultation with board-certified physicians in 60 seconds with no upfront fee.
               </p>
             </div>
-            <span className="w-fit px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-50/80 text-emerald-700 border border-emerald-200/80 flex items-center gap-1.5 shrink-0">
-              <CheckCircle className="h-3.5 w-3.5 text-emerald-600" />
-              Zero Queue Waiting
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#E8F3EE] text-[#0F4C45] border border-[#C6E2D6] flex items-center gap-1.5">
+                <CheckCircle className="h-3.5 w-3.5 text-[#0D9488]" />
+                Zero Queue Waiting
+              </span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-5 items-end">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-6 items-end">
             {/* Step 1: Department Selector */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-[0.06em] block">
-                1. Department
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold text-[#566661] uppercase tracking-widest block">
+                1. Select Department
               </label>
               <select
                 value={bookingDept}
                 onChange={(e) => setBookingDept(e.target.value)}
-                className="w-full h-11 px-3.5 text-xs font-semibold rounded-xl border border-slate-200/90 bg-slate-50/70 text-slate-900 outline-none focus:border-sky-500 focus:bg-white transition-colors"
+                className="w-full h-11 px-3.5 text-xs font-semibold rounded-xl border border-[#DDD7C8] bg-[#FAF8F3] text-[#142A27] outline-none focus:border-[#0F4C45] focus:bg-white transition-colors"
               >
                 <option value="General Medicine">General Medicine</option>
                 <option value="Pediatrics">Pediatrics & Child Care</option>
@@ -290,28 +292,28 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
             </div>
 
             {/* Step 2: Date Selector */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-[0.06em] block">
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold text-[#566661] uppercase tracking-widest block">
                 2. Preferred Day
               </label>
-              <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100/80 border border-slate-200/70 gap-1">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setBookingDay('today')}
-                  className={`h-9 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`h-11 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     bookingDay === 'today'
-                      ? 'bg-white text-slate-950 shadow-sm border border-slate-200/80'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#0F4C45] text-white shadow-md shadow-[#0F4C45]/20'
+                      : 'border border-[#DDD7C8] bg-[#FAF8F3] text-[#354844] hover:border-[#0F4C45]/50 hover:bg-[#E8F3EE]/60'
                   }`}
                 >
-                  <Calendar className="h-3.5 w-3.5 text-sky-600" />
+                  <Calendar className="h-3.5 w-3.5" />
                   Today
                 </button>
                 <button
                   onClick={() => setBookingDay('tomorrow')}
-                  className={`h-9 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`h-11 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     bookingDay === 'tomorrow'
-                      ? 'bg-white text-slate-950 shadow-sm border border-slate-200/80'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#0F4C45] text-white shadow-md shadow-[#0F4C45]/20'
+                      : 'border border-[#DDD7C8] bg-[#FAF8F3] text-[#354844] hover:border-[#0F4C45]/50 hover:bg-[#E8F3EE]/60'
                   }`}
                 >
                   Tomorrow
@@ -320,19 +322,19 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
             </div>
 
             {/* Step 3: Time Slot Pills */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-[0.06em] block">
-                3. Available Slot
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold text-[#566661] uppercase tracking-widest block">
+                3. Choose Available Slot
               </label>
               <div className="grid grid-cols-3 gap-1.5">
                 {TIME_SLOTS.slice(0, 3).map((slot) => (
                   <button
                     key={slot}
                     onClick={() => setSelectedSlot(slot)}
-                    className={`h-11 rounded-xl text-[11px] font-semibold tabular-nums transition-all cursor-pointer ${
+                    className={`h-11 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                       selectedSlot === slot
-                        ? 'bg-slate-950 text-white shadow-sm'
-                        : 'border border-slate-200/90 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                        ? 'bg-[#0F4C45] text-white shadow-sm shadow-[#0F4C45]/20'
+                        : 'border border-[#DDD7C8] bg-[#FAF8F3] text-[#354844] hover:border-[#0F4C45]/50 hover:bg-[#E8F3EE]/60'
                     }`}
                   >
                     {slot}
@@ -345,85 +347,87 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
             <div>
               <button
                 onClick={handleQuickBookingSubmit}
-                className="w-full h-11 rounded-xl text-xs font-semibold bg-slate-950 hover:bg-slate-800 text-white shadow-[0_1px_2px_rgba(15,23,42,0.12)] transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="w-full h-11 rounded-xl text-xs font-bold bg-[#0F4C45] hover:bg-[#0B3B35] text-white shadow-lg shadow-[#0F4C45]/20 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
               >
-                <span>Confirm & Reserve Slot</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span>Confirm &amp; Reserve Slot</span>
+                <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── 3. WHY CHOOSE US: MINIMAL BENTO GRID ──────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-2.5">
-          <span className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] bg-white text-sky-700 border border-slate-200/90 inline-block">
+      {/* ─── 3. WHY CHOOSE US: LIGHT AIRY BENTO GRID ─────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 space-y-8">
+        <div className="text-center max-w-3xl mx-auto space-y-3">
+          <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 inline-block">
             Why New Life Clinic
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-slate-950">
+          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">
             Next-Generation Medical Care Built Around You
           </h2>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-slate-600">
             We integrate accredited medical specialists with modern laboratory diagnostics and digital patient workflows to deliver calm, transparent healthcare.
           </p>
         </div>
 
         {/* Bento Grid Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
 
-          {/* Bento Card 1 (Large 8 Cols): Laboratory */}
-          <div className="md:col-span-8 rounded-2xl p-7 sm:p-8 bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
-            <div className="space-y-4">
+          {/* Bento Card 1 (Large 8 Cols): Luminous Light Pastel Laboratory Card */}
+          <div className="md:col-span-8 rounded-3xl p-8 bg-gradient-to-br from-sky-50 via-white to-teal-50 text-slate-900 border border-sky-200/80 relative overflow-hidden shadow-[0_20px_50px_-15px_rgba(14,165,233,0.16)] flex flex-col justify-between group">
+            <div className="absolute -right-12 -top-12 w-72 h-72 bg-sky-200/35 rounded-full blur-3xl pointer-events-none group-hover:scale-125 transition-transform duration-700" />
+            <div className="absolute -left-12 -bottom-12 w-60 h-60 bg-teal-200/30 rounded-full blur-3xl pointer-events-none" />
+            <div className="space-y-4 relative z-10">
               <div className="flex items-center gap-3 flex-wrap">
-                <div className="h-10 w-10 rounded-xl bg-sky-50 border border-sky-200/70 text-sky-600 flex items-center justify-center">
-                  <Microscope className="h-5 w-5" />
+                <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center shadow-md shadow-sky-500/20">
+                  <Microscope className="h-6 w-6 text-white" />
                 </div>
-                <span className="inline-block px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-slate-50 text-slate-700 border border-slate-200/80">
+                <span className="inline-block px-3.5 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-white/90 text-sky-700 border border-sky-200">
                   Accredited High-Throughput Diagnostic Facility
                 </span>
               </div>
-              <h3 className="text-2xl sm:text-[28px] font-extrabold tracking-[-0.025em] leading-snug text-slate-950">
+              <h3 className="text-2xl sm:text-3xl font-black leading-snug text-slate-900">
                 Automated Clinical Laboratory with 45-Minute Rapid Turnaround
               </h3>
               <p className="text-slate-600 text-xs sm:text-sm max-w-xl leading-relaxed">
                 Full-spectrum hematology (CBC), clinical biochemistry (LFT, RFT, Lipid, RBS), serology, and hormonal assays. Automated barcode specimen tracking eliminates human error with immediate digital delivery to your patient portal.
               </p>
             </div>
-            <div className="pt-6 border-t border-slate-200/80 mt-6 grid grid-cols-3 gap-4 text-left">
-              <div className="p-3.5 rounded-xl bg-[#FAFAFB] border border-slate-200/80">
-                <span className="block text-2xl font-extrabold text-slate-950 tabular-nums">45 Min</span>
-                <span className="text-[11px] text-slate-500 font-medium">Routine Test Results</span>
+            <div className="pt-6 border-t border-sky-200/70 mt-6 grid grid-cols-3 gap-4 relative z-10 text-left">
+              <div className="p-3.5 rounded-2xl bg-white/85 border border-sky-100 shadow-sm">
+                <span className="block text-2xl font-black text-sky-600">45 Min</span>
+                <span className="text-[10px] text-slate-500 font-bold uppercase">Routine Test Results</span>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#FAFAFB] border border-slate-200/80">
-                <span className="block text-2xl font-extrabold text-slate-950 tabular-nums">99.8%</span>
-                <span className="text-[11px] text-slate-500 font-medium">Diagnostic Precision</span>
+              <div className="p-3.5 rounded-2xl bg-white/85 border border-teal-100 shadow-sm">
+                <span className="block text-2xl font-black text-teal-600">99.8%</span>
+                <span className="text-[10px] text-slate-500 font-bold uppercase">Diagnostic Precision</span>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#FAFAFB] border border-slate-200/80">
-                <span className="block text-2xl font-extrabold text-slate-950 tabular-nums">250+</span>
-                <span className="text-[11px] text-slate-500 font-medium">Certified Lab Tests</span>
+              <div className="p-3.5 rounded-2xl bg-white/85 border border-sky-100 shadow-sm">
+                <span className="block text-2xl font-black text-sky-600">250+</span>
+                <span className="text-[10px] text-slate-500 font-bold uppercase">Certified Lab Tests</span>
               </div>
             </div>
           </div>
 
           {/* Bento Card 2 (4 Cols): Digital Health Card */}
-          <div className="md:col-span-4 rounded-2xl p-7 bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300 transition-colors flex flex-col justify-between">
+          <div className="md:col-span-4 rounded-3xl p-7 bg-white border border-slate-200/80 shadow-[0_14px_35px_-12px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-emerald-300 hover:-translate-y-1 transition-all group">
             <div className="space-y-3">
-              <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center">
-                <QrCode className="h-5 w-5" />
+              <div className="h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center">
+                <QrCode className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-extrabold tracking-tight text-slate-950">
+              <h3 className="text-xl font-black text-slate-900">
                 Smart Digital Patient Card & QR System
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Your encrypted medical passport. Store clinical history, scan for express check-in, and enjoy up to 25% direct treatment discounts on tests.
               </p>
             </div>
-            <div className="pt-5 mt-5 border-t border-slate-200/70 flex items-center justify-between">
-              <span className="text-xs font-semibold text-emerald-700">Instant Telegram & PDF ID</span>
+            <div className="pt-6 mt-4 border-t border-slate-100 flex items-center justify-between">
+              <span className="text-xs font-bold text-emerald-600">Instant Telegram & PDF ID</span>
               <button
                 onClick={() => onNavigateTab('card')}
-                className="h-8 px-3.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-[11px] font-bold transition-all cursor-pointer"
               >
                 Claim Card
               </button>
@@ -431,70 +435,68 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           </div>
 
           {/* Bento Card 3 (4 Cols): Zero-Wait Express Triage */}
-          <div className="md:col-span-4 rounded-2xl p-7 bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300 transition-colors flex flex-col justify-between">
+          <div className="md:col-span-4 rounded-3xl p-7 bg-white border border-slate-200/80 shadow-[0_14px_35px_-12px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-indigo-300 hover:-translate-y-1 transition-all">
             <div className="space-y-3">
-              <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/70 flex items-center justify-center">
-                <Clock className="h-5 w-5" />
+              <div className="h-12 w-12 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200/70 flex items-center justify-center">
+                <Clock className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-extrabold tracking-tight text-slate-950">
+              <h3 className="text-xl font-black text-slate-900">
                 Zero-Wait Express Triage
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Digital kiosk check-in and synchronized patient assignment. Average queue wait times under 15 minutes with real-time nurse vitals check.
               </p>
             </div>
-            <div className="pt-4 mt-4 border-t border-slate-200/70 flex items-center gap-2 text-xs font-semibold text-slate-700">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>Average Wait: &lt; 15 Mins</span>
+            <div className="pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-bold text-slate-700">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              Average Wait: &lt; 15 Mins
             </div>
           </div>
 
           {/* Bento Card 4 (4 Cols): 3D/4D Diagnostic Ultrasound */}
-          <div className="md:col-span-4 rounded-2xl p-7 bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300 transition-colors flex flex-col justify-between">
+          <div className="md:col-span-4 rounded-3xl p-7 bg-white border border-slate-200/80 shadow-[0_14px_35px_-12px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-amber-300 hover:-translate-y-1 transition-all">
             <div className="space-y-3">
-              <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center">
-                <Award className="h-5 w-5" />
+              <div className="h-12 w-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center">
+                <Award className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-extrabold tracking-tight text-slate-950">
+              <h3 className="text-xl font-black text-slate-900">
                 3D/4D High-Definition Ultrasound
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Precision fetal tracking, abdominal organs, and pelvic ultrasound imaging interpreted by dedicated sonography radiologists.
               </p>
             </div>
-            <div className="pt-4 mt-4 border-t border-slate-200/70 flex items-center justify-between">
-              <span className="text-xs font-semibold text-amber-700">Same-Day Digital Scans</span>
+            <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+              <span className="text-xs font-bold text-amber-600">Same-Day Digital Scans</span>
               <button
                 onClick={() => onNavigateTab('appointment')}
-                className="text-xs font-semibold text-sky-600 hover:text-sky-700 flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-sky-600 hover:text-sky-700 hover:underline flex items-center gap-1 cursor-pointer"
               >
-                <span>Book Scan</span>
-                <ChevronRight className="h-3.5 w-3.5" />
+                Book Scan <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
           {/* Bento Card 5 (4 Cols): 24/7 Multi-Disciplinary Emergency */}
-          <div className="md:col-span-4 rounded-2xl p-7 bg-white border border-rose-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-rose-300 transition-colors flex flex-col justify-between">
+          <div className="md:col-span-4 rounded-3xl p-7 bg-gradient-to-br from-rose-50/90 via-white to-orange-50/60 border border-rose-200/80 shadow-[0_14px_35px_-12px_rgba(244,63,94,0.12)] flex flex-col justify-between hover:border-rose-300 hover:-translate-y-1 transition-all">
             <div className="space-y-3">
-              <div className="h-10 w-10 rounded-xl bg-rose-50 text-rose-600 border border-rose-200/80 flex items-center justify-center">
-                <AlertCircle className="h-5 w-5" />
+              <div className="h-12 w-12 rounded-2xl bg-rose-100/80 text-rose-600 border border-rose-200 flex items-center justify-center">
+                <AlertCircle className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-extrabold tracking-tight text-slate-950">
+              <h3 className="text-xl font-black text-slate-900">
                 24/7 Dedicated Clinical Emergency
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Continuous on-site medical doctors, minor surgery theater, wound care, and trauma management on call around the clock.
               </p>
             </div>
-            <div className="pt-4 mt-4 border-t border-rose-100 flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-rose-600 truncate tabular-nums">Hotline: {contactPhone}</span>
+            <div className="pt-4 border-t border-rose-200/60 flex items-center justify-between gap-2">
+              <span className="text-xs font-extrabold text-rose-600 truncate">Hotline: {contactPhone}</span>
               <a
                 href={`tel:${contactPhone.replace(/\s/g, '')}`}
-                className="h-8 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold transition-colors flex items-center gap-1 shrink-0"
+                className="h-8 px-3.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold transition-all flex items-center gap-1 shrink-0 shadow-sm shadow-rose-500/20"
               >
-                <Phone className="h-3 w-3" />
-                <span>Call</span>
+                <Phone className="h-3 w-3" /> Call
               </a>
             </div>
           </div>
@@ -503,14 +505,14 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       </section>
 
       {/* ─── 4. INTERACTIVE SERVICES & DIAGNOSTIC TESTS EXPLORER ─────────────── */}
-      <section id="services-section" className="mt-24 py-20 bg-white border-y border-slate-200/80">
+      <section id="services-section" className="mt-24 py-16 bg-gradient-to-b from-sky-50/50 via-white to-teal-50/30 border-y border-sky-100/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
-              <span className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] bg-slate-100 text-slate-700 inline-block">
+              <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-sky-700 border border-sky-200 shadow-sm inline-block">
                 Clinical Directory
               </span>
-              <h2 className="text-3xl font-extrabold tracking-[-0.03em] text-slate-950">
+              <h2 className="text-3xl font-black tracking-tight text-slate-900">
                 Explore Our Medical Services & Diagnostic Tests
               </h2>
               <p className="text-xs sm:text-sm text-slate-600">
@@ -521,20 +523,20 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
             {/* In-Section Live Search Input */}
             <div className="w-full md:w-72">
               <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-sky-500" />
                 <input
                   type="text"
                   value={servicesSearch}
                   onChange={(e) => setServicesSearch(e.target.value)}
                   placeholder="Filter services..."
-                  className="w-full h-10 pl-10 pr-3 text-xs rounded-xl border border-slate-200/90 bg-[#FAFAFB] text-slate-900 outline-none focus:border-sky-500 focus:bg-white transition-colors"
+                  className="w-full h-11 pl-10 pr-3 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 outline-none focus:border-sky-500 shadow-sm"
                 />
               </div>
             </div>
           </div>
 
           {/* Category Tab Pills */}
-          <div className="flex flex-wrap gap-2 pb-4 border-b border-slate-200/70">
+          <div className="flex flex-wrap gap-2 pb-3 border-b border-slate-200/70">
             {[
               { id: 'all', label: 'All Services' },
               { id: 'lab', label: 'Laboratory Diagnostics' },
@@ -546,10 +548,10 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   selectedCategory === cat.id
-                    ? 'bg-slate-950 text-white'
-                    : 'bg-[#FAFAFB] border border-slate-200/80 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                    ? 'bg-gradient-to-r from-sky-500 to-teal-500 text-white shadow-md shadow-sky-500/20'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:border-sky-300 hover:text-sky-700'
                 }`}
               >
                 {cat.label}
@@ -564,18 +566,18 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
               return (
                 <div
                   key={service._id}
-                  className="p-6 rounded-2xl bg-[#FAFAFB] border border-slate-200/80 hover:bg-white hover:border-slate-300 hover:shadow-[0_12px_30px_-14px_rgba(15,23,42,0.12)] transition-all flex flex-col justify-between group"
+                  className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:border-sky-300 transition-all flex flex-col justify-between group"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider ${catBadge.bg} ${catBadge.text} border ${catBadge.border}`}>
+                      <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider ${catBadge.bg} ${catBadge.text} border ${catBadge.border}`}>
                         {service.category}
                       </span>
-                      <span className="text-base font-extrabold text-slate-950 tabular-nums">
-                        {service.price} <span className="text-xs font-medium text-slate-400">ETB</span>
+                      <span className="text-base font-black text-slate-900">
+                        {service.price} <span className="text-xs font-semibold text-slate-400">ETB</span>
                       </span>
                     </div>
-                    <h4 className="text-base font-bold text-slate-900 group-hover:text-sky-700 transition-colors">
+                    <h4 className="text-base font-black text-slate-800 group-hover:text-sky-600 transition-colors">
                       {service.name}
                     </h4>
                     <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
@@ -583,9 +585,9 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
                     </p>
                   </div>
 
-                  <div className="pt-4 mt-5 border-t border-slate-200/70 flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-                      <Clock className="h-3.5 w-3.5 text-slate-400" />
+                  <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold">
+                      <Clock className="h-3.5 w-3.5 text-teal-500" />
                       <span>{service.duration || 'Same-day report'}</span>
                     </div>
                     <button
@@ -595,7 +597,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
                           department: service.category.toLowerCase().includes('lab') ? 'Laboratory' : service.category.toLowerCase().includes('imaging') ? 'Ultrasound' : 'General Medicine'
                         });
                       }}
-                      className="px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-950 text-slate-900 hover:text-white border border-slate-200/90 hover:border-slate-950 text-xs font-semibold transition-colors cursor-pointer"
+                      className="px-4 py-1.5 rounded-xl bg-sky-50 hover:bg-gradient-to-r hover:from-sky-500 hover:to-teal-500 hover:text-white text-sky-700 border border-sky-200 hover:border-transparent text-xs font-bold transition-all cursor-pointer"
                     >
                       Book Service
                     </button>
@@ -609,10 +611,10 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           <div className="text-center pt-4">
             <button
               onClick={() => onNavigateTab('services')}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-900 border border-slate-200/90 hover:border-slate-300 transition-all shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-xs font-bold bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 transition-all shadow-md shadow-sky-500/10 cursor-pointer"
             >
               <span>View All 250+ Services & Clinical Tests</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -622,10 +624,10 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       <section id="doctors-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
-            <span className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] bg-white text-teal-700 border border-slate-200/90 inline-block">
+            <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200 inline-block">
               Clinical Team
             </span>
-            <h2 className="text-3xl font-extrabold tracking-[-0.03em] text-slate-950">
+            <h2 className="text-3xl font-black tracking-tight text-slate-900">
               Meet Our Board-Certified Medical Specialists
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
@@ -634,45 +636,47 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           </div>
           <button
             onClick={() => onNavigateTab('appointment')}
-            className="text-xs font-semibold text-sky-600 hover:text-sky-700 flex items-center gap-1 cursor-pointer"
+            className="text-xs font-bold text-sky-600 hover:text-sky-700 hover:underline flex items-center gap-1 cursor-pointer"
           >
             <span>Schedule Specialist Consultation</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {displayDoctors.slice(0, 4).map((doc, idx) => (
             <div
               key={doc.id || idx}
-              className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300 hover:shadow-[0_14px_32px_-16px_rgba(15,23,42,0.12)] transition-all flex flex-col justify-between text-center group"
+              className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:border-sky-300 transition-all flex flex-col justify-between text-center group"
             >
               <div className="space-y-4">
-                <div className="relative mx-auto w-20 h-20 rounded-2xl border border-slate-200/80 bg-slate-50 flex items-center justify-center">
-                  <Stethoscope className="h-8 w-8 text-sky-600 group-hover:scale-105 transition-transform" />
-                  <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full bg-emerald-500 border-2 border-white" title="Available Today" />
+                {/* Doctor Avatar Badge */}
+                <div className="relative mx-auto w-24 h-24 rounded-2xl overflow-hidden border-2 border-sky-200 bg-gradient-to-tr from-sky-50 via-white to-teal-50 flex items-center justify-center shadow-inner">
+                  <Stethoscope className="h-10 w-10 text-sky-500 opacity-80 group-hover:scale-110 transition-transform duration-300" />
+                  <span className="absolute bottom-1.5 right-1.5 h-3 w-3 rounded-full bg-emerald-500 border-2 border-white" title="Available Today" />
                 </div>
 
                 <div>
-                  <h4 className="text-base font-bold text-slate-950">
+                  <h4 className="text-base font-black text-slate-900">
                     {doc.firstName} {doc.lastName}
                   </h4>
-                  <p className="text-xs font-medium text-sky-600 mt-0.5">
+                  <p className="text-xs font-semibold text-sky-600 mt-0.5">
                     {doc.specialization}
                   </p>
-                  <span className="inline-block mt-2 text-[10px] font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 uppercase tracking-wider">
+                  <span className="inline-block mt-2 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 uppercase tracking-wider">
                     {doc.role.toUpperCase()}
                   </span>
                 </div>
 
-                <div className="pt-1 flex items-center justify-center gap-1 text-xs font-semibold text-slate-900 tabular-nums">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                {/* Rating & Availability */}
+                <div className="pt-1 flex items-center justify-center gap-1 text-xs text-amber-500 font-bold">
+                  <Star className="h-3.5 w-3.5 fill-amber-400" />
                   <span>4.9</span>
-                  <span className="text-[11px] text-slate-400 font-normal">(120+ reviews)</span>
+                  <span className="text-[10px] text-slate-400 font-normal">(120+ reviews)</span>
                 </div>
               </div>
 
-              <div className="pt-5 mt-5 border-t border-slate-200/70">
+              <div className="pt-6 mt-4 border-t border-slate-100">
                 <button
                   onClick={() => {
                     onNavigateTab('appointment', {
@@ -680,7 +684,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
                       reason: `Consultation with ${doc.firstName} ${doc.lastName} (${doc.specialization})`
                     });
                   }}
-                  className="w-full h-10 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white text-xs font-bold transition-all shadow-md shadow-sky-500/15 cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <Calendar className="h-3.5 w-3.5" />
                   <span>Book Consultation</span>
@@ -691,35 +695,35 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
         </div>
       </section>
 
-      {/* ─── 6. 24/7 EMERGENCY CALLOUT BANNER ─────────────────────────────────── */}
+      {/* ─── 6. 24/7 EMERGENCY & CRITICAL URGENT CARE BANNER (LIGHT EDITION) ── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">
-        <div className="p-8 md:p-10 rounded-3xl bg-slate-950 text-white border border-slate-800 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="p-8 md:p-10 rounded-3xl bg-gradient-to-r from-rose-50 via-white to-amber-50/70 border border-rose-200/90 shadow-[0_20px_50px_-15px_rgba(244,63,94,0.14)] relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
-              <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
-              <span>24/7 Immediate Emergency Dispatch</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-100/80 text-rose-700 border border-rose-200">
+              <span className="h-2 w-2 rounded-full bg-rose-500 animate-ping" />
+              24/7 Immediate Emergency Dispatch
             </div>
-            <h3 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.025em] leading-tight text-white">
+            <h3 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight text-slate-900">
               Medical Emergency in Addis Ababa? We Are Open 24/7.
             </h3>
-            <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
               Immediate trauma care, acute cardiac & asthma stabilization, rapid fluid resuscitation, and ambulance transfer. Continuous clinical officers on duty in Bole Sub-City.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full md:w-auto">
+          <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
             <a
               href={`tel:${contactPhone.replace(/\s/g, '')}`}
-              className="w-full sm:w-auto px-6 h-11 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs tracking-wide transition-colors flex items-center justify-center gap-2 tabular-nums"
+              className="px-7 h-12 rounded-full bg-gradient-to-r from-rose-500 to-red-500 hover:from-rose-600 hover:to-red-600 text-white font-extrabold text-xs tracking-wide shadow-lg shadow-rose-500/25 hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
             >
-              <Phone className="h-4 w-4" />
+              <Phone className="h-4 w-4 animate-bounce" />
               <span>Call Emergency: {contactPhone}</span>
             </a>
             <a
               href={`https://maps.google.com/?q=${encodeURIComponent(contactAddress)}`}
               target="_blank"
               rel="noreferrer"
-              className="w-full sm:w-auto px-5 h-11 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+              className="px-6 h-12 rounded-full bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 font-bold text-xs transition-all flex items-center gap-2 shadow-sm"
             >
               <MapPin className="h-4 w-4" />
               <span>Get Directions</span>
@@ -728,13 +732,13 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
         </div>
       </section>
 
-      {/* ─── 7. 5-STEP PATIENT JOURNEY ──────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-2.5">
-          <span className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] bg-white text-sky-700 border border-slate-200/90 inline-block">
+      {/* ─── 7. 5-STEP PATIENT JOURNEY INTERACTIVE FLOW ──────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-12">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 inline-block">
             Seamless Experience
           </span>
-          <h2 className="text-3xl font-extrabold tracking-[-0.03em] text-slate-950">
+          <h2 className="text-3xl font-black tracking-tight text-slate-900">
             Your Healthcare Journey in 5 Simple Steps
           </h2>
           <p className="text-xs sm:text-sm text-slate-600">
@@ -743,7 +747,8 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
         </div>
 
         <div className="relative">
-          <div className="hidden lg:block absolute top-11 left-12 right-12 h-px bg-slate-200 pointer-events-none" />
+          {/* Subtle connecting timeline rail on desktop */}
+          <div className="hidden lg:block absolute top-11 left-12 right-12 h-0.5 bg-gradient-to-r from-sky-200 via-teal-200 to-emerald-200 pointer-events-none" />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 relative z-10">
             {[
@@ -780,17 +785,17 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
             ].map((j, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] relative space-y-3 hover:border-slate-300 transition-colors"
+                className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative space-y-3 group hover:border-sky-300 hover:shadow-lg hover:shadow-sky-500/10 hover:-translate-y-1 transition-all"
               >
                 <div className="flex items-center justify-between">
-                  <div className="h-10 w-10 rounded-xl bg-slate-50 border border-slate-200/80 text-sky-600 flex items-center justify-center">
-                    <j.icon className="h-4.5 w-4.5" />
+                  <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-sky-50 to-teal-50 border border-sky-200/70 text-sky-600 flex items-center justify-center">
+                    <j.icon className="h-5 w-5" />
                   </div>
-                  <span className="font-mono text-[11px] font-bold text-slate-400">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-sky-50 text-sky-600 border border-sky-100">
                     {j.step}
                   </span>
                 </div>
-                <h4 className="text-sm font-bold text-slate-950">
+                <h4 className="text-sm font-black text-slate-900">
                   {j.title}
                 </h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
@@ -807,10 +812,10 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-2">
-              <span className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] bg-white text-emerald-700 border border-slate-200/90 inline-block">
+              <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-block">
                 Comprehensive Plans
               </span>
-              <h2 className="text-3xl font-extrabold tracking-[-0.03em] text-slate-950">
+              <h2 className="text-3xl font-black tracking-tight text-slate-900">
                 Health Packages & Checkup Plans
               </h2>
               <p className="text-xs sm:text-sm text-slate-600">
@@ -819,50 +824,51 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
             </div>
             <button
               onClick={() => onNavigateTab('packages')}
-              className="text-xs font-semibold text-sky-600 hover:text-sky-700 flex items-center gap-1 cursor-pointer shrink-0"
+              className="text-xs font-bold text-sky-600 hover:text-sky-700 hover:underline flex items-center gap-1 cursor-pointer shrink-0"
             >
               <span>View all packages</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {packages.slice(0, 3).map((pkg) => (
               <div
                 key={pkg._id}
-                className={`relative p-7 rounded-2xl border flex flex-col justify-between gap-6 transition-all bg-white ${
+                className={`relative p-7 rounded-3xl border flex flex-col justify-between gap-6 transition-all ${
                   pkg.featured
-                    ? 'border-slate-950 ring-1 ring-slate-950 shadow-[0_16px_38px_-18px_rgba(15,23,42,0.18)]'
-                    : 'border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300'
+                    ? 'border-sky-300 bg-gradient-to-b from-sky-50/80 via-white to-teal-50/50 shadow-xl shadow-sky-500/10'
+                    : 'border-slate-200/80 bg-white hover:shadow-lg hover:border-sky-200'
                 }`}
               >
                 {pkg.featured && (
-                  <span className="absolute top-4 right-4 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-950 text-white">
+                  <span className="absolute top-4 right-4 px-3 py-1 rounded-full text-[10px] font-bold bg-gradient-to-r from-sky-500 to-teal-500 text-white shadow-sm">
                     Most Popular
                   </span>
                 )}
 
                 <div className="space-y-3">
-                  <h4 className="font-bold text-lg text-slate-950 pr-20">{pkg.name}</h4>
+                  <h4 className="font-extrabold text-lg text-slate-900">{pkg.name}</h4>
                   <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">{pkg.description}</p>
 
-                  <div className="py-3.5 border-y border-slate-200/70 space-y-2 text-xs">
+                  <div className="py-4 border-y border-slate-100 space-y-2 text-xs">
                     <div className="flex justify-between">
                       <span className="text-slate-500">Validity Period</span>
-                      <span className="font-semibold text-slate-900 tabular-nums">{pkg.validity_days} Days</span>
+                      <span className="font-semibold text-slate-800">{pkg.validity_days} Days</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500">Included Visits</span>
-                      <span className="font-semibold text-slate-900 tabular-nums">{pkg.total_visits} Visits</span>
+                      <span className="font-semibold text-slate-800">{pkg.total_visits} Visits</span>
                     </div>
                   </div>
 
+                  {/* Included Services Checklist */}
                   {pkg.services && pkg.services.length > 0 && (
                     <div className="space-y-1.5 pt-1">
-                      <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Included Tests</span>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Included Tests:</span>
                       {pkg.services.slice(0, 3).map((svc: any, idx: number) => (
                         <div key={idx} className="flex items-center gap-2 text-xs text-slate-700">
-                          <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                          <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                           <span className="truncate">{typeof svc === 'string' ? svc : svc.name}</span>
                         </div>
                       ))}
@@ -870,17 +876,17 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-slate-200/70">
+                <div className="flex items-center justify-between pt-4 border-t border-slate-100">
                   <div>
-                    <span className="text-2xl font-extrabold text-slate-950 tabular-nums">{pkg.price}</span>
-                    <span className="text-xs font-medium text-slate-400 ml-1">ETB</span>
+                    <span className="text-2xl font-black text-sky-600">{pkg.price}</span>
+                    <span className="text-xs font-bold text-slate-400 ml-1">ETB</span>
                   </div>
                   <button
                     onClick={() => onNavigateTab('appointment', { reason: `Book Health Package: ${pkg.name}` })}
-                    className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                    className={`px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${
                       pkg.featured
-                        ? 'bg-slate-950 hover:bg-slate-800 text-white'
-                        : 'bg-slate-100 hover:bg-slate-950 text-slate-900 hover:text-white'
+                        ? 'bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white shadow-md shadow-sky-500/20'
+                        : 'bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200'
                     }`}
                   >
                     Select Plan
@@ -892,13 +898,13 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
         </section>
       )}
 
-      {/* ─── 9. VERIFIED PATIENT TESTIMONIALS ────────────────────────────────── */}
+      {/* ─── 9. VERIFIED PATIENT TESTIMONIALS CAROUSEL ───────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] bg-white text-sky-700 border border-slate-200/90 inline-block">
+          <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 inline-block">
             Verified Experiences
           </span>
-          <h2 className="text-3xl font-extrabold tracking-[-0.03em] text-slate-950">
+          <h2 className="text-3xl font-black tracking-tight text-slate-900">
             What Our Patients Say
           </h2>
           <p className="text-xs sm:text-sm text-slate-600">
@@ -906,42 +912,44 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           </p>
         </div>
 
+        {/* Carousel Card */}
         <div className="max-w-4xl mx-auto relative">
           <AnimatePresence mode="wait">
             <motion.div
               key={testimonialIndex}
-              initial={{ opacity: 0, x: 16 }}
+              initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.3 }}
-              className="p-8 md:p-12 rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] text-center relative overflow-hidden"
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.35 }}
+              className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-white via-sky-50/40 to-teal-50/30 border border-sky-100 shadow-[0_20px_50px_-15px_rgba(14,165,233,0.14)] text-center relative overflow-hidden"
             >
-              <Quote className="h-9 w-9 text-slate-200 mx-auto mb-3" />
+              <Quote className="h-12 w-12 text-sky-200/80 mx-auto mb-3" />
               <div className="flex justify-center gap-1 text-amber-400 mb-5">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-amber-400" />
+                  <Star key={i} className="h-5 w-5 fill-amber-400" />
                 ))}
               </div>
 
-              <blockquote className="text-base md:text-xl font-medium text-slate-800 leading-relaxed max-w-2xl mx-auto">
+              <blockquote className="text-lg md:text-xl font-medium text-slate-700 italic leading-relaxed max-w-2xl mx-auto">
                 “{testimonialsList[testimonialIndex].quote}”
               </blockquote>
 
-              <div className="mt-6 space-y-0.5">
-                <h4 className="text-sm font-bold text-slate-950">
+              <div className="mt-6 space-y-1">
+                <h4 className="text-sm font-black text-slate-900">
                   {testimonialsList[testimonialIndex].author}
                 </h4>
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-xs text-sky-600 font-semibold">
                   {testimonialsList[testimonialIndex].role}
                 </p>
               </div>
             </motion.div>
           </AnimatePresence>
 
-          <div className="flex items-center justify-center gap-3 pt-5">
+          {/* Carousel Controls */}
+          <div className="flex items-center justify-center gap-3 pt-6">
             <button
               onClick={() => setTestimonialIndex((prev) => (prev - 1 + testimonialsList.length) % testimonialsList.length)}
-              className="h-9 w-9 rounded-full bg-white border border-slate-200/90 flex items-center justify-center text-slate-600 hover:bg-slate-950 hover:text-white hover:border-slate-950 transition-colors cursor-pointer"
+              className="h-9 w-9 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:bg-sky-500 hover:text-white hover:border-sky-500 transition-all cursor-pointer"
               aria-label="Previous Testimonial"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -951,8 +959,8 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
                 <button
                   key={i}
                   onClick={() => setTestimonialIndex(i)}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    testimonialIndex === i ? 'w-6 bg-slate-950' : 'w-1.5 bg-slate-300'
+                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                    testimonialIndex === i ? 'w-6 bg-sky-500' : 'w-2 bg-slate-300'
                   }`}
                   aria-label={`Go to slide ${i + 1}`}
                 />
@@ -960,7 +968,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
             </div>
             <button
               onClick={() => setTestimonialIndex((prev) => (prev + 1) % testimonialsList.length)}
-              className="h-9 w-9 rounded-full bg-white border border-slate-200/90 flex items-center justify-center text-slate-600 hover:bg-slate-950 hover:text-white hover:border-slate-950 transition-colors cursor-pointer"
+              className="h-9 w-9 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:bg-sky-500 hover:text-white hover:border-sky-500 transition-all cursor-pointer"
               aria-label="Next Testimonial"
             >
               <ChevronRight className="h-4 w-4" />
@@ -973,13 +981,14 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-8 space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
 
+          {/* FAQ Accordion (7 cols) */}
           {showFaq && (
             <div className="lg:col-span-7 space-y-6">
               <div>
-                <span className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] bg-white text-sky-700 border border-slate-200/90 inline-block">
+                <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 inline-block">
                   Help & Answers
                 </span>
-                <h3 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-slate-950 mt-2.5">
+                <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 mt-2">
                   Frequently Asked Questions
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1">
@@ -987,22 +996,24 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
                 </p>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {faqs.map((faq, idx) => {
                   const isOpen = activeFaq === idx;
                   return (
                     <div
                       key={idx}
-                      className={`rounded-xl border overflow-hidden transition-colors bg-white ${
-                        isOpen ? 'border-slate-300' : 'border-slate-200/90'
+                      className={`rounded-2xl border overflow-hidden transition-all ${
+                        isOpen
+                          ? 'border-sky-300 bg-sky-50/40 shadow-md shadow-sky-500/5'
+                          : 'border-slate-200/80 bg-white shadow-sm'
                       }`}
                     >
                       <button
                         onClick={() => setActiveFaq(isOpen ? null : idx)}
-                        className="w-full flex items-center justify-between px-5 py-4 text-xs sm:text-sm font-semibold text-left cursor-pointer hover:bg-slate-50/60 transition-colors gap-4"
+                        className="w-full flex items-center justify-between px-5 py-4 text-xs sm:text-sm font-bold text-left cursor-pointer hover:bg-sky-50/50 transition-colors gap-4"
                       >
-                        <span className="text-slate-900">{faq.question}</span>
-                        <ChevronDown className={`h-4 w-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-slate-900' : ''}`} />
+                        <span className="text-slate-800">{faq.question}</span>
+                        <ChevronDown className={`h-4 w-4 text-slate-400 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 text-sky-600' : ''}`} />
                       </button>
                       <AnimatePresence>
                         {isOpen && (
@@ -1012,7 +1023,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
                             exit={{ height: 0, opacity: 0 }}
                             className="overflow-hidden"
                           >
-                            <p className="px-5 pb-4 pt-2.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100">
+                            <p className="px-5 pb-4 pt-2 text-xs text-slate-600 leading-relaxed border-t border-sky-100 bg-white/70">
                               {faq.answer}
                             </p>
                           </motion.div>
@@ -1025,58 +1036,59 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
             </div>
           )}
 
-          {/* Quick Inquiry & Contact Card */}
-          <div className={`${showFaq ? 'lg:col-span-5' : 'lg:col-span-12'} space-y-5`}>
+          {/* Quick Inquiry & Contact Card (5 cols) */}
+          <div className={`${showFaq ? 'lg:col-span-5' : 'lg:col-span-12'} space-y-6`}>
+            {/* Quick Inquiry Form */}
             {showContactForm && (
               <form
                 onSubmit={handleContact}
-                className="p-7 rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4"
+                className="p-7 rounded-3xl border border-sky-100 bg-white shadow-[0_20px_50px_-15px_rgba(14,165,233,0.14)] space-y-4"
               >
                 <div>
-                  <h4 className="text-base font-bold text-slate-950">Quick Clinical Inquiry</h4>
+                  <h4 className="text-base font-black text-slate-900">Quick Clinical Inquiry</h4>
                   <p className="text-xs text-slate-500 mt-0.5">Send a message to our reception desk.</p>
                 </div>
 
                 <div className="space-y-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-[0.06em] block">Full Name</label>
+                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Full Name</label>
                     <input
                       type="text"
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
                       placeholder="e.g. Abebe Bekele"
-                      className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200/90 bg-[#FAFAFB] text-slate-900 outline-none focus:border-sky-500 focus:bg-white transition-colors"
+                      className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 bg-sky-50/30 text-slate-800 outline-none focus:border-sky-500 focus:bg-white transition-colors"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-[0.06em] block">Email or Phone</label>
+                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Email or Phone</label>
                     <input
                       type="text"
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
                       placeholder="e.g. abebe@email.com or +251..."
-                      className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200/90 bg-[#FAFAFB] text-slate-900 outline-none focus:border-sky-500 focus:bg-white transition-colors"
+                      className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 bg-sky-50/30 text-slate-800 outline-none focus:border-sky-500 focus:bg-white transition-colors"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-[0.06em] block">Your Inquiry</label>
+                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Your Inquiry</label>
                     <textarea
                       rows={3}
                       value={contactMessage}
                       onChange={(e) => setContactMessage(e.target.value)}
                       placeholder="Ask about tests, doctors, appointments, or packages..."
-                      className="w-full p-3 text-xs rounded-xl border border-slate-200/90 bg-[#FAFAFB] text-slate-900 outline-none focus:border-sky-500 focus:bg-white transition-colors resize-none"
+                      className="w-full p-3 text-xs rounded-xl border border-slate-200 bg-sky-50/30 text-slate-800 outline-none focus:border-sky-500 focus:bg-white transition-colors resize-none"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full h-10 rounded-xl text-xs font-semibold bg-slate-950 hover:bg-slate-800 text-white transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full h-11 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white shadow-md shadow-sky-500/20 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                   >
-                    <span>{submitting ? 'Submitting...' : 'Send Inquiry Message'}</span>
+                    {submitting ? 'Submitting...' : 'Send Inquiry Message'}
                     <Send className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -1084,32 +1096,32 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
             )}
 
             {/* Clinic Info Card */}
-            <div className="p-6 rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
+            <div className="p-6 rounded-3xl border border-slate-200/80 bg-white shadow-sm space-y-4">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-slate-50 text-sky-600 border border-slate-200/80 flex items-center justify-center shrink-0">
-                  <MapPin className="h-4.5 w-4.5" />
+                <div className="h-10 w-10 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0">
+                  <MapPin className="h-5 w-5" />
                 </div>
                 <div className="text-xs">
-                  <span className="font-semibold text-slate-400 uppercase tracking-[0.06em] text-[10px] block">Location</span>
+                  <span className="font-bold text-slate-400 uppercase tracking-widest text-[9px] block">Location</span>
                   <a
                     href={`https://maps.google.com/?q=${encodeURIComponent(contactAddress)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold text-slate-900 hover:text-sky-600 transition-colors"
+                    className="font-semibold text-slate-800 hover:text-sky-600 transition-colors"
                   >
                     {contactAddress}
                   </a>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-200/70 text-xs">
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 text-xs">
                 <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="flex items-center gap-2 text-slate-700 hover:text-sky-600">
-                  <Phone className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                  <span className="font-semibold truncate tabular-nums">{contactPhone}</span>
+                  <Phone className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                  <span className="font-bold truncate">{contactPhone}</span>
                 </a>
                 <a href={`mailto:${contactEmailAddr}`} className="flex items-center gap-2 text-slate-700 hover:text-sky-600">
-                  <Mail className="h-3.5 w-3.5 text-sky-600 shrink-0" />
-                  <span className="font-semibold truncate">Email Us</span>
+                  <Mail className="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                  <span className="font-bold truncate">Email Us</span>
                 </a>
               </div>
             </div>
