@@ -319,7 +319,7 @@ export const ClinicalServicesPage: React.FC<ClinicalServicesPageProps> = ({
   };
 
   return (
-    <div className={`space-y-16 py-4 transition-colors duration-300`}>
+    <div className={`space-y-8 sm:space-y-16 py-2 sm:py-4 transition-colors duration-300`}>
       
       {/* ─── Hero Section ─── */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative">

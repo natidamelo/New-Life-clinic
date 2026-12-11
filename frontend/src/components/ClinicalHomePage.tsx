@@ -219,7 +219,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
   const displayDoctors = doctors;
 
   return (
-    <div className="space-y-0 pb-20 font-sans bg-gradient-to-b from-[#FCFBF7] via-[#ffffff] to-[#F4F9F7] text-[#142A27] overflow-x-hidden">
+    <div className="space-y-0 pb-10 sm:pb-20 font-sans bg-gradient-to-b from-[#FCFBF7] via-[#ffffff] to-[#F4F9F7] text-[#142A27] overflow-x-hidden">
 
       {/* ─── 1. WARM & TRUSTWORTHY CARE HERO SECTION ─────────────────────────── */}
       <HeroSection
@@ -241,7 +241,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       />
 
       {/* ─── 2. INTERACTIVE QUICK-BOOKING TIME SLOT SELECTOR ─────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-30">
+      <section className="hidden md:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-30">
         <div className="p-6 md:p-8 rounded-3xl bg-white/95 border border-[#DFD9CB] shadow-[0_24px_60px_-15px_rgba(15,76,69,0.14)] backdrop-blur-xl">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#EDE8DC]">
             <div>
@@ -353,12 +353,12 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       </section>
 
       {/* ─── 3. WHY CHOOSE US: LIGHT AIRY BENTO GRID ─────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 space-y-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-20 space-y-5 sm:space-y-8">
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 inline-block">
             Why New Life Clinic
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">
             Next-Generation Medical Care Built Around You
           </h2>
           <p className="text-sm text-slate-600">
@@ -367,10 +367,10 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
         </div>
 
         {/* Bento Grid Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-4 sm:gap-6">
 
           {/* Bento Card 1 (Large 8 Cols): Luminous Light Pastel Laboratory Card */}
-          <div className="md:col-span-8 rounded-3xl p-8 bg-gradient-to-br from-sky-50 via-white to-teal-50 text-slate-900 border border-sky-200/80 relative overflow-hidden shadow-[0_20px_50px_-15px_rgba(14,165,233,0.16)] flex flex-col justify-between group">
+          <div className="sm:col-span-2 md:col-span-8 rounded-3xl p-5 sm:p-8 bg-gradient-to-br from-sky-50 via-white to-teal-50 text-slate-900 border border-sky-200/80 relative overflow-hidden shadow-[0_20px_50px_-15px_rgba(14,165,233,0.16)] flex flex-col justify-between group">
             <div className="absolute -right-12 -top-12 w-72 h-72 bg-sky-200/35 rounded-full blur-3xl pointer-events-none group-hover:scale-125 transition-transform duration-700" />
             <div className="absolute -left-12 -bottom-12 w-60 h-60 bg-teal-200/30 rounded-full blur-3xl pointer-events-none" />
             <div className="space-y-4 relative z-10">
@@ -500,14 +500,14 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       </section>
 
       {/* ─── 4. INTERACTIVE SERVICES & DIAGNOSTIC TESTS EXPLORER ─────────────── */}
-      <section id="services-section" className="mt-24 py-16 bg-gradient-to-b from-sky-50/50 via-white to-teal-50/30 border-y border-sky-100/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <section id="services-section" className="mt-10 sm:mt-24 py-8 sm:py-16 bg-gradient-to-b from-sky-50/50 via-white to-teal-50/30 border-y border-sky-100/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
               <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-sky-700 border border-sky-200 shadow-sm inline-block">
                 Clinical Directory
               </span>
-              <h2 className="text-3xl font-black tracking-tight text-slate-900">
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
                 Explore Our Medical Services & Diagnostic Tests
               </h2>
               <p className="text-xs sm:text-sm text-slate-600">
@@ -531,7 +531,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           </div>
 
           {/* Category Tab Pills */}
-          <div className="flex flex-wrap gap-2 pb-3 border-b border-slate-200/70">
+          <div className="flex gap-2 overflow-x-auto md:flex-wrap md:overflow-visible pb-3 border-b border-slate-200/70">
             {[
               { id: 'all', label: 'All Services' },
               { id: 'lab', label: 'Laboratory Diagnostics' },
@@ -543,7 +543,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   selectedCategory === cat.id
                     ? 'bg-gradient-to-r from-sky-500 to-teal-500 text-white shadow-md shadow-sky-500/20'
                     : 'bg-white border border-slate-200 text-slate-600 hover:border-sky-300 hover:text-sky-700'
@@ -556,7 +556,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
 
           {/* Services Cards Grid */}
           {filteredServices.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 max-md:[&>*:nth-child(n+5)]:hidden">
               {filteredServices.slice(0, 9).map((service) => {
                 const catBadge = CATEGORY_COLORS[service.category.toLowerCase()] || CATEGORY_COLORS.lab;
                 return (
@@ -634,13 +634,13 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
 
       {/* ─── 5. FEATURED DOCTORS & SPECIALISTS SHOWCASE ──────────────────────── */}
       {displayDoctors.length > 0 && (
-      <section id="doctors-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-8">
+      <section id="doctors-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-24 space-y-5 sm:space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
             <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200 inline-block">
               Clinical Team
             </span>
-            <h2 className="text-3xl font-black tracking-tight text-slate-900">
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
               Meet Our Board-Certified Medical Specialists
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
@@ -656,11 +656,11 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-1">
           {displayDoctors.slice(0, 4).map((doc, idx) => (
             <div
               key={doc.id || idx}
-              className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:border-sky-300 transition-all flex flex-col justify-between text-center group"
+              className="min-w-[230px] sm:min-w-0 snap-start shrink-0 sm:shrink p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:border-sky-300 transition-all flex flex-col justify-between text-center group"
             >
               <div className="space-y-4">
                 {/* Doctor Avatar Badge */}
@@ -710,14 +710,14 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       )}
 
       {/* ─── 6. 24/7 EMERGENCY & CRITICAL URGENT CARE BANNER (LIGHT EDITION) ── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">
-        <div className="p-8 md:p-10 rounded-3xl bg-gradient-to-r from-rose-50 via-white to-amber-50/70 border border-rose-200/90 shadow-[0_20px_50px_-15px_rgba(244,63,94,0.14)] relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-20">
+        <div className="p-5 sm:p-8 md:p-10 rounded-3xl bg-gradient-to-r from-rose-50 via-white to-amber-50/70 border border-rose-200/90 shadow-[0_20px_50px_-15px_rgba(244,63,94,0.14)] relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-100/80 text-rose-700 border border-rose-200">
               <span className="h-2 w-2 rounded-full bg-rose-500 animate-ping" />
               24/7 Immediate Emergency Dispatch
             </div>
-            <h3 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight text-slate-900">
+            <h3 className="text-xl sm:text-3xl font-black tracking-tight leading-tight text-slate-900">
               Medical Emergency in Addis Ababa? We Are Open 24/7.
             </h3>
             <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
@@ -747,12 +747,12 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       </section>
 
       {/* ─── 7. 5-STEP PATIENT JOURNEY INTERACTIVE FLOW ──────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-12">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-24 space-y-6 sm:space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 inline-block">
             Seamless Experience
           </span>
-          <h2 className="text-3xl font-black tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
             Your Healthcare Journey in 5 Simple Steps
           </h2>
           <p className="text-xs sm:text-sm text-slate-600">
@@ -764,7 +764,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           {/* Subtle connecting timeline rail on desktop */}
           <div className="hidden lg:block absolute top-11 left-12 right-12 h-0.5 bg-gradient-to-r from-sky-200 via-teal-200 to-emerald-200 pointer-events-none" />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 relative z-10">
+          <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-4 relative z-10 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-1">
             {[
               {
                 step: '01',
@@ -799,7 +799,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
             ].map((j, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative space-y-3 group hover:border-sky-300 hover:shadow-lg hover:shadow-sky-500/10 hover:-translate-y-1 transition-all"
+                className="min-w-[210px] sm:min-w-0 snap-start shrink-0 sm:shrink p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm relative space-y-3 group hover:border-sky-300 hover:shadow-lg hover:shadow-sky-500/10 hover:-translate-y-1 transition-all"
               >
                 <div className="flex items-center justify-between">
                   <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-sky-50 to-teal-50 border border-sky-200/70 text-sky-600 flex items-center justify-center">
@@ -823,13 +823,13 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
 
       {/* ─── 8. PREVENTATIVE CARE & HEALTH PACKAGES ──────────────────────────── */}
       {showPackages && packages.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-8">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-24 space-y-5 sm:space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-2">
               <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-block">
                 Comprehensive Plans
               </span>
-              <h2 className="text-3xl font-black tracking-tight text-slate-900">
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
                 Health Packages & Checkup Plans
               </h2>
               <p className="text-xs sm:text-sm text-slate-600">
@@ -845,11 +845,11 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-1">
             {packages.slice(0, 3).map((pkg) => (
               <div
                 key={pkg._id}
-                className={`relative p-7 rounded-3xl border flex flex-col justify-between gap-6 transition-all ${
+                className={`relative min-w-[260px] md:min-w-0 snap-start shrink-0 md:shrink p-5 md:p-7 rounded-3xl border flex flex-col justify-between gap-4 md:gap-6 transition-all ${
                   pkg.featured
                     ? 'border-sky-300 bg-gradient-to-b from-sky-50/80 via-white to-teal-50/50 shadow-xl shadow-sky-500/10'
                     : 'border-slate-200/80 bg-white hover:shadow-lg hover:border-sky-200'
@@ -913,12 +913,12 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       )}
 
       {/* ─── 9. VERIFIED PATIENT TESTIMONIALS CAROUSEL ───────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-24 space-y-5 sm:space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 inline-block">
             Verified Experiences
           </span>
-          <h2 className="text-3xl font-black tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
             What Our Patients Say
           </h2>
           <p className="text-xs sm:text-sm text-slate-600">
@@ -992,8 +992,8 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       </section>
 
       {/* ─── 10. FAQ ACCORDION & QUICK CONTACT INQUIRY ───────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-8 space-y-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-24 pb-4 sm:pb-8 space-y-6 sm:space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
 
           {/* FAQ Accordion (7 cols) */}
           {showFaq && (

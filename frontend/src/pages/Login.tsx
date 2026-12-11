@@ -1555,22 +1555,22 @@ const Login: React.FC = () => {
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b backdrop-blur-xl transition-all duration-300 font-sans"
         style={{
-          background: isDarkMode ? 'rgba(16, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.88)',
-          borderColor: isDarkMode ? 'rgba(243, 241, 236, 0.08)' : 'rgba(226, 232, 240, 0.85)'
+          background: isDarkMode ? 'rgba(16, 23, 42, 0.80)' : 'rgba(255, 255, 255, 0.90)',
+          borderColor: isDarkMode ? 'rgba(243, 241, 236, 0.08)' : 'rgba(14, 165, 233, 0.14)'
         }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => setActiveTab('home')}>
-            <div className="h-10 min-w-[40px] max-w-[120px] px-1.5 py-1 rounded-xl flex items-center justify-center overflow-hidden bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-transform duration-200 group-hover:scale-[1.03]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0" onClick={() => setActiveTab('home')}>
+            <div className="h-10 sm:h-12 min-w-[40px] sm:min-w-[48px] max-w-[120px] sm:max-w-[140px] px-1.5 py-1 rounded-xl flex items-center justify-center overflow-hidden bg-white border border-sky-200/70 shadow-sm group-hover:scale-105 transition-transform duration-300">
               <img src={clinic?.logo || "/assets/images/logo.jpg"} alt={`${clinic?.name || CLINIC_INFO.name} Logo`} className="h-full w-auto max-w-full object-contain" />
             </div>
-            <div>
-              <span className="font-bold text-sm sm:text-[15px] tracking-tight text-slate-950 dark:text-paper transition-colors">{clinic?.name || CLINIC_INFO.name}</span>
-              <span className="block text-[10px] tracking-[0.1em] uppercase text-slate-500 font-semibold">{clinic?.tagline || CLINIC_INFO.tagline}</span>
+            <div className="min-w-0">
+              <span className="block font-extrabold text-xs sm:text-md tracking-tight uppercase text-slate-900 dark:text-paper group-hover:text-sky-600 transition-colors duration-300 truncate max-w-[92px] sm:max-w-none">{clinic?.name || CLINIC_INFO.name}</span>
+              <span className="hidden sm:block text-[9px] tracking-widest uppercase text-teal-600 font-bold">{clinic?.tagline || CLINIC_INFO.tagline}</span>
             </div>
           </div>
 
           {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 text-[13px] font-medium relative">
+          <nav className="hidden md:flex items-center gap-1.5 text-sm font-medium relative">
             {[
               { id: 'home', label: 'Home' },
               { id: 'services', label: 'Our Services' },
@@ -1585,52 +1585,86 @@ const Login: React.FC = () => {
                   if (tab.id === 'appointment') setBookingStep(1);
                   if (tab.id === 'card') setCardStep(1);
                 }}
-                className={`px-3.5 py-1.5 rounded-lg transition-colors font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 relative ${
+                className={`px-4 py-2 rounded-xl transition-all duration-300 font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 relative ${
                   activeTab === tab.id
-                    ? 'text-slate-950 font-semibold bg-slate-100/90 dark:bg-sky-500/15 dark:text-sky-300'
-                    : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100/60 dark:text-slate-400 dark:hover:text-paper dark:hover:bg-slate-800/40'
+                    ? 'text-sky-700 font-bold bg-sky-50/90 dark:bg-sky-500/15 dark:text-sky-300'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-sky-50/60 dark:text-slate-400 dark:hover:text-paper dark:hover:bg-slate-800/40'
                 }`}
               >
                 {tab.label}
+                {activeTab === tab.id && (
+                  <motion.span 
+                    layoutId="activeTabUnderline"
+                    className="absolute bottom-1.5 left-4 right-4 h-0.5 bg-gradient-to-r from-sky-500 to-teal-500 rounded-full"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
               </button>
             ))}
           </nav>
 
           {/* Header Actions */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
               onClick={() => navigate('/patient/login')}
-              className="px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors border font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 bg-slate-950 text-white border-slate-950 hover:bg-slate-800 dark:bg-sky-500 dark:border-sky-500 dark:hover:bg-sky-400"
+              className="px-2.5 sm:px-4 py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300 border font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 bg-gradient-to-r from-sky-500 to-teal-500 text-white border-sky-500 hover:from-sky-600 hover:to-teal-600 hover:border-sky-600 shadow-md shadow-sky-500/20 hover:shadow-lg hover:shadow-sky-500/30 hover:scale-102 active:scale-98"
             >
-              Patient Portal
+              <span className="sm:hidden">Patients</span>
+              <span className="hidden sm:inline">Patient Portal</span>
             </button>
             <button
               onClick={() => {
                 setActiveTab(activeTab === 'login' ? 'home' : 'login');
               }}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors border font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
+              className={`px-2.5 sm:px-4 py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300 border font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
                 activeTab === 'login'
-                  ? 'bg-sky-600 text-white border-sky-600'
-                  : 'bg-white text-slate-800 border-slate-200/90 hover:border-slate-300 hover:bg-slate-50 dark:bg-slate-800 dark:text-sky-300 dark:border-slate-700'
+                  ? 'bg-sky-600 text-white border-sky-600 shadow-md shadow-sky-500/20'
+                  : 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-600 hover:text-white hover:border-sky-600 dark:bg-slate-800 dark:text-sky-300 dark:border-slate-700 hover:scale-102 active:scale-98'
               }`}
             >
-              Staff Portal
+              <span className="sm:hidden">Staff</span>
+              <span className="hidden sm:inline">Staff Portal</span>
             </button>
             <button
               onClick={toggleTheme}
-              className={`p-2 rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
-                isDarkMode ? 'bg-slate-900 border-slate-800 text-amber-300' : 'bg-white border-slate-200/90 text-slate-700 hover:bg-slate-50'
+              className={`p-2 rounded-xl border transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pulse focus-visible:ring-offset-2 ${
+                isDarkMode ? 'bg-slate-900 border-slate-800 text-amber-300 shadow-sm' : 'bg-white border-slate-200 text-pulse shadow-sm'
               }`}
               aria-label="Toggle Theme"
             >
-              {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {isDarkMode ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
             </button>
           </div>
         </div>
+        <nav className="md:hidden flex gap-1.5 overflow-x-auto px-3 pb-2" aria-label="Site sections">
+          {[
+            { id: 'home', label: 'Home' },
+            { id: 'services', label: 'Services' },
+            { id: 'packages', label: 'Packages' },
+            { id: 'appointment', label: 'Book' },
+            { id: 'card', label: 'Patient Card' },
+          ].map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => {
+                setActiveTab(tab.id as Tab);
+                if (tab.id === 'appointment') setBookingStep(1);
+                if (tab.id === 'card') setCardStep(1);
+              }}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors ${
+                activeTab === tab.id
+                  ? 'bg-sky-600 text-white'
+                  : 'bg-sky-50 text-sky-800 border border-sky-100 dark:bg-slate-800 dark:text-sky-200 dark:border-slate-700'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </nav>
       </header>
 
       {/* Main Content Area */}
-      <main className={activeTab === 'home' ? "flex-grow w-full relative z-10" : "flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 relative z-10"}>
+      <main className={activeTab === 'home' ? "flex-grow w-full relative z-10" : "flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 md:py-12 relative z-10"}>
         <AnimatePresence mode="wait">
           {activeTab === 'home' && (
             <motion.div
@@ -2646,7 +2680,7 @@ const Login: React.FC = () => {
               <div
                 ref={cardRef}
                 onMouseMove={handleMouseMove}
-                className="auth-login-card w-full max-w-[440px] rounded-3xl p-7 sm:p-9 space-y-7 border"
+                className="auth-login-card w-full max-w-[440px] rounded-3xl p-5 sm:p-9 space-y-5 sm:space-y-7 border"
                 style={{
                   background: isDarkMode 
                     ? 'linear-gradient(170deg, rgba(8,15,33,0.94) 0%, rgba(11,24,48,0.94) 60%, rgba(7,16,34,0.94) 100%)' 
@@ -2958,28 +2992,28 @@ const Login: React.FC = () => {
         </AnimatePresence>
       </main>
       {/* Pulse Divider above Footer */}
-      {activeTab !== 'home' && <PulseDivider animate={false} />}
+      <PulseDivider animate={false} />
 
       {/* Footer */}
-      <footer className="py-16 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-paper mt-auto text-xs font-sans border-t border-slate-200/80 dark:border-slate-800/80 relative z-20">
+      <footer className="py-8 sm:py-16 bg-gradient-to-b from-sky-50/70 via-white to-teal-50/40 dark:bg-slate-900/60 text-slate-800 dark:text-paper mt-auto text-xs font-sans border-t border-sky-100 dark:border-slate-800/80 backdrop-blur-sm relative z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-4 gap-8 mb-12">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-8 mb-6 sm:mb-12">
             {/* Column 1: Clinic Info */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2.5 mb-3">
-                <div className="h-9 min-w-[36px] max-w-[110px] px-1 py-0.5 rounded-lg overflow-hidden bg-white flex items-center justify-center border border-slate-200/80">
+            <div className="space-y-3 sm:space-y-4 col-span-2 md:col-span-1">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="h-9 min-w-[36px] max-w-[110px] px-1 py-0.5 rounded-lg overflow-hidden bg-white flex items-center justify-center border border-slate-200/50 shadow-sm">
                   <img src={clinic?.logo || "/assets/images/logo.jpg"} alt={`${clinic?.name || CLINIC_INFO.name} Logo`} className="h-full w-auto max-w-full object-contain" />
                 </div>
-                <span className="font-bold text-sm tracking-tight text-slate-950 dark:text-paper">{clinic?.name || CLINIC_INFO.name}</span>
+                <span className="font-extrabold text-sm uppercase tracking-tight text-ink dark:text-paper">{clinic?.name || CLINIC_INFO.name}</span>
               </div>
-              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              <p className="text-xs leading-relaxed text-slate dark:text-slate-400">
                 {clinic?.address || CLINIC_INFO.address}
               </p>
-              <div className="space-y-1 text-slate-600 dark:text-slate-400 tabular-nums">
+              <div className="space-y-1 text-slate dark:text-slate-400">
                 {clinic?.contactPhone ? (
-                  <p className="text-xs font-semibold text-slate-900 dark:text-paper">{clinic.contactPhone}</p>
+                  <p className="text-xs font-semibold">{clinic.contactPhone}</p>
                 ) : (
-                  <p className="text-xs font-semibold text-slate-900 dark:text-paper">{CLINIC_INFO.phone} • {CLINIC_INFO.mobile}</p>
+                  <p className="text-xs font-semibold">{CLINIC_INFO.phone} • {CLINIC_INFO.mobile}</p>
                 )}
                 <p className="text-xs">{clinic?.contactEmail || CLINIC_INFO.email}</p>
               </div>
@@ -2987,8 +3021,8 @@ const Login: React.FC = () => {
 
             {/* Column 2: Quick Links */}
             <div>
-              <p className="font-semibold text-[11px] uppercase tracking-[0.08em] mb-4 text-slate-950 dark:text-paper">Quick Links</p>
-              <div className="space-y-2.5">
+              <p className="font-extrabold text-xs uppercase tracking-wider mb-4 text-ink dark:text-paper">Quick Links</p>
+              <div className="space-y-2">
                 {[
                   { id: 'services' as Tab, label: 'Our Services' },
                   { id: 'packages' as Tab, label: 'Health Packages' },
@@ -2998,7 +3032,7 @@ const Login: React.FC = () => {
                   <button 
                     key={link.id} 
                     onClick={() => setActiveTab(link.id)} 
-                    className="block text-xs transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 rounded"
+                    className="block text-xs transition-colors text-slate dark:text-slate-400 hover:text-pulse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pulse focus-visible:ring-offset-2 rounded"
                   >
                     {link.label}
                   </button>
@@ -3008,26 +3042,26 @@ const Login: React.FC = () => {
 
             {/* Column 3: Hours Summary */}
             <div>
-              <p className="font-semibold text-[11px] uppercase tracking-[0.08em] mb-4 text-slate-950 dark:text-paper">Clinic Hours</p>
-              <div className="space-y-2.5">
+              <p className="font-extrabold text-xs uppercase tracking-wider mb-4 text-ink dark:text-paper">Clinic Hours</p>
+              <div className="space-y-2">
                 {CLINIC_INFO.hours.map(h => (
-                  <div key={h.day} className="flex justify-between text-xs text-slate-600 dark:text-slate-400">
+                  <div key={h.day} className="flex justify-between text-xs text-slate dark:text-slate-400">
                     <span>{h.day}</span>
-                    <span className="font-semibold text-slate-900 dark:text-paper tabular-nums">{h.time}</span>
+                    <span className="font-bold">{h.time}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Column 4: Trust Badge Summary */}
-            <div className="space-y-3">
-              <p className="font-semibold text-[11px] uppercase tracking-[0.08em] mb-1 text-slate-950 dark:text-paper">Security & Standards</p>
-              <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">
+            <div className="space-y-3 sm:space-y-4 col-span-2 md:col-span-1">
+              <p className="font-extrabold text-xs uppercase tracking-wider mb-1 text-ink dark:text-paper">Security & Standards</p>
+              <p className="text-slate dark:text-slate-400 text-xs leading-relaxed">
                 Our database systems comply with international standards of secure records keeping.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
-                {['SSL Secured', 'HIPAA Compliant', 'ISO 9001'].map(tag => (
-                  <span key={tag} className="px-2.5 py-1 rounded-md text-[10px] font-medium border border-slate-200/90 text-slate-600 bg-[#FAFAFB] dark:bg-slate-800/60 dark:border-slate-800 dark:text-slate-400">
+                {['SSL Secured', 'HIPAA compliant', 'ISO 9001'].map(tag => (
+                  <span key={tag} className="px-2 py-0.5 rounded font-mono text-[9px] font-bold uppercase tracking-wider border border-ink/15 text-slate dark:border-slate-800 dark:text-slate-400">
                     {tag}
                   </span>
                 ))}
@@ -3035,7 +3069,7 @@ const Login: React.FC = () => {
             </div>
           </div>
           
-          <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 text-center text-slate-500 dark:text-slate-500 text-[11px]">
+          <div className="pt-6 border-t border-ink/10 dark:border-slate-800/80 text-center text-slate dark:text-slate-500 font-mono text-[10px]">
             © {new Date().getFullYear()} {clinic?.name || CLINIC_INFO.name}. Smart Health Management. All rights reserved.
           </div>
         </div>

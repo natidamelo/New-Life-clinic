@@ -131,14 +131,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       />
 
       {/* ── MAIN HERO CONTENT ── */}
-      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-14 pb-4 sm:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center">
 
         {/* ════ LEFT: FAMILY CARE, TRUST & INSTANT BOOKING ════ */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: 'easeOut' }}
-          className="lg:col-span-6 space-y-6"
+          className="lg:col-span-6 space-y-3.5 sm:space-y-6"
         >
           {/* Trust & Availability Pill */}
           <div className="inline-flex flex-wrap items-center gap-2.5 px-4 py-2 rounded-full bg-white/95 border border-[#DFD9CB] shadow-sm">
@@ -153,7 +153,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           {/* Warm Editorial Headline */}
-          <h1 className="text-[40px] sm:text-[52px] lg:text-[58px] font-black leading-[1.06] tracking-tight text-[#142A27]">
+          <h1 className="text-[30px] sm:text-[52px] lg:text-[58px] font-black leading-[1.08] sm:leading-[1.06] tracking-tight text-[#142A27]">
             <span className="block">{heroTitle}</span>
             <span
               className="block text-transparent bg-clip-text"
@@ -168,7 +168,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </h1>
 
           {/* Subtitle */}
-          <p className="text-[#4B5B57] text-sm sm:text-base lg:text-[17px] leading-relaxed max-w-[520px]">
+          <p className="text-[#4B5B57] text-[13px] sm:text-base lg:text-[17px] leading-relaxed max-w-[520px] line-clamp-3 sm:line-clamp-none">
             {heroSubtitle}
           </p>
 
@@ -208,7 +208,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           {/* Trust Checkmarks */}
-          <div className="grid grid-cols-2 gap-3 pt-4 max-w-md border-t border-[#E5DFD3]">
+          <div className="hidden sm:grid grid-cols-2 gap-3 pt-4 max-w-md border-t border-[#E5DFD3]">
             {trustBadges.slice(0, 4).map((badge, i) => (
               <div key={i} className="flex items-center gap-2.5 text-xs font-semibold text-[#2E423E]">
                 <span className="h-5 w-5 rounded-full flex items-center justify-center shrink-0 bg-[#E8F3EE] border border-[#C4DFD3]">
@@ -265,7 +265,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div
               onMouseEnter={() => setIsSlidePaused(true)}
               onMouseLeave={() => setIsSlidePaused(false)}
-              className="sm:col-span-7 relative rounded-t-[140px] rounded-b-[28px] overflow-hidden bg-[#E9F1EC] shadow-[0_24px_55px_-18px_rgba(15,76,69,0.22)] min-h-[340px] sm:min-h-[430px]"
+              className="hidden sm:block sm:col-span-7 relative rounded-t-[140px] rounded-b-[28px] overflow-hidden bg-[#E9F1EC] shadow-[0_24px_55px_-18px_rgba(15,76,69,0.22)] sm:min-h-[430px]"
             >
               <AnimatePresence initial={false}>
                 <motion.img
@@ -433,7 +433,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       {/* ── TRUST STATS, QUICK DEPARTMENT SHORTCUTS & SEARCH ── */}
-      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-14 space-y-5">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pb-6 sm:pb-14 space-y-3 sm:space-y-5">
 
         {/* 4 Trust Metrics */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -456,12 +456,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <span className="text-xs font-extrabold uppercase tracking-wider text-[#0F4C45]">
               Quick Department Shortcuts
             </span>
-            <span className="text-[11px] font-medium text-[#5C6B66]">
+            <span className="hidden sm:inline text-[11px] font-medium text-[#5C6B66]">
               Jump straight to a clinic department or search tests &amp; doctors
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-1 -mx-1 px-1">
             {QUICK_SHORTCUTS.map((s, i) => (
               <button
                 key={i}
@@ -471,7 +471,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   setSelectedQuickDept(s.dept);
                   document.getElementById('services-section')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FAF8F3] border border-[#E2DDD0] hover:bg-[#E8F3EE] hover:border-[#99CEBC] text-xs font-bold text-[#223935] hover:text-[#0F4C45] transition-all cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FAF8F3] border border-[#E2DDD0] hover:bg-[#E8F3EE] hover:border-[#99CEBC] text-xs font-bold text-[#223935] hover:text-[#0F4C45] transition-all cursor-pointer"
               >
                 <s.icon className="h-3.5 w-3.5 text-[#0D9488]" />
                 {s.label}
@@ -502,9 +502,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <button
               type="button"
               onClick={() => document.getElementById('services-section')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-5 h-10 shrink-0 rounded-lg bg-[#0F4C45] hover:bg-[#0B3B35] text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+              className="px-3 sm:px-5 h-10 shrink-0 rounded-lg bg-[#0F4C45] hover:bg-[#0B3B35] text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              Explore Services
+              <span className="hidden sm:inline">Explore Services</span>
+              <span className="sm:hidden">Search</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
