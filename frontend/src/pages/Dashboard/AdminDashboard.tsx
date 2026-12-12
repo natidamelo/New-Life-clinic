@@ -22,24 +22,20 @@ import {
   UserCog,
   ChevronRight,
   RefreshCw,
-  Activity,
   AlertCircle,
   ArrowUpRight,
   ClipboardList,
   Shield,
   Zap,
-  HeartPulse,
   FileText,
   UserPlus,
   CalendarPlus,
   Package,
-  Stethoscope,
   Bed,
   Clock,
   Sparkles,
   CheckCircle,
   AlertTriangle,
-  ShieldCheck,
   Video,
   ArrowRight,
   Cpu
@@ -195,15 +191,7 @@ const LiveClock: React.FC = () => {
 const AdminDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeActivityTab, setActiveActivityTab] = useState<'all' | 'clinical' | 'billing' | 'system'>('all');
   const [diagnosticsRunning, setDiagnosticsRunning] = useState(false);
-  const [systemLatencies, setSystemLatencies] = useState({
-    api: '38ms',
-    database: '16ms',
-    auth: '22ms',
-    storage: '49ms',
-    notifications: '11ms',
-  });
 
   const [stats, setStats] = useState<AdminDashboardStats>({
     totalPatients: 0,
@@ -277,15 +265,8 @@ const AdminDashboard: React.FC = () => {
   const runDiagnostics = () => {
     setDiagnosticsRunning(true);
     setTimeout(() => {
-      setSystemLatencies({
-        api: `${Math.floor(Math.random() * 15 + 28)}ms`,
-        database: `${Math.floor(Math.random() * 8 + 12)}ms`,
-        auth: `${Math.floor(Math.random() * 10 + 18)}ms`,
-        storage: `${Math.floor(Math.random() * 20 + 40)}ms`,
-        notifications: `${Math.floor(Math.random() * 6 + 8)}ms`,
-      });
       setDiagnosticsRunning(false);
-      toast.success('All systems nominal. Latency within SLA threshold ( < 50ms ).');
+      toast.success('All systems nominal. Diagnostics complete.');
     }, 1000);
   };
 
@@ -302,17 +283,6 @@ const AdminDashboard: React.FC = () => {
       day: 'numeric'
     });
   }, []);
-
-  const activities = [
-    { id: 1, type: 'clinical', title: 'Consultation Completed', subtitle: 'Dr. Sarah • General Consultation Room 2', time: '4m ago', icon: Stethoscope, color: 'text-cyan-400', bg: 'bg-cyan-500/10' },
-    { id: 2, type: 'clinical', title: 'Lab Results Ready', subtitle: 'CBC & Fasting Blood Sugar for Patient #284', time: '12m ago', icon: FlaskConical, color: 'text-violet-400', bg: 'bg-violet-500/10' },
-    { id: 3, type: 'billing', title: 'Invoice Settled', subtitle: 'Telebirr payment ETB 1,200.00 confirmed (#INV-941)', time: '28m ago', icon: DollarSign, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-    { id: 4, type: 'clinical', title: 'Vitals Logged', subtitle: 'Nurse Hana recorded vitals: BP 120/80 • SpO2 99%', time: '41m ago', icon: HeartPulse, color: 'text-rose-400', bg: 'bg-rose-500/10' },
-    { id: 5, type: 'system', title: 'Security Audit Passed', subtitle: 'Database automated backup & cloud sync verified', time: '1h ago', icon: ShieldCheck, color: 'text-amber-400', bg: 'bg-amber-500/10' },
-    { id: 6, type: 'billing', title: 'Patient Registration', subtitle: 'New digital patient card issued (#NL-2026-088)', time: '2h ago', icon: UserPlus, color: 'text-blue-400', bg: 'bg-blue-500/10' },
-  ];
-
-  const filteredActivities = activities.filter(a => activeActivityTab === 'all' || a.type === activeActivityTab);
 
   if (loading) {
     return (
@@ -573,118 +543,6 @@ const AdminDashboard: React.FC = () => {
               />
             ))}
           </div>
-        </div>
-
-        {/* ═══════════════════════════════════════════════════════════════════════
-            6. LIVE ACTIVITY FEED & INFRASTRUCTURE DIAGNOSTICS RADAR
-        ═══════════════════════════════════════════════════════════════════════ */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          {/* A. Activity Feed */}
-          <div className="lg:col-span-2 rounded-3xl border border-border/80 bg-card/60 backdrop-blur-xl p-6 shadow-sm space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                <Activity className="h-4 w-4 text-violet-500" />
-                Live Clinical Operations Feed
-              </h2>
-
-              {/* Activity Filter Tabs */}
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/60 border border-border/50 text-xs">
-                {(['all', 'clinical', 'billing', 'system'] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveActivityTab(tab)}
-                    className={`px-2.5 py-1 rounded-lg font-semibold capitalize transition-all ${
-                      activeActivityTab === tab
-                        ? 'bg-card text-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2.5 pt-1">
-              {filteredActivities.map((act) => {
-                const IconComponent = act.icon;
-                return (
-                  <div
-                    key={act.id}
-                    className="flex items-start gap-3.5 p-3 rounded-2xl border border-border/40 hover:bg-muted/40 transition-colors"
-                  >
-                    <div className={`p-2.5 rounded-xl ${act.bg} ${act.color} shrink-0 mt-0.5`}>
-                      <IconComponent className="h-4 w-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-foreground tracking-tight">{act.title}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5 truncate">{act.subtitle}</p>
-                    </div>
-                    <span className="text-[11px] font-mono text-muted-foreground shrink-0">{act.time}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* B. Infrastructure & Health Radar */}
-          <div className="rounded-3xl border border-border/80 bg-card/60 backdrop-blur-xl p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                System Health Radar
-              </h2>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-                Encrypted
-              </span>
-            </div>
-
-            <div className="space-y-3 pt-1">
-              {[
-                { label: 'API Gateway Server', latency: systemLatencies.api, status: 'Online' },
-                { label: 'MongoDB Encrypted Vault', latency: systemLatencies.database, status: 'Online' },
-                { label: 'JWT Auth & Security', latency: systemLatencies.auth, status: 'Online' },
-                { label: 'Electronic Medical Storage', latency: systemLatencies.storage, status: 'Online' },
-                { label: 'Realtime Push Notifier', latency: systemLatencies.notifications, status: 'Online' },
-              ].map((svc) => (
-                <div key={svc.label} className="flex items-center justify-between p-2.5 rounded-xl bg-muted/40 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="font-medium text-foreground">{svc.label}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-muted-foreground">{svc.latency}</span>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-500">
-                      {svc.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-3 border-t border-border/50">
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="text-muted-foreground font-medium">Monthly Reliability</span>
-                <span className="font-bold text-emerald-500">99.98%</span>
-              </div>
-              <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-500 rounded-full" style={{ width: '99.98%' }} />
-              </div>
-            </div>
-
-            <Button
-              onClick={runDiagnostics}
-              disabled={diagnosticsRunning}
-              variant="outline"
-              size="sm"
-              className="w-full rounded-xl text-xs font-semibold border-violet-500/30 hover:bg-violet-500/10 text-violet-600 dark:text-violet-400"
-            >
-              <Cpu className={`h-3.5 w-3.5 mr-1.5 ${diagnosticsRunning ? 'animate-spin' : ''}`} />
-              {diagnosticsRunning ? 'Running Diagnostic Sweep…' : 'Run Diagnostics Sweep'}
-            </Button>
-          </div>
-
         </div>
 
       </div>
