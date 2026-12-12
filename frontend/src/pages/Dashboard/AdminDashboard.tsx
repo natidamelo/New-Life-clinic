@@ -347,10 +347,10 @@ const AdminDashboard: React.FC = () => {
         {/* ═══════════════════════════════════════════════════════════════════════
             1. HIGH-TECH COMMAND CENTER HERO BANNER
         ═══════════════════════════════════════════════════════════════════════ */}
-        <div className="relative overflow-hidden rounded-3xl p-6 md:p-8 text-white shadow-2xl transition-all duration-300 border border-indigo-500/30"
+        <div className="relative overflow-hidden rounded-3xl p-6 md:p-8 text-white shadow-2xl transition-all duration-300 border border-indigo-400/40"
           style={{
-            background: 'linear-gradient(135deg, #0f0526 0%, #1a0d3d 30%, #0d1b3d 60%, #0a1628 100%)',
-            boxShadow: '0 25px 60px -15px rgba(99,102,241,0.3), inset 0 1px 0 rgba(255,255,255,0.08)'
+            background: 'linear-gradient(135deg, #32205f 0%, #43298a 30%, #264a92 60%, #21406b 100%)',
+            boxShadow: '0 25px 60px -15px rgba(129,140,248,0.35), inset 0 1px 0 rgba(255,255,255,0.14)'
           }}
         >
           {/* Neon background blur orbs */}
@@ -395,7 +395,7 @@ const AdminDashboard: React.FC = () => {
                 </span>
               </h1>
 
-              <p className="text-indigo-100/60 text-xs md:text-sm max-w-2xl leading-relaxed">
+              <p className="text-indigo-100/80 text-xs md:text-sm max-w-2xl leading-relaxed">
                 Real-time clinical telemetry, triage queues, physician availability, and departmental workload.
               </p>
             </div>
@@ -434,7 +434,7 @@ const AdminDashboard: React.FC = () => {
           </div>
 
           {/* Quick Date & Shift Strip */}
-          <div className="relative z-10 mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between text-xs text-indigo-200/70 gap-3">
+          <div className="relative z-10 mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between text-xs text-indigo-100/80 gap-3">
             <div className="flex items-center gap-2">
               <Calendar className="h-3.5 w-3.5 text-violet-400" />
               <span>{todayStr}</span>
@@ -467,7 +467,7 @@ const AdminDashboard: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
 
             {/* A. NEXT APPOINTMENT SLOT */}
-            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-slate-900/90 to-blue-950/80 dark:from-[#0a1528] dark:to-[#0f2042] border border-blue-500/30 text-white shadow-lg backdrop-blur-xl">
+            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-blue-900/85 to-blue-700/75 dark:from-[#132a47] dark:to-[#1b4273] border border-blue-400/40 text-white shadow-lg backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-cyan-400" />
@@ -493,7 +493,7 @@ const AdminDashboard: React.FC = () => {
             </div>
 
             {/* B. HEART RATE MONITOR (WITH ECG SPARKLINE) */}
-            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-slate-900/90 to-rose-950/80 dark:from-[#0a1528] dark:to-[#1f0f1d] border border-rose-500/30 text-white shadow-lg backdrop-blur-xl">
+            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-rose-900/85 to-rose-700/75 dark:from-[#3a101d] dark:to-[#5c1a2e] border border-rose-400/40 text-white shadow-lg backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Heart className="h-4 w-4 text-rose-500 animate-bounce" />
@@ -521,7 +521,7 @@ const AdminDashboard: React.FC = () => {
             </div>
 
             {/* C. BLOOD PRESSURE TELEMETRY */}
-            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-slate-900/90 to-emerald-950/80 dark:from-[#0a1528] dark:to-[#0d221c] border border-emerald-500/30 text-white shadow-lg backdrop-blur-xl">
+            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-emerald-900/85 to-emerald-700/75 dark:from-[#0c3228] dark:to-[#0f5140] border border-emerald-400/40 text-white shadow-lg backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Activity className="h-4 w-4 text-emerald-400" />
@@ -541,7 +541,7 @@ const AdminDashboard: React.FC = () => {
             </div>
 
             {/* D. PATIENT SATISFACTION / CARE RATING */}
-            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-slate-900/90 to-amber-950/80 dark:from-[#0a1528] dark:to-[#231a0e] border border-amber-500/30 text-white shadow-lg backdrop-blur-xl">
+            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-amber-900/85 to-amber-700/75 dark:from-[#3a290c] dark:to-[#5c3f12] border border-amber-400/40 text-white shadow-lg backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-amber-400" />
@@ -562,7 +562,7 @@ const AdminDashboard: React.FC = () => {
             </div>
 
             {/* E. EMERGENCY 24/7 HOTLINE */}
-            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-slate-900/90 to-red-950/80 dark:from-[#0a1528] dark:to-[#220d0f] border border-red-500/30 text-white shadow-lg backdrop-blur-xl">
+            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-red-900/85 to-red-700/75 dark:from-[#3a1010] dark:to-[#5c1a1a] border border-red-400/40 text-white shadow-lg backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Flame className="h-4 w-4 text-red-500" />
