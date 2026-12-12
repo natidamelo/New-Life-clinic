@@ -241,32 +241,27 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
       />
 
       {/* ─── 2. INTERACTIVE QUICK-BOOKING TIME SLOT SELECTOR ─────────────────── */}
-      <section className="hidden md:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-30">
-        <div className="p-6 md:p-8 rounded-3xl bg-white/95 border border-[#DFD9CB] shadow-[0_24px_60px_-15px_rgba(15,76,69,0.14)] backdrop-blur-xl">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#EDE8DC]">
-            <div>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-7 relative z-30">
+        <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white/95 border border-[#DFD9CB] shadow-[0_16px_40px_-18px_rgba(15,76,69,0.16)] backdrop-blur-xl">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EDE8DC]">
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-emerald-600 animate-ping" />
+                <span className="h-2 w-2 rounded-full bg-emerald-600" />
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C45]">
                   Express Priority Reservation
                 </span>
               </div>
-              <h2 className="text-xl md:text-2xl font-black text-[#142A27] tracking-tight mt-1">
-                Instant Care Booking — Pick a Specialty &amp; Slot
+              <h2 className="text-base sm:text-xl font-black text-[#142A27] tracking-tight mt-0.5">
+                Pick a specialty and a time
               </h2>
-              <p className="text-xs text-[#566661] mt-0.5">
-                Reserve your consultation with board-certified physicians in 60 seconds with no upfront fee.
-              </p>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#E8F3EE] text-[#0F4C45] border border-[#C6E2D6] flex items-center gap-1.5">
-                <CheckCircle className="h-3.5 w-3.5 text-[#0D9488]" />
-                Zero Queue Waiting
-              </span>
-            </div>
+            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#E8F3EE] text-[#0F4C45] border border-[#C6E2D6] flex items-center gap-1">
+              <CheckCircle className="h-3 w-3 text-[#0D9488]" />
+              No upfront fee
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-6 items-end">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 items-end">
             {/* Step 1: Department Selector */}
             <div className="space-y-2">
               <label className="text-[10px] font-bold text-[#566661] uppercase tracking-widest block">
@@ -361,7 +356,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">
             Next-Generation Medical Care Built Around You
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-slate-600 line-clamp-2 sm:line-clamp-none">
             We integrate accredited medical specialists with modern laboratory diagnostics and digital patient workflows to deliver calm, transparent healthcare.
           </p>
         </div>
@@ -385,7 +380,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
               <h3 className="text-2xl sm:text-3xl font-black leading-snug text-slate-900">
                 Automated Clinical Laboratory with 45-Minute Rapid Turnaround
               </h3>
-              <p className="text-slate-600 text-xs sm:text-sm max-w-xl leading-relaxed">
+              <p className="text-slate-600 text-xs sm:text-sm max-w-xl leading-relaxed line-clamp-3 sm:line-clamp-none">
                 Full-spectrum hematology (CBC), clinical biochemistry (LFT, RFT, Lipid, RBS), serology, and hormonal assays. Automated barcode specimen tracking eliminates human error with immediate digital delivery to your patient portal.
               </p>
             </div>
@@ -414,7 +409,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
               <h3 className="text-xl font-black text-slate-900">
                 Smart Digital Patient Card & QR System
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
                 Your encrypted medical passport. Store clinical history, scan for express check-in, and enjoy up to 25% direct treatment discounts on tests.
               </p>
             </div>
@@ -438,7 +433,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
               <h3 className="text-xl font-black text-slate-900">
                 Zero-Wait Express Triage
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
                 Digital kiosk check-in and synchronized patient assignment. Average queue wait times under 15 minutes with real-time nurse vitals check.
               </p>
             </div>
@@ -457,7 +452,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
               <h3 className="text-xl font-black text-slate-900">
                 3D/4D High-Definition Ultrasound
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
                 Precision fetal tracking, abdominal organs, and pelvic ultrasound imaging interpreted by dedicated sonography radiologists.
               </p>
             </div>
@@ -473,7 +468,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           </div>
 
           {/* Bento Card 5 (4 Cols): 24/7 Multi-Disciplinary Emergency */}
-          <div className="md:col-span-4 rounded-3xl p-7 bg-gradient-to-br from-rose-50/90 via-white to-orange-50/60 border border-rose-200/80 shadow-[0_14px_35px_-12px_rgba(244,63,94,0.12)] flex flex-col justify-between hover:border-rose-300 hover:-translate-y-1 transition-all">
+          <div className="hidden md:flex md:col-span-4 rounded-3xl p-7 bg-gradient-to-br from-rose-50/90 via-white to-orange-50/60 border border-rose-200/80 shadow-[0_14px_35px_-12px_rgba(244,63,94,0.12)] flex-col justify-between hover:border-rose-300 hover:-translate-y-1 transition-all">
             <div className="space-y-3">
               <div className="h-12 w-12 rounded-2xl bg-rose-100/80 text-rose-600 border border-rose-200 flex items-center justify-center">
                 <AlertCircle className="h-6 w-6" />
@@ -603,7 +598,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
               })}
             </div>
           ) : (
-            <div className="p-10 rounded-3xl bg-white border border-dashed border-slate-200 text-center space-y-2">
+            <div className="p-5 sm:p-8 rounded-2xl bg-white border border-dashed border-slate-200 text-center space-y-2">
               <p className="text-sm font-bold text-slate-800">
                 {services.length === 0 ? 'No Clinical Services Published Yet' : 'No Matching Services Found'}
               </p>
@@ -641,10 +636,10 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
               Clinical Team
             </span>
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-              Meet Our Board-Certified Medical Specialists
+              The team you can book today
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
-              Experienced, dedicated medical practitioners committed to delivering patient-first excellence.
+              Doctors and nurses currently listed for this clinic.
             </p>
           </div>
           <button
@@ -656,55 +651,41 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
           </button>
         </div>
 
-        <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-1">
-          {displayDoctors.slice(0, 4).map((doc, idx) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {displayDoctors.slice(0, 4).map((doc, idx) => {
+            const fullName = `${doc.firstName || ''} ${doc.lastName || ''}`
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase()
+              .replace(/\b\w/g, (letter) => letter.toUpperCase());
+            const roleLabel = (doc.role || 'staff').replace(/[_-]/g, ' ');
+            return (
             <div
               key={doc.id || idx}
-              className="min-w-[230px] sm:min-w-0 snap-start shrink-0 sm:shrink p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:border-sky-300 transition-all flex flex-col justify-between text-center group"
+              className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex items-center gap-3"
             >
-              <div className="space-y-4">
-                {/* Doctor Avatar Badge */}
-                <div className="relative mx-auto w-24 h-24 rounded-2xl overflow-hidden border-2 border-sky-200 bg-gradient-to-tr from-sky-50 via-white to-teal-50 flex items-center justify-center shadow-inner">
-                  <Stethoscope className="h-10 w-10 text-sky-500 opacity-80 group-hover:scale-110 transition-transform duration-300" />
-                  <span className="absolute bottom-1.5 right-1.5 h-3 w-3 rounded-full bg-emerald-500 border-2 border-white" title="Available Today" />
-                </div>
-
-                <div>
-                  <h4 className="text-base font-black text-slate-900">
-                    {doc.firstName} {doc.lastName}
-                  </h4>
-                  <p className="text-xs font-semibold text-sky-600 mt-0.5">
-                    {doc.specialization}
-                  </p>
-                  <span className="inline-block mt-2 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 uppercase tracking-wider">
-                    {doc.role.toUpperCase()}
-                  </span>
-                </div>
-
-                {/* Rating & Availability */}
-                <div className="pt-1 flex items-center justify-center gap-1 text-xs text-amber-500 font-bold">
-                  <Star className="h-3.5 w-3.5 fill-amber-400" />
-                  <span>4.9</span>
-                  <span className="text-[10px] text-slate-400 font-normal">(120+ reviews)</span>
-                </div>
+              <div className="relative h-12 w-12 shrink-0 rounded-xl bg-gradient-to-tr from-sky-50 via-white to-teal-50 border border-sky-200 flex items-center justify-center">
+                <Stethoscope className="h-5 w-5 text-sky-500" />
               </div>
-
-              <div className="pt-6 mt-4 border-t border-slate-100">
-                <button
-                  onClick={() => {
-                    onNavigateTab('appointment', {
-                      doctorId: doc.id,
-                      reason: `Consultation with ${doc.firstName} ${doc.lastName} (${doc.specialization})`
-                    });
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white text-xs font-bold transition-all shadow-md shadow-sky-500/15 cursor-pointer flex items-center justify-center gap-1.5"
-                >
-                  <Calendar className="h-3.5 w-3.5" />
-                  <span>Book Consultation</span>
-                </button>
+              <div className="min-w-0 flex-1">
+                <h4 className="text-sm font-black text-slate-900 truncate">{fullName}</h4>
+                <p className="text-[11px] font-semibold text-sky-700 truncate">{doc.specialization || roleLabel}</p>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{roleLabel}</p>
               </div>
+              <button
+                onClick={() => {
+                  onNavigateTab('appointment', {
+                    doctorId: doc.id,
+                    reason: `Consultation with ${fullName} (${doc.specialization || roleLabel})`
+                  });
+                }}
+                className="shrink-0 h-9 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold cursor-pointer"
+              >
+                Book
+              </button>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
       )}
@@ -935,7 +916,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.35 }}
-              className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-white via-sky-50/40 to-teal-50/30 border border-sky-100 shadow-[0_20px_50px_-15px_rgba(14,165,233,0.14)] text-center relative overflow-hidden"
+              className="p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-white via-sky-50/40 to-teal-50/30 border border-sky-100 shadow-[0_20px_50px_-15px_rgba(14,165,233,0.14)] text-center relative overflow-hidden"
             >
               <Quote className="h-12 w-12 text-sky-200/80 mx-auto mb-3" />
               <div className="flex justify-center gap-1 text-amber-400 mb-5">
@@ -944,8 +925,8 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
                 ))}
               </div>
 
-              <blockquote className="text-lg md:text-xl font-medium text-slate-700 italic leading-relaxed max-w-2xl mx-auto">
-                “{testimonialsList[testimonialIndex].quote}”
+              <blockquote className="text-base sm:text-lg md:text-xl font-medium text-slate-700 italic leading-relaxed max-w-2xl mx-auto">
+                {String(testimonialsList[testimonialIndex].quote || '').replace(/^[“"']+|[”"']+$/g, '')}
               </blockquote>
 
               <div className="mt-6 space-y-1">

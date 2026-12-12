@@ -946,24 +946,32 @@ const Login: React.FC = () => {
     setServicesLoading(true);
     try {
       const activeTenant = clinic?.slug || getClinicTenantId();
+      const isNewLifeTenant = !activeTenant
+        || activeTenant === 'default'
+        || /new[\s-]*life/i.test(activeTenant)
+        || /new[\s-]*life/i.test(clinic?.name || '');
       const res = await api.get('/api/public/services', {
         params: activeTenant && activeTenant !== 'default' ? { clinicId: activeTenant } : undefined
       });
       if (res.data && res.data.success) {
         if (Array.isArray(res.data.data) && res.data.data.length > 0) {
           setServices(res.data.data);
-        } else if (activeTenant === 'default' || activeTenant === 'new-life') {
+        } else if (isNewLifeTenant) {
           setServices(FALLBACK_SERVICES);
         } else {
           setServices([]);
         }
       } else {
-        setServices(activeTenant === 'default' || activeTenant === 'new-life' ? FALLBACK_SERVICES : []);
+        setServices(isNewLifeTenant ? FALLBACK_SERVICES : []);
       }
     } catch (err) {
       console.error('Error fetching public services:', err);
       const activeTenant = clinic?.slug || getClinicTenantId();
-      setServices(activeTenant === 'default' || activeTenant === 'new-life' ? FALLBACK_SERVICES : []);
+      const isNewLifeTenant = !activeTenant
+        || activeTenant === 'default'
+        || /new[\s-]*life/i.test(activeTenant)
+        || /new[\s-]*life/i.test(clinic?.name || '');
+      setServices(isNewLifeTenant ? FALLBACK_SERVICES : []);
     } finally {
       setServicesLoading(false);
     }

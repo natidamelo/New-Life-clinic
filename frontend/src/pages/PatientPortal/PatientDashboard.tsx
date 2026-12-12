@@ -19,7 +19,7 @@ import {
   Bell, Shield, Clock, TrendingUp, Thermometer, Wind, Droplets,
   Calendar, ChevronDown, ChevronUp, Send, Plus, Inbox, Star,
   MoreHorizontal, Home, X, Menu, Zap, Eye, Weight, Ruler,
-  ArrowRight, CircleDot, UserCircle, Sparkles
+  ArrowRight, CircleDot, UserCircle, Sparkles, QrCode
 } from 'lucide-react';
 
 // ─────────────────────────────────────────────────────────────
