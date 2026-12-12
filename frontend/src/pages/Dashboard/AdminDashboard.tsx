@@ -23,13 +23,11 @@ import {
   RefreshCw,
   Activity,
   AlertCircle,
-  CheckCircle2,
   ArrowUpRight,
   ClipboardList,
   Shield,
   Zap,
   HeartPulse,
-  Heart,
   FileText,
   UserPlus,
   CalendarPlus,
@@ -37,13 +35,10 @@ import {
   TrendingUp,
   Stethoscope,
   Bed,
-  PhoneCall,
   Clock,
   Sparkles,
-  Radio,
   CheckCircle,
   AlertTriangle,
-  Flame,
   ShieldCheck,
   Video,
   ArrowRight,
@@ -447,144 +442,6 @@ const AdminDashboard: React.FC = () => {
               <span className="hidden sm:inline text-white/30">•</span>
               <span className="hidden sm:inline">Addis Ababa, Ethiopia</span>
             </div>
-          </div>
-        </div>
-
-        {/* ═══════════════════════════════════════════════════════════════════════
-            2. VITAL TELEMETRY & CLINIC PULSE STRIP (MATCHING SCREENSHOT HERO WIDGETS!)
-        ═══════════════════════════════════════════════════════════════════════ */}
-        <div>
-          <div className="flex items-center justify-between mb-3 px-1">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <Radio className="h-4 w-4 text-violet-500 animate-pulse" />
-              Clinical Telemetry & Station Metrics
-            </h2>
-            <span className="text-[11px] font-semibold text-violet-500 bg-violet-500/10 px-2.5 py-0.5 rounded-full border border-violet-500/20">
-              Live Monitor
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-
-            {/* A. NEXT APPOINTMENT SLOT */}
-            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-blue-900/85 to-blue-700/75 dark:from-[#132a47] dark:to-[#1b4273] border border-blue-400/40 text-white shadow-lg backdrop-blur-xl">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-cyan-400" />
-                  <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300">Next Slot</span>
-                </div>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                  Open
-                </span>
-              </div>
-              <div className="mt-2.5">
-                <p className="text-lg font-black tracking-tight text-white">09:30 AM Today</p>
-                <p className="text-[11px] text-cyan-200/70 mt-0.5">General Consultation</p>
-              </div>
-              <div className="mt-3">
-                <div className="flex items-center justify-between text-[10px] text-cyan-300/80 mb-1 font-semibold">
-                  <span>Slot Capacity</span>
-                  <span>65%</span>
-                </div>
-                <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full" style={{ width: '65%' }} />
-                </div>
-              </div>
-            </div>
-
-            {/* B. HEART RATE MONITOR (WITH ECG SPARKLINE) */}
-            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-rose-900/85 to-rose-700/75 dark:from-[#3a101d] dark:to-[#5c1a2e] border border-rose-400/40 text-white shadow-lg backdrop-blur-xl">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Heart className="h-4 w-4 text-rose-500 animate-bounce" />
-                  <span className="text-[10px] font-black uppercase tracking-wider text-rose-300">Clinic Pulse</span>
-                </div>
-                <span className="h-2 w-2 rounded-full bg-rose-500 animate-ping" />
-              </div>
-              <div className="mt-2.5 flex items-baseline gap-2">
-                <p className="text-2xl font-black tracking-tight text-white">72</p>
-                <span className="text-xs font-bold text-rose-400">BPM</span>
-              </div>
-              {/* Mini SVG Waveform */}
-              <div className="mt-2 h-7 w-full overflow-hidden">
-                <svg className="w-full h-full" viewBox="0 0 100 25" preserveAspectRatio="none">
-                  <path
-                    d="M0,12 L20,12 L25,4 L30,22 L35,8 L40,15 L45,12 L70,12 L75,2 L80,24 L85,9 L90,14 L100,12"
-                    fill="none"
-                    stroke="#f43f5e"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </div>
-              <p className="text-[10px] font-medium text-rose-200/70">Normal Sinus Rhythm</p>
-            </div>
-
-            {/* C. BLOOD PRESSURE TELEMETRY */}
-            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-emerald-900/85 to-emerald-700/75 dark:from-[#0c3228] dark:to-[#0f5140] border border-emerald-400/40 text-white shadow-lg backdrop-blur-xl">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-emerald-400" />
-                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300">Blood Pressure</span>
-                </div>
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-              </div>
-              <div className="mt-2.5 flex items-baseline gap-1.5">
-                <p className="text-2xl font-black tracking-tight text-white">120 / 80</p>
-                <span className="text-xs text-emerald-400 font-semibold">mmHg</span>
-              </div>
-              <div className="mt-3 flex items-center gap-1.5 text-[11px] font-bold text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                <span>Optimal Range</span>
-              </div>
-              <p className="text-[10px] text-emerald-200/70 mt-1">Average inpatient index</p>
-            </div>
-
-            {/* D. PATIENT SATISFACTION / CARE RATING */}
-            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-amber-900/85 to-amber-700/75 dark:from-[#3a290c] dark:to-[#5c3f12] border border-amber-400/40 text-white shadow-lg backdrop-blur-xl">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-amber-400" />
-                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">Care Rating</span>
-                </div>
-                <span className="text-[10px] font-bold text-amber-400">★ 4.9</span>
-              </div>
-              <div className="mt-2.5">
-                <p className="text-2xl font-black tracking-tight text-white">98%</p>
-                <p className="text-[11px] text-amber-200/70 mt-0.5">Verified Patient Care</p>
-              </div>
-              <div className="mt-3">
-                <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-amber-400 to-yellow-500 rounded-full" style={{ width: '98%' }} />
-                </div>
-                <p className="text-[10px] text-amber-200/60 mt-1">30,000+ happy patients</p>
-              </div>
-            </div>
-
-            {/* E. EMERGENCY 24/7 HOTLINE */}
-            <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-red-900/85 to-red-700/75 dark:from-[#3a1010] dark:to-[#5c1a1a] border border-red-400/40 text-white shadow-lg backdrop-blur-xl">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Flame className="h-4 w-4 text-red-500" />
-                  <span className="text-[10px] font-black uppercase tracking-wider text-red-400">Emergency</span>
-                </div>
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-red-500/20 text-red-400 border border-red-500/30">
-                  24/7
-                </span>
-              </div>
-              <div className="mt-2.5">
-                <p className="text-base font-black tracking-tight text-white flex items-center gap-1.5">
-                  <PhoneCall className="h-3.5 w-3.5 text-red-400" />
-                  +251 911 22 33 44
-                </p>
-                <p className="text-[11px] text-red-200/70 mt-0.5">Triage & Ambulance Ready</p>
-              </div>
-              <div className="mt-3 flex items-center justify-between pt-1 border-t border-red-500/20 text-[10px]">
-                <span className="text-red-300/80">Code Blue Ready</span>
-                <span className="font-bold text-emerald-400">Standby</span>
-              </div>
-            </div>
-
           </div>
         </div>
 
