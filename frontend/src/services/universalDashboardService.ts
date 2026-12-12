@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import apiService from './apiService';
+import { getClinicTenantId } from '../utils/authToken';
 
 interface CacheEntry<T> {
   data: T;
@@ -103,13 +104,14 @@ class UniversalDashboardService {
 
   // Get cached stats without fetching fresh data
   async getCachedStats(role: string): Promise<DashboardStats | null> {
-    const cacheKey = this.cache.getCacheKey('dashboard', 'universal-stats', { role });
+    const cacheKey = this.cache.getCacheKey('dashboard', 'universal-stats', { role, clinic: getClinicTenantId() });
     return this.cache.get<DashboardStats>(cacheKey);
   }
 
   // Get universal dashboard stats for any role
   async getUniversalStats(role: string): Promise<DashboardStats> {
-    const cacheKey = this.cache.getCacheKey('dashboard', 'universal-stats', { role });
+    // Scope the cache by clinic so a tenant switch never serves another clinic's numbers.
+    const cacheKey = this.cache.getCacheKey('dashboard', 'universal-stats', { role, clinic: getClinicTenantId() });
     
     return this.fetchWithCache(
       cacheKey,

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useClinic } from '../../context/ClinicContext';
 import { Skeleton } from '../../components/ui/skeleton';
 import { Button } from '../../components/ui/button';
 import adminService, { AdminDashboardStats } from '../../services/adminService';
@@ -32,7 +33,6 @@ import {
   UserPlus,
   CalendarPlus,
   Package,
-  TrendingUp,
   Stethoscope,
   Bed,
   Clock,
@@ -213,17 +213,17 @@ const AdminDashboard: React.FC = () => {
   });
 
   const [universalStats, setUniversalStats] = useState({
-    todayRevenue: 4820,
-    totalRevenue: 245000,
-    pendingLabTests: 8,
-    completedLabTests: 42,
-    pendingTasks: 5,
+    todayRevenue: 0,
+    totalRevenue: 0,
+    pendingLabTests: 0,
+    completedLabTests: 0,
+    pendingTasks: 0,
     criticalAlerts: 0,
-    occupiedBeds: 6,
-    totalBeds: 12,
   });
 
   const { user } = useAuth();
+  const { clinic } = useClinic();
+  const activeClinic = clinic?.slug || user?.clinicId || '';
 
   const fetchStats = useCallback(async () => {
     try {
@@ -254,7 +254,8 @@ const AdminDashboard: React.FC = () => {
   useEffect(() => {
     setLoading(false);
     fetchStats();
-  }, [fetchStats]);
+    // Re-run when the active clinic changes so each clinic only ever shows its own data.
+  }, [fetchStats, activeClinic]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -460,12 +461,8 @@ const AdminDashboard: React.FC = () => {
             </div>
             <div className="mt-3 flex items-baseline justify-between">
               <p className="text-3xl font-black tracking-tight text-foreground">
-                {(stats.totalPatients || 2345).toLocaleString()}
+                {stats.totalPatients.toLocaleString()}
               </p>
-              <span className="inline-flex items-center text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                <TrendingUp className="h-3 w-3 mr-1" />
-                +12%
-              </span>
             </div>
             <p className="text-xs text-muted-foreground mt-2">Active registered health records</p>
           </div>
@@ -480,11 +477,8 @@ const AdminDashboard: React.FC = () => {
             </div>
             <div className="mt-3 flex items-baseline justify-between">
               <p className="text-3xl font-black tracking-tight text-foreground">
-                {(stats.totalAppointments || 18).toLocaleString()}
+                {stats.totalAppointments.toLocaleString()}
               </p>
-              <span className="text-xs font-semibold text-violet-500 bg-violet-500/10 px-2 py-0.5 rounded-md">
-                14 Scheduled Today
-              </span>
             </div>
             <p className="text-xs text-muted-foreground mt-2">Consultations & Follow-ups</p>
           </div>
@@ -518,11 +512,8 @@ const AdminDashboard: React.FC = () => {
             </div>
             <div className="mt-3 flex items-baseline justify-between">
               <p className="text-3xl font-black tracking-tight text-foreground">
-                {(stats.totalStaff || 24).toLocaleString()}
+                {stats.totalStaff.toLocaleString()}
               </p>
-              <span className="text-xs font-semibold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                All Shifts Covered
-              </span>
             </div>
             <p className="text-xs text-muted-foreground mt-2">Doctors, Nurses, Technicians</p>
           </div>
