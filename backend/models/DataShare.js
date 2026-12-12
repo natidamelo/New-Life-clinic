@@ -2,6 +2,13 @@ const mongoose = require('mongoose');
 
 const dataShareSchema = new mongoose.Schema(
   {
+    clinicId: {
+      type: String,
+      required: true,
+      default: 'default',
+      index: true,
+      trim: true
+    },
     title: { type: String, required: true, trim: true },
     dataset: {
       type: String,

@@ -1,6 +1,13 @@
 const mongoose = require('mongoose');
 
 const WeeklyDiseasesReportSchema = new mongoose.Schema({
+  clinicId: {
+    type: String,
+    required: true,
+    default: 'default',
+    index: true,
+    trim: true
+  },
   // Report metadata
   reportDate: {
     type: Date,

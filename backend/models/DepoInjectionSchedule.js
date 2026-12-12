@@ -9,6 +9,13 @@ const Schema = mongoose.Schema;
  */
 
 const DepoInjectionScheduleSchema = new Schema({
+  clinicId: {
+    type: String,
+    required: true,
+    default: 'default',
+    index: true,
+    trim: true
+  },
   patient: {
     type: Schema.Types.ObjectId,
     ref: 'Patient',

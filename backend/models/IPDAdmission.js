@@ -6,6 +6,13 @@ const mongoose = require('mongoose');
  * and supports billing for bed, medications, and procedures during the stay.
  */
 const ipdAdmissionSchema = new mongoose.Schema({
+  clinicId: {
+    type: String,
+    required: true,
+    default: 'default',
+    index: true,
+    trim: true
+  },
   patientId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Patient',

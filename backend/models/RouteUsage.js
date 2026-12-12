@@ -2,6 +2,13 @@ const mongoose = require('mongoose');
 
 const RouteUsageSchema = new mongoose.Schema(
   {
+    clinicId: {
+      type: String,
+      required: true,
+      default: 'default',
+      index: true,
+      trim: true
+    },
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
     role: { type: String, index: true },
     path: { type: String, required: true, index: true },

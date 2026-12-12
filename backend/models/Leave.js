@@ -1,6 +1,13 @@
 const mongoose = require('mongoose');
 
 const leaveSchema = new mongoose.Schema({
+  clinicId: {
+    type: String,
+    required: true,
+    default: 'default',
+    index: true,
+    trim: true
+  },
   staffId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',

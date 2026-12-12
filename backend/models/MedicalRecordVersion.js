@@ -7,6 +7,13 @@ const Schema = mongoose.Schema;
  * Contains a snapshot of the record at a specific point in time.
  */
 const MedicalRecordVersionSchema = new Schema({
+  clinicId: {
+    type: String,
+    required: true,
+    default: 'default',
+    index: true,
+    trim: true
+  },
   // Reference to the original medical record
   originalRecord: {
     type: Schema.Types.ObjectId,

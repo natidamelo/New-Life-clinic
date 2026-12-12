@@ -1,6 +1,13 @@
 const mongoose = require('mongoose');
 
 const auditLogSchema = new mongoose.Schema({
+  clinicId: {
+    type: String,
+    required: true,
+    default: 'default',
+    index: true,
+    trim: true
+  },
   // WHO
   userId: {
     type: mongoose.Schema.Types.ObjectId,

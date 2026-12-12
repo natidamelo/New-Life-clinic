@@ -1,6 +1,13 @@
 const mongoose = require('mongoose');
 
 const dashDietSchema = new mongoose.Schema({
+  clinicId: {
+    type: String,
+    required: true,
+    default: 'default',
+    index: true,
+    trim: true
+  },
   patientId: {
     type: String,
     required: true,

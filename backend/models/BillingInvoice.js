@@ -1,6 +1,13 @@
 const mongoose = require('mongoose');
 
 const billingInvoiceSchema = new mongoose.Schema({
+  clinicId: {
+    type: String,
+    required: true,
+    default: 'default',
+    index: true,
+    trim: true
+  },
   invoiceNumber: {
     type: String,
     required: true,

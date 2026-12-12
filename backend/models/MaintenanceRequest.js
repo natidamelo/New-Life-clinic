@@ -1,6 +1,13 @@
 const mongoose = require('mongoose');
 
 const maintenanceRequestSchema = new mongoose.Schema({
+  clinicId: {
+    type: String,
+    required: true,
+    default: 'default',
+    index: true,
+    trim: true
+  },
   type: {
     type: String,
     required: true,

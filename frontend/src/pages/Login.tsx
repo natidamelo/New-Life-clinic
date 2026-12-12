@@ -51,107 +51,6 @@ const CLINIC_INFO = {
   { name: 'Pharmacy', desc: 'In-house pharmacy dispensing prescribed medications with patient counselling.', icon: ShieldCheck, abbr: 'PHAR' },
   { name: 'Nursing & Injection', desc: 'IV, IM, and SC injections, wound care, vital-sign monitoring, and patient follow-up.', icon: Award, abbr: 'NURS' },
 ];
-// Fallback services (used when API returns empty)
-const FALLBACK_SERVICES = [
-  { _id: '694260a993403d86226af87d', name: 'Complete Blood Count (CBC)', category: 'lab', price: 300, description: 'Laboratory test for Complete Blood Count (CBC).' },
-  { _id: '68e3c0886bffcd96932d0546', name: 'blood pressure', category: 'procedure', price: 10, description: 'Routine checking of blood pressure levels.' },
-  { _id: '68e3c12f6bffcd96932d0698', name: 'wound care', category: 'procedure', price: 400, description: 'Professional cleaning and dressing of wounds.' },
-  { _id: '68e3c2656bffcd96932d0806', name: 'wound care and switching', category: 'procedure', price: 1000, description: 'Wound dressing along with surgical suturing of lacerations.' },
-  { _id: '68e3c2f66bffcd96932d087b', name: 'Depo', category: 'injection', price: 150, description: 'Depo contraceptive injection service.' },
-  { _id: '68e3c34b6bffcd96932d08af', name: 'Implanon insertion', category: 'injection', price: 500, description: 'Subdermal contraceptive implant insertion service.' },
-  { _id: '68e3c38a6bffcd96932d08d5', name: 'Implanon Removal', category: 'injection', price: 100, description: 'Safe removal of subdermal contraceptive implant.' },
-  { _id: '68e3c3bb6bffcd96932d08f8', name: 'consultation', category: 'consultation', price: 300, description: 'General medical consultation with our leading practitioner.' },
-  { _id: '68e3c3ed6bffcd96932d091c', name: 'Im injection', category: 'injection', price: 50, description: 'Intramuscular medication administration service.' },
-  { _id: '68e3c41c6bffcd96932d0942', name: 'Iv injection', category: 'injection', price: 100, description: 'Intravenous medication administration service.' },
-  { _id: '68e3c5276bffcd96932d09eb', name: 'Abdominal and pelvic for health center', category: 'ultrasound', price: 300, description: 'Standard abdominal and pelvic scan for health center patients.' },
-  { _id: '68e3c5786bffcd96932d0a19', name: 'Abdominal and pelvic personal', category: 'imaging', price: 400, description: 'Personalized comprehensive abdominal and pelvic ultrasound.' },
-  { _id: '68e3c5df6bffcd96932d0a55', name: 'obstetrics health center', category: 'imaging', price: 300, description: 'Antenatal fetal tracking and development ultrasound.' },
-  { _id: '68e3c6276bffcd96932d0a8a', name: 'obstetrics personal', category: 'imaging', price: 400, description: 'Detailed personalized prenatal obstetric ultrasound scan.' },
-  { _id: '68e3c6976bffcd96932d0ad6', name: 'Glucose, Fasting', category: 'lab', price: 100, description: 'Fasting blood glucose test for diabetes screening.' },
-  { _id: '68ed4108f36790a3fc13b4d6', name: 'Widal O & H Test (100 tests)', category: 'lab', price: 250, description: 'Serological test for typhoid fever antibody detection.' },
-  { _id: '68ed413df36790a3fc13b531', name: 'Weil-Felix Test (100 tests)', category: 'lab', price: 99.99, description: 'Serological test for rickettsial infection screening.' },
-  { _id: '68ed419df36790a3fc13b5ff', name: 'Stool Exam (Routine)', category: 'lab', price: 100, description: 'Routine stool microscopic examination for parasites and ova.' },
-  { _id: '68ed4235f36790a3fc13b712', name: 'CRP Fluid/Reagent (100 tests)', category: 'lab', price: 500, description: 'C-reactive protein test for systemic inflammation screening.' },
-  { _id: '68ed42bff36790a3fc13b811', name: 'Erythrocyte Sedimentation Rate (ESR)', category: 'lab', price: 250, description: 'Blood test measuring the rate of red blood cell settling.' },
-  { _id: '68ed42dff36790a3fc13b860', name: 'White Blood Cell Count', category: 'lab', price: 200, description: 'Specific count of immune-system white blood cells.' },
-  { _id: '68ed4334f36790a3fc13b8e8', name: 'HIV Antibody', category: 'lab', price: 400, description: 'Rapid diagnostic screening test for HIV antibodies.' },
-  { _id: '68ed4375f36790a3fc13b950', name: 'Complete Urinalysis', category: 'lab', price: 200, description: 'Complete physical and chemical examination of urine.' },
-  { _id: '68ed44f4f36790a3fc13bbd5', name: 'Hemoglobin', category: 'lab', price: 200, description: 'Quantitative measurement of hemoglobin concentration.' },
-  { _id: '68ee0188910bacc486b21d8f', name: 'Fecal Occult Blood Test (FOBT)', category: 'lab', price: 300, description: 'Test for hidden blood in stool for gastrointestinal screening.' },
-  { _id: '68f26e519c96a164b619b0a0', name: 'Pelvic Ultrasound', category: 'imaging', price: 400, description: 'Targeted ultrasound examination of pelvic structures.' },
-  { _id: '68f8aeb6f9283ce863e17650', name: 'ALT (SGPT)', category: 'lab', price: 200, description: 'Alanine Aminotransferase blood test to assess liver function.' },
-  { _id: '6903783522d4dbb9d040b26d', name: 'Malaria Blood Test (with Kit)', category: 'lab', price: 200, description: 'Diagnostic smear or rapid kit test for malaria parasite.' },
-  { _id: '690d90011963e8b5d91703e7', name: 'Rheumatoid Factor', category: 'lab', price: 250, description: 'Blood test for autoimmune rheumatoid arthritis detection.' },
-  { _id: '691b4e5bdb8f9500d62e9447', name: 'urine Hcg', category: 'lab', price: 200, description: 'Rapid diagnostic test for human chorionic gonadotropin in urine.' },
-];
-
-// Fallback health packages (used when API returns empty)
-const FALLBACK_PACKAGES = [
-  {
-    _id: '6a3b916cbe2a72b5ef2d0ed6',
-    name: 'Diabetic Package',
-    description: 'Comprehensive tracking for patients with diabetes. Includes routine fasting/random blood sugar levels, HbA1c tests, lipid panels, and regular doctor reviews.',
-    price: 3000,
-    total_visits: 6,
-    validity_days: 180,
-    featured: false,
-    featuredLabel: 'MOST BOOKED',
-    services: [
-      'FBS (Fasting Blood Sugar)',
-      'RBS (Random Blood Sugar)',
-      'HbA1c test',
-      'Lipid Profile',
-      'Nurse Vitals Check',
-      'Doctor Consultation'
-    ],
-  },
-  {
-    _id: '6a3b916cbe2a72b5ef2d0ed7',
-    name: 'Hypertension Package',
-    description: 'Designed for patients managing hypertension. Focuses on regular blood pressure monitoring, ECG checks, and clinical evaluations.',
-    price: 1800,
-    total_visits: 4,
-    validity_days: 90,
-    featured: false,
-    featuredLabel: 'MOST BOOKED',
-    services: [
-      'Blood Pressure Monitor',
-      'ECG (Electrocardiogram)',
-      'Nurse Vitals Check',
-      'Doctor Consultation'
-    ],
-  },
-  {
-    _id: '6a3b916cbe2a72b5ef2d0ed8',
-    name: 'Annual Checkup Package',
-    description: 'A full-body checkup package to review overall health indicators, blood counts, organ functions, and key clinical vital metrics.',
-    price: 4500,
-    total_visits: 3,
-    validity_days: 365,
-    featured: false,
-    featuredLabel: 'MOST BOOKED',
-    services: [
-      'CBC (Complete Blood Count)',
-      'Urinalysis',
-      'Renal Function Test (RFT)',
-      'Liver Function Test (LFT)',
-      'Lipid Profile',
-      'Nurse Vitals Check',
-      'Doctor Consultation'
-    ],
-  }
-];
-
-// Fallback doctors/staff (used when API returns empty)
-const FALLBACK_DOCTORS = [
-  { id: '6823301cdefc7776bf7537b3', firstName: 'DR', lastName: 'Natan', role: 'doctor', specialization: 'General Medicine' },
-  { id: '684591465e30c62e5dc23a55', firstName: 'Mahlet', lastName: 'Yohannes', role: 'imaging', specialization: 'Ultrasound Specialist' },
-  { id: '6823859485e2a37d8cb420ed', firstName: 'Semhal', lastName: 'Melaku', role: 'nurse', specialization: 'Nursing Services' },
-  { id: '6895c62e640a5abe8c3d5bbd', firstName: 'Nuhamin', lastName: 'Yohannes', role: 'nurse', specialization: 'Nursing Vitals' },
-  { id: '69663118cf5b28506cba063e', firstName: 'Medina', lastName: 'Negash', role: 'lab', specialization: 'Lab Technician' },
-  { id: '6969f6493bd7375c22fc4c90', firstName: 'Almaz', lastName: 'girmaye', role: 'lab', specialization: 'Lab Technician' }
-];
-
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -829,18 +728,10 @@ const Login: React.FC = () => {
   }, []);
 
   // Landing page public data states
-  const [services, setServices] = useState<any[]>(() => {
-    const tid = getClinicTenantId();
-    return tid === 'default' || tid === 'new-life' ? FALLBACK_SERVICES : [];
-  });
-  const [packages, setPackages] = useState<any[]>(() => {
-    const tid = getClinicTenantId();
-    return tid === 'default' || tid === 'new-life' ? FALLBACK_PACKAGES : [];
-  });
-  const [doctors, setDoctors] = useState<any[]>(() => {
-    const tid = getClinicTenantId();
-    return tid === 'default' || tid === 'new-life' ? FALLBACK_DOCTORS : [];
-  });
+  // Landing data comes strictly from the tenant-scoped public API (per-clinic isolation).
+  const [services, setServices] = useState<any[]>([]);
+  const [packages, setPackages] = useState<any[]>([]);
+  const [doctors, setDoctors] = useState<any[]>([]);
   const [servicesLoading, setServicesLoading] = useState(false);
   const [packagesLoading, setPackagesLoading] = useState(false);
   const [homeContent, setHomeContent] = useState<HomeContent>(DEFAULT_HOME_CONTENT);
@@ -946,32 +837,17 @@ const Login: React.FC = () => {
     setServicesLoading(true);
     try {
       const activeTenant = clinic?.slug || getClinicTenantId();
-      const isNewLifeTenant = !activeTenant
-        || activeTenant === 'default'
-        || /new[\s-]*life/i.test(activeTenant)
-        || /new[\s-]*life/i.test(clinic?.name || '');
       const res = await api.get('/api/public/services', {
         params: activeTenant && activeTenant !== 'default' ? { clinicId: activeTenant } : undefined
       });
-      if (res.data && res.data.success) {
-        if (Array.isArray(res.data.data) && res.data.data.length > 0) {
-          setServices(res.data.data);
-        } else if (isNewLifeTenant) {
-          setServices(FALLBACK_SERVICES);
-        } else {
-          setServices([]);
-        }
+      if (res.data && res.data.success && Array.isArray(res.data.data)) {
+        setServices(res.data.data);
       } else {
-        setServices(isNewLifeTenant ? FALLBACK_SERVICES : []);
+        setServices([]);
       }
     } catch (err) {
       console.error('Error fetching public services:', err);
-      const activeTenant = clinic?.slug || getClinicTenantId();
-      const isNewLifeTenant = !activeTenant
-        || activeTenant === 'default'
-        || /new[\s-]*life/i.test(activeTenant)
-        || /new[\s-]*life/i.test(clinic?.name || '');
-      setServices(isNewLifeTenant ? FALLBACK_SERVICES : []);
+      setServices([]);
     } finally {
       setServicesLoading(false);
     }
@@ -984,21 +860,14 @@ const Login: React.FC = () => {
       const res = await api.get('/api/public/packages', {
         params: activeTenant && activeTenant !== 'default' ? { clinicId: activeTenant } : undefined
       });
-      if (res.data && res.data.success) {
-        if (Array.isArray(res.data.data) && res.data.data.length > 0) {
-          setPackages(res.data.data);
-        } else if (activeTenant === 'default' || activeTenant === 'new-life') {
-          setPackages(FALLBACK_PACKAGES);
-        } else {
-          setPackages([]);
-        }
+      if (res.data && res.data.success && Array.isArray(res.data.data)) {
+        setPackages(res.data.data);
       } else {
-        setPackages(activeTenant === 'default' || activeTenant === 'new-life' ? FALLBACK_PACKAGES : []);
+        setPackages([]);
       }
     } catch (err) {
       console.error('Error fetching public health packages:', err);
-      const activeTenant = clinic?.slug || getClinicTenantId();
-      setPackages(activeTenant === 'default' || activeTenant === 'new-life' ? FALLBACK_PACKAGES : []);
+      setPackages([]);
     } finally {
       setPackagesLoading(false);
     }
@@ -1010,28 +879,24 @@ const Login: React.FC = () => {
       const res = await api.get('/api/public/doctors', {
         params: activeTenant && activeTenant !== 'default' ? { clinicId: activeTenant } : undefined
       });
-      if (res.data && res.data.success) {
-        if (Array.isArray(res.data.data) && res.data.data.length > 0) {
-          setDoctors(res.data.data);
-        } else if (activeTenant === 'default' || activeTenant === 'new-life') {
-          setDoctors(FALLBACK_DOCTORS);
-        } else {
-          setDoctors([]);
-        }
+      if (res.data && res.data.success && Array.isArray(res.data.data)) {
+        setDoctors(res.data.data);
       } else {
-        setDoctors(activeTenant === 'default' || activeTenant === 'new-life' ? FALLBACK_DOCTORS : []);
+        setDoctors([]);
       }
     } catch (err) {
       console.error('Error fetching doctors list:', err);
-      const activeTenant = clinic?.slug || getClinicTenantId();
-      setDoctors(activeTenant === 'default' || activeTenant === 'new-life' ? FALLBACK_DOCTORS : []);
+      setDoctors([]);
     }
   };
 
   const fetchCardTypes = async () => {
     setCardTypesLoading(true);
     try {
-      const res = await api.get('/api/public/card-types');
+      const activeTenant = clinic?.slug || getClinicTenantId();
+      const res = await api.get('/api/public/card-types', {
+        params: activeTenant && activeTenant !== 'default' ? { clinicId: activeTenant } : undefined
+      });
       if (res.data && res.data.success && res.data.data.length > 0) {
         setCardTypes(res.data.data);
         // Automatically select the first fetched card type as default if current selected isn't in fetched
