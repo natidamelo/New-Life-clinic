@@ -1717,7 +1717,7 @@ const Login: React.FC = () => {
                       }`}>
                         {bookingStep > s ? '✓' : s}
                       </span>
-                      <span className={`text-[9px] font-extrabold uppercase tracking-widest transition-opacity duration-300 ${
+                      <span className={`text-[11px] font-extrabold uppercase tracking-widest transition-opacity duration-300 ${
                         bookingStep === s 
                           ? 'text-pulse opacity-100' 
                           : 'text-slate opacity-60'
@@ -1834,32 +1834,32 @@ const Login: React.FC = () => {
 
                     <div className="grid sm:grid-cols-2 gap-4 pt-2">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">First Name *</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">First Name *</label>
                         <input
                           type="text"
                           value={bookingPatientData.firstName}
                           onChange={e => setBookingPatientData({...bookingPatientData, firstName: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3.5 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3.5 text-sm rounded-xl outline-none"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Last Name *</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Last Name *</label>
                         <input
                           type="text"
                           value={bookingPatientData.lastName}
                           onChange={e => setBookingPatientData({...bookingPatientData, lastName: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3.5 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3.5 text-sm rounded-xl outline-none"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Gender *</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Gender *</label>
                         <select
                           value={bookingPatientData.gender}
                           onChange={e => setBookingPatientData({...bookingPatientData, gender: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3 text-sm rounded-xl outline-none"
                         >
                           <option value="male">Male</option>
                           <option value="female">Female</option>
@@ -1867,36 +1867,36 @@ const Login: React.FC = () => {
                         </select>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Age</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Age</label>
                         <input
                           type="number"
                           placeholder="Years"
                           value={bookingPatientData.age}
                           onChange={e => setBookingPatientData({...bookingPatientData, age: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3.5 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3.5 text-sm rounded-xl outline-none"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Contact Number *</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Contact Number *</label>
                         <input
                           type="text"
                           placeholder="e.g. 0911223344"
                           value={bookingPatientData.contactNumber}
                           onChange={e => setBookingPatientData({...bookingPatientData, contactNumber: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3.5 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3.5 text-sm rounded-xl outline-none"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Email</label>
                         <input
                           type="email"
                           placeholder="optional"
                           value={bookingPatientData.email}
                           onChange={e => setBookingPatientData({...bookingPatientData, email: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3.5 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3.5 text-sm rounded-xl outline-none"
                         />
                       </div>
                     </div>
@@ -1959,12 +1959,12 @@ const Login: React.FC = () => {
 
                     <div className="grid sm:grid-cols-2 gap-4 pt-2">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Department</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Department</label>
                         <select
                           value={bookingDetails.department}
                           onChange={e => setBookingDetails({...bookingDetails, department: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3 text-sm rounded-xl outline-none"
                         >
                           <option value="General Medicine">General Medicine</option>
                           <option value="Cardiology">Cardiology</option>
@@ -1976,7 +1976,7 @@ const Login: React.FC = () => {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">
                           {(() => {
                             const dept = (bookingDetails.department || '').toLowerCase();
                             const type = (bookingDetails.type || '').toLowerCase();
@@ -1997,7 +1997,7 @@ const Login: React.FC = () => {
                           value={bookingDetails.doctorId}
                           onChange={e => setBookingDetails({...bookingDetails, doctorId: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3 text-sm rounded-xl outline-none"
                         >
                           {(() => {
                             const dept = (bookingDetails.department || '').toLowerCase();
@@ -2039,12 +2039,12 @@ const Login: React.FC = () => {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Appointment Type</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Appointment Type</label>
                         <select
                           value={bookingDetails.type}
                           onChange={e => setBookingDetails({...bookingDetails, type: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3 text-sm rounded-xl outline-none"
                         >
                           <option value="Consultation">Clinical Consultation</option>
                           <option value="Check-up">Routine Check-up</option>
@@ -2055,24 +2055,24 @@ const Login: React.FC = () => {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Date & Time *</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Date & Time *</label>
                         <input
                           type="datetime-local"
                           value={bookingDetails.appointmentDateTime}
                           onChange={e => setBookingDetails({...bookingDetails, appointmentDateTime: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3 text-sm rounded-xl outline-none"
                         />
                       </div>
 
                       <div className="sm:col-span-2 space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Reason / Notes</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Reason / Notes</label>
                         <textarea
                           placeholder="Brief description of your visit reason..."
                           value={bookingDetails.reason}
                           onChange={e => setBookingDetails({...bookingDetails, reason: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-20 p-3 text-xs rounded-xl outline-none resize-none"
+                          className="auth-login-input w-full h-20 p-3 text-sm rounded-xl outline-none resize-none"
                         />
                       </div>
                     </div>
@@ -2211,7 +2211,7 @@ const Login: React.FC = () => {
             >
               <div className="text-center space-y-1">
                 <h2 className="text-3xl font-black tracking-tight">Clinic Patient Card</h2>
-                <p className={`text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                <p className={`text-sm ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
                   Register your profile and choose a membership card type to access clinical discounts.
                 </p>
               </div>
@@ -2237,7 +2237,7 @@ const Login: React.FC = () => {
                     }`}>
                       {cardStep > s ? '✓' : s}
                     </span>
-                    <span className={`text-[9px] font-extrabold uppercase tracking-widest transition-opacity duration-300 ${
+                    <span className={`text-[11px] font-extrabold uppercase tracking-widest transition-opacity duration-300 ${
                       cardStep === s 
                         ? 'text-pulse opacity-100' 
                         : 'text-slate opacity-60'
@@ -2260,32 +2260,32 @@ const Login: React.FC = () => {
 
                     <div className="grid sm:grid-cols-2 gap-4 pt-2">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">First Name *</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">First Name *</label>
                         <input
                           type="text"
                           value={cardForm.firstName}
                           onChange={e => setCardForm({...cardForm, firstName: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3.5 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3.5 text-sm rounded-xl outline-none"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Last Name *</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Last Name *</label>
                         <input
                           type="text"
                           value={cardForm.lastName}
                           onChange={e => setCardForm({...cardForm, lastName: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3.5 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3.5 text-sm rounded-xl outline-none"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Gender *</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Gender *</label>
                         <select
                           value={cardForm.gender}
                           onChange={e => setCardForm({...cardForm, gender: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3 text-sm rounded-xl outline-none"
                         >
                           <option value="male">Male</option>
                           <option value="female">Female</option>
@@ -2293,44 +2293,44 @@ const Login: React.FC = () => {
                         </select>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Age</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Age</label>
                         <input
                           type="number"
                           value={cardForm.age}
                           onChange={e => setCardForm({...cardForm, age: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3.5 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3.5 text-sm rounded-xl outline-none"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Contact Number *</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Contact Number *</label>
                         <input
                           type="text"
                           placeholder="e.g. 0911223344"
                           value={cardForm.contactNumber}
                           onChange={e => setCardForm({...cardForm, contactNumber: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3.5 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3.5 text-sm rounded-xl outline-none"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email Address</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Email Address</label>
                         <input
                           type="email"
                           placeholder="optional"
                           value={cardForm.email}
                           onChange={e => setCardForm({...cardForm, email: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3.5 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3.5 text-sm rounded-xl outline-none"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Blood Type</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Blood Type</label>
                         <select
                           value={cardForm.bloodType}
                           onChange={e => setCardForm({...cardForm, bloodType: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3 text-sm rounded-xl outline-none"
                         >
                           <option value="A+">A+</option>
                           <option value="A-">A-</option>
@@ -2343,14 +2343,14 @@ const Login: React.FC = () => {
                         </select>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Medical Allergies</label>
+                        <label className="text-sm font-bold uppercase tracking-wider text-slate-400">Medical Allergies</label>
                         <input
                           type="text"
                           placeholder="e.g. Penicillin, Peanuts"
                           value={cardForm.allergies}
                           onChange={e => setCardForm({...cardForm, allergies: e.target.value})}
                           style={inputStyle}
-                          className="auth-login-input w-full h-10 px-3.5 text-xs rounded-xl outline-none"
+                          className="auth-login-input w-full h-10 px-3.5 text-sm rounded-xl outline-none"
                         />
                       </div>
                     </div>
@@ -2386,7 +2386,7 @@ const Login: React.FC = () => {
                     <h3 className="text-base font-bold flex items-center gap-2">
                       <Award className="h-4 w-4" /> Select Card Tier
                     </h3>
-                    <p className="text-xs text-slate-400">Choose a package tier that best suits your family discount needs.</p>
+                    <p className="text-sm text-slate-400">Choose a package tier that best suits your family discount needs.</p>
 
                     <div className="grid sm:grid-cols-2 gap-4">
                       {cardTypes.map(ct => {
@@ -2407,7 +2407,7 @@ const Login: React.FC = () => {
                               <span className="font-extrabold text-sm tracking-tight">{ct.name} Tier</span>
                               <span className={`font-black text-xs ${isDarkMode ? 'text-cyan-300' : 'text-teal-600'}`}>{ct.price} ETB</span>
                             </div>
-                            <div className="space-y-1 text-[10px] text-slate-400">
+                            <div className="space-y-1 text-xs text-slate-400">
                               <p className="flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-500" /> {benefits.disc}</p>
                               <p className="flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-500" /> {benefits.consult}</p>
                               <p className="flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-500" /> {benefits.lab}</p>
@@ -2445,7 +2445,7 @@ const Login: React.FC = () => {
                         <CheckCircle className="h-5 w-5" />
                       </div>
                       <h3 className="text-lg font-bold">Patient Card Created!</h3>
-                      <p className="text-xs text-slate-400">Here is your digital clinical smartcard. You can download or print it below.</p>
+                      <p className="text-sm text-slate-400">Here is your digital clinical smartcard. You can download or print it below.</p>
                     </div>
 
                     {/* Patient Smartcard Render */}
