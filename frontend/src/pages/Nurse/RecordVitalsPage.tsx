@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Activity,
   Search,
@@ -195,6 +196,10 @@ const RecordVitalsPage: React.FC = () => {
 
   const pageSize = 10;
 
+  // Optional deep-link: /app/ward/vitals?patientId=... preselects that patient.
+  const [searchParams] = useSearchParams();
+  const preselectId = searchParams.get('patientId');
+
   // ── Data fetching ──────────────────────────────────────────────────────────
 
   const fetchPatients = useCallback(async () => {
@@ -342,6 +347,22 @@ const RecordVitalsPage: React.FC = () => {
     setSelectedPatient(null);
     setForm(emptyForm());
   };
+
+  // Deep-link support: when arriving with ?patientId=..., open that patient directly.
+  const preselectAppliedRef = useRef(false);
+  useEffect(() => {
+    if (preselectAppliedRef.current) return;
+    if (!preselectId || selectedPatient || patients.length === 0) return;
+    const match = patients.find(p =>
+      String(p.id || p._id || '') === preselectId ||
+      String(p.patientId || '') === preselectId
+    );
+    if (match) {
+      preselectAppliedRef.current = true;
+      handleSelectPatient(match);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preselectId, patients, selectedPatient]);
 
   // ── Form helpers ───────────────────────────────────────────────────────────
 

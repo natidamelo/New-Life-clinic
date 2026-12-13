@@ -44,6 +44,7 @@ interface Props {
   onBedCharge: (adm: IPDAdmission) => void;
   onPrescribe: (adm: IPDAdmission) => void;
   onSendReport: (adm: IPDAdmission) => void;
+  onRecordVitals: (adm: IPDAdmission) => void;
 }
 
 const patientOf = (adm: IPDAdmission | null) => (adm && typeof adm.patientId === 'object' ? adm.patientId : null);
@@ -54,12 +55,13 @@ const pidOf = (adm: IPDAdmission | null): string | null => {
 };
 
 const IPDPatientDrawer: React.FC<Props> = ({
-  open, admissionId, onOpenChange, onChanged, onTransfer, onDischarge, onBedCharge, onPrescribe, onSendReport
+  open, admissionId, onOpenChange, onChanged, onTransfer, onDischarge, onBedCharge, onPrescribe, onSendReport, onRecordVitals
 }) => {
   const { user, getToken } = useAuth();
   const { toast } = useToast();
   const isDoctorOrAdmin = user?.role === 'doctor' || user?.role === 'admin';
   const canWriteNotes = user?.role === 'nurse' || isDoctorOrAdmin;
+  const canRecordVitals = user?.role === 'nurse' || user?.role === 'admin';
 
   const [admission, setAdmission] = useState<IPDAdmission | null>(null);
   const [loading, setLoading] = useState(false);
@@ -355,7 +357,14 @@ const IPDPatientDrawer: React.FC<Props> = ({
                 </div>
 
                 <div>
-                  <p className="font-semibold text-slate-700 mb-2 flex items-center gap-1"><Heart className="h-4 w-4" /> Vitals history</p>
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="font-semibold text-slate-700 flex items-center gap-1"><Heart className="h-4 w-4" /> Vitals history</p>
+                    {canRecordVitals && (
+                      <Button size="sm" variant="outline" onClick={() => onRecordVitals(admission)}>
+                        <Activity className="h-4 w-4 mr-1" /> Record vitals
+                      </Button>
+                    )}
+                  </div>
                   {vitals.length === 0 ? (
                     <p className="text-sm text-slate-500">No vitals recorded yet.</p>
                   ) : (

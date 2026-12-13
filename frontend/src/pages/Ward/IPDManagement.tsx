@@ -802,6 +802,7 @@ const IPDManagement: React.FC = () => {
         onBedCharge={openBedCharge}
         onPrescribe={(adm) => { const pid = patientIdOf(adm); navigate('/app/doctor', { state: { openPrescriptionForPatientId: pid } }); }}
         onSendReport={openReport}
+        onRecordVitals={(adm) => { const pid = patientIdOf(adm); navigate(`/app/ward/vitals${pid ? `?patientId=${encodeURIComponent(pid)}` : ''}`); }}
       />
 
       {/* Admit dialog */}
