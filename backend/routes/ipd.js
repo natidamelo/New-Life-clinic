@@ -647,6 +647,12 @@ router.post('/admissions/:id/bed-charge', auth, async (req, res) => {
       provider: req.user._id,
       clinicId: req.tenantId
     }, req.user._id);
+    // Adding a charge to a previously fully-paid invoice must reopen its balance,
+    // otherwise it stays marked "Paid" (the invoice pre-save preserves balance 0 when status is paid).
+    if (invoice && invoice.total > invoice.amountPaid && invoice.balance <= 0) {
+      invoice.balance = invoice.total - invoice.amountPaid;
+      await invoice.save();
+    }
     admission.invoiceId = invoice._id;
     await admission.save();
     return res.json({
