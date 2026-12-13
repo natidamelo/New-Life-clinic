@@ -39,7 +39,7 @@ import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import patientService, { CreatePatientDto } from '../../services/patientService';
 import NameSpellCheckInput from '../../components/common/NameSpellCheckInput';
-import { saveNameToStorage } from '../../utils/nameDictionary';
+import { saveNameToStorage, isAmharicText } from '../../utils/nameDictionary';
 // Import Material UI components
 import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
@@ -395,8 +395,12 @@ const ReceptionDashboard: React.FC = () => {
   };
 
   const validationSchema = Yup.object().shape({
-    firstName: Yup.string().required('First name is required'),
-    lastName: Yup.string().required('Last name is required'),
+    firstName: Yup.string().test('first-name-required', 'First name is required', function () {
+      return !!(this.parent.firstName || this.parent.firstNameAmharic);
+    }),
+    lastName: Yup.string().test('last-name-required', 'Last name is required', function () {
+      return !!(this.parent.lastName || this.parent.lastNameAmharic);
+    }),
     firstNameAmharic: Yup.string().nullable(),
     lastNameAmharic: Yup.string().nullable(),
     age: Yup.number()
@@ -2110,8 +2114,8 @@ const ReceptionDashboard: React.FC = () => {
 
         // Create patient object - match backend expectations
         const newPatientData: CreatePatientDto = {
-          firstName: values.firstName,
-          lastName: values.lastName,
+          firstName: values.firstName || values.firstNameAmharic || '',
+          lastName: values.lastName || values.lastNameAmharic || '',
           firstNameAmharic: values.firstNameAmharic?.trim() || undefined,
           lastNameAmharic: values.lastNameAmharic?.trim() || undefined,
           age: parseInt(values.age), // Backend expects age as number
@@ -2989,7 +2993,7 @@ const ReceptionDashboard: React.FC = () => {
                 <thead>
                   <tr className="border-b bg-muted/30">
                     <th className="text-left py-3 px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-10">#</th>
-                    <th className="text-left py-3 px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Patient ID</th>
+                    <th className="text-left py-3 px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">MRN</th>
                     <th className="text-left py-3 px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide cursor-pointer hover:text-foreground" onClick={() => handleSort('firstName')}>
                       <div className="flex items-center gap-1">
                         Patient
@@ -3535,17 +3539,36 @@ const ReceptionDashboard: React.FC = () => {
             {registrationTab === 'new' && (
               <form onSubmit={formik.handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
+                  {/* One box per name — type in English or Amharic, the system detects the script */}
                   <NameSpellCheckInput
                     id="firstName"
                     name="firstName"
                     label="First Name"
                     type="first"
                     required
-                    value={formik.values.firstName}
-                    onChange={formik.handleChange}
+                    helperText="Type in English or Amharic (አማርኛ) — saved automatically"
+                    value={formik.values.firstNameAmharic || formik.values.firstName || ''}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (value && isAmharicText(value)) {
+                        formik.setFieldValue('firstNameAmharic', value, false);
+                        formik.setFieldValue('firstName', '', false);
+                      } else {
+                        formik.setFieldValue('firstName', value, false);
+                        formik.setFieldValue('firstNameAmharic', '', false);
+                      }
+                    }}
                     onBlur={formik.handleBlur}
-                    setFieldValue={formik.setFieldValue}
-                    placeholder="Enter first name"
+                    setFieldValue={(_field, value, shouldValidate) => {
+                      if (typeof value === 'string' && value && isAmharicText(value)) {
+                        formik.setFieldValue('firstNameAmharic', value, shouldValidate);
+                        formik.setFieldValue('firstName', '', shouldValidate);
+                      } else {
+                        formik.setFieldValue('firstName', value, shouldValidate);
+                        formik.setFieldValue('firstNameAmharic', '', shouldValidate);
+                      }
+                    }}
+                    placeholder="Enter first name (English or አማርኛ)"
                     error={formik.errors.firstName as string}
                     touched={formik.touched.firstName}
                   />
@@ -3555,45 +3578,31 @@ const ReceptionDashboard: React.FC = () => {
                     label="Last Name"
                     type="last"
                     required
-                    value={formik.values.lastName}
-                    onChange={formik.handleChange}
+                    helperText="Type in English or Amharic (አማርኛ) — saved automatically"
+                    value={formik.values.lastNameAmharic || formik.values.lastName || ''}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (value && isAmharicText(value)) {
+                        formik.setFieldValue('lastNameAmharic', value, false);
+                        formik.setFieldValue('lastName', '', false);
+                      } else {
+                        formik.setFieldValue('lastName', value, false);
+                        formik.setFieldValue('lastNameAmharic', '', false);
+                      }
+                    }}
                     onBlur={formik.handleBlur}
-                    setFieldValue={formik.setFieldValue}
-                    placeholder="Enter last name"
+                    setFieldValue={(_field, value, shouldValidate) => {
+                      if (typeof value === 'string' && value && isAmharicText(value)) {
+                        formik.setFieldValue('lastNameAmharic', value, shouldValidate);
+                        formik.setFieldValue('lastName', '', shouldValidate);
+                      } else {
+                        formik.setFieldValue('lastName', value, shouldValidate);
+                        formik.setFieldValue('lastNameAmharic', '', shouldValidate);
+                      }
+                    }}
+                    placeholder="Enter last name (English or አማርኛ)"
                     error={formik.errors.lastName as string}
                     touched={formik.touched.lastName}
-                  />
-
-                  {/* Amharic Name Inputs */}
-                  <NameSpellCheckInput
-                    id="firstNameAmharic"
-                    name="firstNameAmharic"
-                    label="First Name in Amharic (የመጀመሪያ ስም)"
-                    type="first"
-                    isAmharic={true}
-                    helperText="የሕመምተኛውን ስም በአማርኛ (optional)"
-                    value={formik.values.firstNameAmharic || ''}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    setFieldValue={formik.setFieldValue}
-                    placeholder="ስም በአማርኛ (e.g. አበበ)"
-                    error={formik.errors.firstNameAmharic as string}
-                    touched={formik.touched.firstNameAmharic}
-                  />
-                  <NameSpellCheckInput
-                    id="lastNameAmharic"
-                    name="lastNameAmharic"
-                    label="Last Name in Amharic (የአባት ስም)"
-                    type="last"
-                    isAmharic={true}
-                    helperText="የአባት ስም በአማርኛ (optional)"
-                    value={formik.values.lastNameAmharic || ''}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    setFieldValue={formik.setFieldValue}
-                    placeholder="የአባት ስም በአማርኛ (e.g. ከበደ)"
-                    error={formik.errors.lastNameAmharic as string}
-                    touched={formik.touched.lastNameAmharic}
                   />
                 </div>
 
@@ -3798,7 +3807,7 @@ const ReceptionDashboard: React.FC = () => {
                               )}
                             </div>
                             <div className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-3">
-                              <span className="font-mono">{patient.patientId}</span>
+                              <span className="font-mono">MRN: {patient.patientId}</span>
                               {patient.contactNumber && <span>{patient.contactNumber}</span>}
                               {cardTypeName && <span className="text-blue-600 font-medium">{cardTypeName}</span>}
                               {isExpired && daysOverdue > 0 && <span className="text-red-600 font-medium">{daysOverdue}d overdue</span>}
@@ -4025,7 +4034,7 @@ const ReceptionDashboard: React.FC = () => {
                             {patient?.firstName || ''} {patient?.lastName || ''}
                           </div>
                           <div className="text-sm text-muted-foreground">
-                            ID: {patient?.patientId || 'N/A'} • Age: {patient?.age || 'N/A'} • {patient?.contactNumber || 'No contact'}
+                            MRN: {patient?.patientId || 'N/A'} • Age: {patient?.age || 'N/A'} • {patient?.contactNumber || 'No contact'}
                           </div>
                         </div>
                       ))
@@ -4355,7 +4364,7 @@ const ReceptionDashboard: React.FC = () => {
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700 border border-red-200">EXPIRED</span>
                     </div>
                     <div className="text-sm text-muted-foreground mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5">
-                      <span>ID: <span className="font-mono font-medium text-foreground">{selectedExpiredCardPatient.patientId}</span></span>
+                      <span>MRN: <span className="font-mono font-medium text-foreground">{selectedExpiredCardPatient.patientId}</span></span>
                       {selectedExpiredCardPatient.contactNumber && (
                         <span>Phone: <span className="font-medium text-foreground">{selectedExpiredCardPatient.contactNumber}</span></span>
                       )}

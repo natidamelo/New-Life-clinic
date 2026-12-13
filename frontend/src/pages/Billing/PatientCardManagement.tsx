@@ -634,7 +634,7 @@ const PatientCardManagement: React.FC = () => {
                           </p>
                         </div>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
-                          <span className="font-mono">#{p.patientId || p._id.slice(-6)}</span>
+                          <span className="font-mono">MRN: {p.patientId || p._id.slice(-6)}</span>
                           {p.contactNumber && (
                             <span className="truncate">• {p.contactNumber}</span>
                           )}
@@ -706,7 +706,7 @@ const PatientCardManagement: React.FC = () => {
                         {patient.firstName} {patient.lastName}
                       </h2>
                       <span className="font-mono text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-md">
-                        #{patient.patientId || patient._id}
+                        MRN: {patient.patientId || patient._id}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground mt-0.5">

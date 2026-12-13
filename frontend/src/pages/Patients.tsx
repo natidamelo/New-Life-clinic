@@ -274,7 +274,7 @@ const Patients: React.FC = () => {
       return;
     }
 
-    const csvHeader = ['Patient ID', 'Name', 'Contact', 'Last Visit', 'Status'];
+    const csvHeader = ['MRN', 'Name', 'Contact', 'Last Visit', 'Status'];
     const csvRows = filteredPatients.map((patient) => [
       patient.patientId || '',
       `${patient.firstName || ''} ${patient.lastName || ''}`.trim(),
@@ -489,7 +489,7 @@ const Patients: React.FC = () => {
             <table className="w-full">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left py-4 px-6">Patient ID</th>
+                  <th className="text-left py-4 px-6">MRN</th>
                   <th className="text-left py-4 px-6">Name</th>
                   <th className="text-left py-4 px-6">Contact</th>
                   <th className="text-left py-4 px-6">Last Visit</th>
@@ -640,7 +640,7 @@ const Patients: React.FC = () => {
               </div>
           {selectedPatient && (
             <div className="space-y-4 p-4">
-              <p><span className="font-semibold">Patient ID:</span> {selectedPatient.patientId}</p>
+              <p><span className="font-semibold">MRN:</span> {selectedPatient.patientId}</p>
               <p><span className="font-semibold">Name:</span> {selectedPatient.firstName} {selectedPatient.lastName}</p>
               <p><span className="font-semibold">Gender:</span> {selectedPatient.gender}</p>
               <p><span className="font-semibold">Date of Birth:</span> {formatDate(selectedPatient.dateOfBirth)} (Age: {selectedPatient.age})</p>

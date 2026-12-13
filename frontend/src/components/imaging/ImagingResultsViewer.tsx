@@ -877,8 +877,8 @@ IMAGING REPORT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 PATIENT INFORMATION:
-• Name: ${typeof order.patient === 'object' ? order.patient.name || `Unknown Patient (ID: ${(order.patient as any)?._id || order.patientId || 'N/A'})` : `Unknown Patient (ID: ${(order.patient as any)?._id || order.patientId || 'N/A'})`}
-• Patient ID: ${typeof order.patient === 'object' ? order.patient._id?.slice(-8) || 'N/A' : 'N/A'}
+• Name: ${typeof order.patient === 'object' ? order.patient.name || `Unknown Patient (MRN: ${(order.patient as any)?._id || order.patientId || 'N/A'})` : `Unknown Patient (MRN: ${(order.patient as any)?._id || order.patientId || 'N/A'})`}
+• MRN: ${typeof order.patient === 'object' ? order.patient._id?.slice(-8) || 'N/A' : 'N/A'}
 • Order Date: ${formatDate(order.orderDateTime)}
 • Status: ${order.status}
 
@@ -1413,7 +1413,7 @@ This is an official medical report - Confidential patient information
                 <div>
                   <h2 className="text-2xl font-bold text-white">Imaging Report</h2>
                   <p className="text-white/80 text-sm">
-                    {order.imagingType || 'Unknown'} • {order.bodyPart || 'Unknown'} • {typeof order.patient === 'object' ? order.patient.name || `Unknown Patient (ID: ${(order.patient as any)?._id || order.patientId || 'N/A'})` : `Unknown Patient (ID: ${(order.patient as any)?._id || order.patientId || 'N/A'})`}
+                    {order.imagingType || 'Unknown'} • {order.bodyPart || 'Unknown'} • {typeof order.patient === 'object' ? order.patient.name || `Unknown Patient (MRN: ${(order.patient as any)?._id || order.patientId || 'N/A'})` : `Unknown Patient (MRN: ${(order.patient as any)?._id || order.patientId || 'N/A'})`}
                   </p>
                 </div>
               </div>

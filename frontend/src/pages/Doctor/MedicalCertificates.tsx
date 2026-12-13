@@ -992,13 +992,13 @@ const MedicalCertificates: React.FC = () => {
             const caregiverName = certificateData.caregiver?.name || 'N/A';
             const caregiverRelation = certificateData.caregiver?.relation || 'N/A';
             const caregiverIdNumber = certificateData.caregiver?.idNumber ? `, ID No: ${certificateData.caregiver.idNumber}` : '';
-            narrativeText = `This is to certify that the patient <strong>${patientName}</strong> (Patient ID: ${patientId}, Age: ${patientAge}, Gender: ${patientGender}) has been clinically examined at our medical center. Due to the patient's medical condition (diagnosed as <strong>${diagnosis}</strong>), the patient requires constant nursing supervision and supportive care. It is therefore certified that the patient's caregiver, <strong>${caregiverName}</strong> (Relationship: <strong>${caregiverRelation}</strong>${caregiverIdNumber}), is required to attend to and care for the patient. It is recommended that the caregiver be excused from duties/work for a rest and nursing leave period of <strong>${restPeriod}</strong>, effective from <strong>${validFrom}</strong> to <strong>${validUntil}</strong>.`;
+            narrativeText = `This is to certify that the patient <strong>${patientName}</strong> (MRN: ${patientId}, Age: ${patientAge}, Gender: ${patientGender}) has been clinically examined at our medical center. Due to the patient's medical condition (diagnosed as <strong>${diagnosis}</strong>), the patient requires constant nursing supervision and supportive care. It is therefore certified that the patient's caregiver, <strong>${caregiverName}</strong> (Relationship: <strong>${caregiverRelation}</strong>${caregiverIdNumber}), is required to attend to and care for the patient. It is recommended that the caregiver be excused from duties/work for a rest and nursing leave period of <strong>${restPeriod}</strong>, effective from <strong>${validFrom}</strong> to <strong>${validUntil}</strong>.`;
           } else if (certType === 'Sick Leave Certificate') {
-            narrativeText = `This is to certify that <strong>${patientName}</strong> (Patient ID: ${patientId}, Age: ${patientAge}, Gender: ${patientGender}) has been examined at our clinic. The patient is diagnosed with <strong>${diagnosis}</strong> and is medically unfit to perform regular duties. Complete rest is required for a period of <strong>${restPeriod}</strong>, effective from <strong>${validFrom}</strong> to <strong>${validUntil}</strong>, to facilitate proper clinical recovery.`;
+            narrativeText = `This is to certify that <strong>${patientName}</strong> (MRN: ${patientId}, Age: ${patientAge}, Gender: ${patientGender}) has been examined at our clinic. The patient is diagnosed with <strong>${diagnosis}</strong> and is medically unfit to perform regular duties. Complete rest is required for a period of <strong>${restPeriod}</strong>, effective from <strong>${validFrom}</strong> to <strong>${validUntil}</strong>, to facilitate proper clinical recovery.`;
           } else {
             const treatment = certificateData.medical.treatment ? ` and received treatment consisting of <strong>${certificateData.medical.treatment}</strong>` : '';
             const recommendations = certificateData.medical.recommendations ? ` Recommendations: <strong>${certificateData.medical.recommendations}</strong>.` : '';
-            narrativeText = `This is to certify that <strong>${patientName}</strong> (Patient ID: ${patientId}, Age: ${patientAge}, Gender: ${patientGender}), residing at ${patientAddress}, was clinically evaluated at our medical center. The patient was diagnosed with <strong>${diagnosis}</strong>${treatment}.${recommendations}`;
+            narrativeText = `This is to certify that <strong>${patientName}</strong> (MRN: ${patientId}, Age: ${patientAge}, Gender: ${patientGender}), residing at ${patientAddress}, was clinically evaluated at our medical center. The patient was diagnosed with <strong>${diagnosis}</strong>${treatment}.${recommendations}`;
           }
 
           // Build QR code URL
@@ -1652,7 +1652,7 @@ const MedicalCertificates: React.FC = () => {
                                     {patient.firstName} {patient.lastName}
                                   </div>
                                   <div className="text-xs text-muted-foreground/80 mt-0.5 font-mono">
-                                    ID: {patient.patientId || 'N/A'}
+                                    MRN: {patient.patientId || 'N/A'}
                                   </div>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-1.5 mt-1 md:mt-0 text-xs">
@@ -1706,7 +1706,7 @@ const MedicalCertificates: React.FC = () => {
                                     {patient.firstName} {patient.lastName}
                                   </div>
                                   <div className="text-xs text-muted-foreground/80 mt-0.5 font-mono">
-                                    ID: {patient.patientId || 'N/A'}
+                                    MRN: {patient.patientId || 'N/A'}
                                   </div>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-1.5 mt-1 md:mt-0 text-xs">
@@ -1752,7 +1752,7 @@ const MedicalCertificates: React.FC = () => {
                 
                 <div>
                   <label className="block text-sm font-medium text-muted-foreground mb-1">
-                    Patient ID
+                    MRN
                   </label>
                   <input
                     type="text"
@@ -2324,7 +2324,7 @@ const MedicalCertificates: React.FC = () => {
                         Patient Name
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                        Patient ID
+                        MRN
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                         Type

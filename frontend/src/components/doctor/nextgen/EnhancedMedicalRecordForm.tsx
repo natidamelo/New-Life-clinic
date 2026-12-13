@@ -2080,7 +2080,7 @@ const EnhancedMedicalRecordForm: React.FC<EnhancedMedicalRecordFormProps> = ({
         <br />
         Chief Complaint: {hasChiefComplaint ? '✅' : '❌'}
         <br />
-        Patient ID: {hasPatientId ? '✅' : '❌'}
+        MRN: {hasPatientId ? '✅' : '❌'}
         <br />
         Primary Diagnosis: {hasPrimaryDx ? '✅' : '❌'}
         <br />
@@ -2164,7 +2164,7 @@ const EnhancedMedicalRecordForm: React.FC<EnhancedMedicalRecordFormProps> = ({
       // Validate we have minimum required data
       if (!patientId) {
         console.error('❌ [SAVE DRAFT] Missing patient ID');
-        toast.error('Patient ID is missing');
+        toast.error('MRN is missing');
         return;
       }
       
@@ -2391,7 +2391,7 @@ const EnhancedMedicalRecordForm: React.FC<EnhancedMedicalRecordFormProps> = ({
       
       // Validate we have minimum required data
       if (!patientId) {
-        toast.error('Patient ID is missing');
+        toast.error('MRN is missing');
         return;
       }
 
@@ -2630,7 +2630,7 @@ const EnhancedMedicalRecordForm: React.FC<EnhancedMedicalRecordFormProps> = ({
                           </Box>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             <Typography variant="body2" fontWeight="medium" color="text.secondary">
-                              Patient ID:
+                              MRN:
                             </Typography>
                             <Typography variant="body2" fontFamily="monospace">
                               {patientData?.patientId || 
@@ -4057,7 +4057,7 @@ const EnhancedMedicalRecordForm: React.FC<EnhancedMedicalRecordFormProps> = ({
                             'Age: Unknown';
                       })()} • 
                       {patientData.gender || 'Gender: Unknown'} • 
-                      ID: {patientData.patientId || patientData.id || 'Unknown'}
+                      MRN: {patientData.patientId || patientData.id || 'Unknown'}
                     </Typography>
                   )}
                 </Box>

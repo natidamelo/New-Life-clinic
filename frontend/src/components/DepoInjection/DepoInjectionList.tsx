@@ -148,7 +148,7 @@ const DepoInjectionList: React.FC<DepoInjectionListProps> = ({
                       {schedule.patientName}
                     </h3>
                     <p className="text-sm text-muted-foreground">
-                      Patient ID: {schedule.patientId}
+                      MRN: {schedule.patientId}
                     </p>
                   </div>
                 </div>
@@ -276,7 +276,7 @@ const DepoInjectionDetailsModal: React.FC<{
         <div className="p-6 space-y-4">
           <div>
             <h3 className="font-medium text-muted-foreground">{schedule.patientName}</h3>
-            <p className="text-sm text-muted-foreground">Patient ID: {schedule.patientId}</p>
+            <p className="text-sm text-muted-foreground">MRN: {schedule.patientId}</p>
           </div>
           
           <EthiopianCalendarDisplay

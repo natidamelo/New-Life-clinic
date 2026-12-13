@@ -314,7 +314,7 @@ class DashDietService {
     const errors: string[] = [];
 
     if (!record.patientId) {
-      errors.push('Patient ID is required');
+      errors.push('MRN is required');
     }
     if (!record.patientName) {
       errors.push('Patient name is required');

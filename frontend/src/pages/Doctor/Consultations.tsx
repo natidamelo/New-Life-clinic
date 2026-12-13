@@ -331,7 +331,7 @@ const Consultations: React.FC = () => {
     if (patientId) {
       navigate(`/app/doctor/consultation/${patientId}`);
     } else {
-      toast.error('Patient ID not found');
+      toast.error('MRN not found');
     }
   };
 
@@ -352,7 +352,7 @@ const Consultations: React.FC = () => {
         }
       });
     } else {
-      toast.error('Patient ID not found');
+      toast.error('MRN not found');
     }
   };
 

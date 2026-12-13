@@ -236,7 +236,7 @@ export const generatePDF = (content: PDFContent) => {
             <span class="info-value">${content.patientName}</span>
           </div>
           <div class="info-item">
-            <span class="info-label">Patient ID:</span>
+            <span class="info-label">MRN:</span>
             <span class="info-value">${content.patientId}</span>
           </div>
           <div class="info-item">

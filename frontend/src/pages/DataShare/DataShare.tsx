@@ -53,7 +53,7 @@ const DATASETS: DatasetConfig[] = [
     description: 'Demographics, clinical triage, department, contact numbers and EMR IDs',
     icon: Users,
     availableFields: [
-      { key: 'patientId', label: 'Patient EMR ID' },
+      { key: 'patientId', label: 'MRN' },
       { key: 'firstName', label: 'First Name' },
       { key: 'lastName', label: 'Last Name' },
       { key: 'gender', label: 'Gender' },
@@ -72,7 +72,7 @@ const DATASETS: DatasetConfig[] = [
     description: 'Scheduled visits, assigned doctors, consult status, and appointment slots',
     icon: Calendar,
     availableFields: [
-      { key: 'patientId', label: 'Patient ID' },
+      { key: 'patientId', label: 'MRN' },
       { key: 'patientName', label: 'Patient Name' },
       { key: 'doctor', label: 'Attending Doctor' },
       { key: 'appointmentDateTime', label: 'Appointment Time' },
@@ -91,7 +91,7 @@ const DATASETS: DatasetConfig[] = [
     icon: FileSpreadsheet,
     availableFields: [
       { key: 'invoiceNumber', label: 'Invoice #' },
-      { key: 'patientId', label: 'Patient ID' },
+      { key: 'patientId', label: 'MRN' },
       { key: 'patientName', label: 'Patient Name' },
       { key: 'dateIssued', label: 'Issue Date' },
       { key: 'status', label: 'Status' },
@@ -107,7 +107,7 @@ const DATASETS: DatasetConfig[] = [
     description: 'Pathology requests, specimen statuses, STAT priorities, and results',
     icon: Activity,
     availableFields: [
-      { key: 'patientId', label: 'Patient ID' },
+      { key: 'patientId', label: 'MRN' },
       { key: 'patientName', label: 'Patient Name' },
       { key: 'testName', label: 'Diagnostic Test' },
       { key: 'status', label: 'Order Status' },

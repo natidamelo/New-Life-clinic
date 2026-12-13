@@ -244,7 +244,7 @@ const DuePaymentsManager: React.FC = () => {
             </div>
             
             <div>
-              <Label htmlFor="patient-filter">Patient ID</Label>
+              <Label htmlFor="patient-filter">MRN</Label>
               <Input
                 id="patient-filter"
                 placeholder="Filter by patient ID"

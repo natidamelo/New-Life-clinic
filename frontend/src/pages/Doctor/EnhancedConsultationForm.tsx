@@ -511,7 +511,7 @@ const EnhancedConsultationForm: React.FC = () => {
     return (
       <div className="text-center py-8">
         <p className="text-muted-foreground">Patient not found</p>
-        <p className="text-sm text-muted-foreground/50 mt-2">Patient ID: {patientId}</p>
+        <p className="text-sm text-muted-foreground/50 mt-2">MRN: {patientId}</p>
         <Button onClick={() => navigate('/app/doctor/consultations')} className="mt-4">
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to Consultations
@@ -580,7 +580,7 @@ const EnhancedConsultationForm: React.FC = () => {
               <p className="text-lg font-semibold">{patient.firstName} {patient.lastName}</p>
             </div>
             <div>
-              <Label className="text-sm font-medium text-muted-foreground">Patient ID</Label>
+              <Label className="text-sm font-medium text-muted-foreground">MRN</Label>
               <p className="text-lg font-semibold">{patient.patientId}</p>
             </div>
             <div>

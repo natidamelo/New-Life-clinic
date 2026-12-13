@@ -1482,7 +1482,7 @@ const MedicalTestRequestForm: React.FC = () => {
               <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Search patient by Name, Patient ID, or Contact Number..."
+                placeholder="Search patient by Name, MRN, or Contact Number..."
                 className="w-full pl-11 pr-10 py-3 border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary bg-background text-foreground placeholder:text-muted-foreground transition-all"
                 value={searchQuery}
                 onChange={handleSearchInputChange}

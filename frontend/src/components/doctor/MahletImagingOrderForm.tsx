@@ -104,7 +104,7 @@ const MahletImagingOrderForm: React.FC<ImagingOrderFormProps> = ({ onClose, onOr
             
             <div>
               <label className="block text-sm font-medium text-muted-foreground mb-1">
-                Patient ID*
+                MRN *
               </label>
               <input
                 type="text"

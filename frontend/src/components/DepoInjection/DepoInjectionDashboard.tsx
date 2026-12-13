@@ -247,7 +247,7 @@ const DepoInjectionDashboard: React.FC = () => {
                         <span className="text-2xl">{getStatusIcon(schedule.injectionStatus.status)}</span>
                         <div>
                           <p className="font-medium text-muted-foreground">{schedule.patientName}</p>
-                          <p className="text-sm text-muted-foreground">Patient ID: {schedule.patientId}</p>
+                          <p className="text-sm text-muted-foreground">MRN: {schedule.patientId}</p>
                         </div>
                       </div>
                       <div className="text-right">
@@ -274,7 +274,7 @@ const DepoInjectionDashboard: React.FC = () => {
                         <span className="text-2xl">{getStatusIcon(schedule.injectionStatus.status)}</span>
                         <div>
                           <p className="font-medium text-muted-foreground">{schedule.patientName}</p>
-                          <p className="text-sm text-muted-foreground">Patient ID: {schedule.patientId}</p>
+                          <p className="text-sm text-muted-foreground">MRN: {schedule.patientId}</p>
                         </div>
                       </div>
                       <div className="text-right">
@@ -301,7 +301,7 @@ const DepoInjectionDashboard: React.FC = () => {
                         <span className="text-2xl">{getStatusIcon(schedule.injectionStatus.status)}</span>
                         <div>
                           <p className="font-medium text-muted-foreground">{schedule.patientName}</p>
-                          <p className="text-sm text-muted-foreground">Patient ID: {schedule.patientId}</p>
+                          <p className="text-sm text-muted-foreground">MRN: {schedule.patientId}</p>
                         </div>
                       </div>
                       <div className="text-right">

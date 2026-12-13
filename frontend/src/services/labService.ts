@@ -909,7 +909,7 @@ export const submitBulkLabOrder = async (payload: {
   try {
     // Validate payload before sending
     if (!payload.patientId || typeof payload.patientId !== 'string') {
-      throw new Error('Patient ID is required and must be a string');
+      throw new Error('MRN is required and must be a string');
     }
     
     // Visit ID is optional - only validate if provided

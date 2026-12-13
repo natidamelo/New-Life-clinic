@@ -829,7 +829,7 @@ const InvoiceDetail: React.FC = () => {
                             : invoice.patientName || (typeof invoice.patient === 'string' ? invoice.patient : 'N/A')}
                         </p>
                         <p className="text-muted-foreground">
-                          Patient ID:{' '}
+                          MRN:{' '}
                           {typeof invoice.patient === 'object' && invoice.patient.patientId
                             ? invoice.patient.patientId
                             : invoice.patientId || 'N/A'}
@@ -1606,15 +1606,15 @@ const InvoiceDetail: React.FC = () => {
                   <div>
                     {invoice.patient.firstName} {invoice.patient.lastName}
                   </div>
-                  <div>Patient ID: {invoice.patient.patientId || invoice?.patientId || 'N/A'}</div>
+                  <div>MRN: {invoice.patient.patientId || invoice?.patientId || 'N/A'}</div>
                 </>
               ) : invoice?.patientName ? (
                 <>
                   <div>{invoice.patientName}</div>
-                  <div>Patient ID: {invoice?.patientId || 'N/A'}</div>
+                  <div>MRN: {invoice?.patientId || 'N/A'}</div>
                 </>
               ) : (
-                <div>Patient ID: {invoice?.patientId || 'N/A'}</div>
+                <div>MRN: {invoice?.patientId || 'N/A'}</div>
               )}
             </div>
           </div>

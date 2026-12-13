@@ -526,7 +526,7 @@ const UnifiedNotificationPanel: React.FC<UnifiedNotificationPanelProps> = ({
 
                               <div className="flex items-center gap-2 mt-0.5">
                                 <span className="text-xs font-mono text-muted-foreground">
-                                  #{patientIdCode}
+                                  MRN: {patientIdCode}
                                 </span>
                                 {p.serviceCategory && (
                                   <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400">

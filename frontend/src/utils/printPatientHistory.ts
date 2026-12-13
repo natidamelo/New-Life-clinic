@@ -1421,7 +1421,7 @@ export function buildPatientHistoryHTML(options: PrintPatientHistoryOptions): st
           <span class="matrix-val">${escapeHtml(patientName)}</span>
         </div>
         <div class="matrix-cell">
-          <span class="matrix-lbl">Patient ID / MRN</span>
+          <span class="matrix-lbl">MRN</span>
           <span class="matrix-val val-mrn">${escapeHtml(patientId)}</span>
         </div>
         <div class="matrix-cell">

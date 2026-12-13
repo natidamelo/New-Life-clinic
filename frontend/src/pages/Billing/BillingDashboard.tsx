@@ -602,7 +602,7 @@ const BillingDashboard: React.FC = () => {
                                 <td className="px-3 py-3 text-gray-500">
                                   {(() => { const d = new Date(inv.issueDate ?? inv.dateIssued); return isNaN(d.valueOf()) ? 'N/A' : format(d, 'dd MMM yyyy'); })()}
                                 </td>
-                                <td className="px-3 py-3 font-medium text-gray-800">{inv.patientName || `Patient #${inv.patientId}`}</td>
+                                <td className="px-3 py-3 font-medium text-gray-800">{inv.patientName || `MRN: ${inv.patientId}`}</td>
                                 <td className="px-3 py-3 font-bold text-gray-900">{fmtCurrency(inv.total)}</td>
                                 <td className="px-3 py-3"><InvoiceStatusBadge status={inv.status} /></td>
                                 <td className="px-3 py-3">

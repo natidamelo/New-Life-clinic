@@ -567,7 +567,7 @@ const DashDiet: React.FC = () => {
                           <div className="flex items-center space-x-2 flex-wrap gap-1">
                             <p className="text-sm font-medium text-muted-foreground truncate">{record.patientName}</p>
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted/20 text-muted-foreground">
-                              {record.patientId}
+                              MRN: {record.patientId}
                             </span>
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRiskLevelColor(record.riskLevel)}`}>
                               {record.riskLevel.charAt(0).toUpperCase() + record.riskLevel.slice(1)} Risk
@@ -883,7 +883,7 @@ const DashDiet: React.FC = () => {
                         className="p-3 hover:bg-muted/10 cursor-pointer border-b border-border/30 last:border-b-0"
                       >
                         <p className="text-sm font-medium text-muted-foreground">{patient.name}</p>
-                        <p className="text-xs text-muted-foreground">ID: {patient.patientId}</p>
+                        <p className="text-xs text-muted-foreground">MRN: {patient.patientId}</p>
                       </div>
                     ))}
                   </div>

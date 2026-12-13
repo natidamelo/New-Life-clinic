@@ -216,7 +216,7 @@ const NewInvoice: React.FC = () => {
                 <SelectContent>
                   {patients.map(patient => (
                     <SelectItem key={patient.id} value={patient.id}>
-                      {patient.firstName} {patient.lastName} - {patient.patientId}
+                      {patient.firstName} {patient.lastName} • MRN: {patient.patientId}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -230,7 +230,7 @@ const NewInvoice: React.FC = () => {
                   {selectedPatient.firstName} {selectedPatient.lastName}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Patient ID: {selectedPatient.patientId}
+                  MRN: {selectedPatient.patientId}
                 </p>
                 {selectedPatient.phone && (
                   <p className="text-sm text-muted-foreground">

@@ -468,7 +468,7 @@ const InsurancePatientReport: React.FC = () => {
     if (!data) { toast.error('Generate report first'); return; }
 
     const rows: string[][] = [
-      ['Patient Name', 'Patient ID', 'Gender', 'Phone', 'Invoices',
+      ['Patient Name', 'MRN', 'Gender', 'Phone', 'Invoices',
        'Card (ETB)', 'Lab (ETB)', 'Medication (ETB)', 'Service (ETB)',
        'Grand Total (ETB)', 'Insurance Paid (ETB)', 'Cash Paid (ETB)', 'Balance (ETB)'],
     ];

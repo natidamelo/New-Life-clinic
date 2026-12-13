@@ -129,7 +129,7 @@ const PatientReports: React.FC = () => {
               <thead className="bg-muted/10">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                    Patient ID
+                    MRN
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                     Name

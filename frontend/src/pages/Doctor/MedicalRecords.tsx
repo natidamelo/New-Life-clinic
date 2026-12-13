@@ -242,7 +242,7 @@ const MedicalRecords: React.FC = () => {
               <p className="text-lg font-semibold">{patient.firstName} {patient.lastName}</p>
             </div>
             <div>
-              <Label className="text-sm font-medium text-muted-foreground">Patient ID</Label>
+              <Label className="text-sm font-medium text-muted-foreground">MRN</Label>
               <p className="text-lg font-semibold">{patient.patientId}</p>
             </div>
             <div>

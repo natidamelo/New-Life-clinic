@@ -197,7 +197,7 @@ const InvoiceDetail: React.FC<InvoiceDetailProps> = ({
                   {typeof invoice.patient === 'object' ? `${invoice.patient.firstName} ${invoice.patient.lastName}` : invoice.patient}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  ID: {typeof invoice.patient === 'object' ? invoice.patient.patientId : 'N/A'}
+                  MRN: {typeof invoice.patient === 'object' ? invoice.patient.patientId : 'N/A'}
                 </Typography>
               </Grid>
               {invoice.provider && (

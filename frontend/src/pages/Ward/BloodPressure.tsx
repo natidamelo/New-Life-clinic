@@ -717,7 +717,7 @@ const BloodPressure: React.FC = () => {
       
       // Validate required fields
       if (!patientId) {
-        toast.error('Patient ID is required for printing');
+        toast.error('MRN is required for printing');
         return;
       }
       
@@ -1321,7 +1321,7 @@ const BloodPressure: React.FC = () => {
                                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-xs font-medium text-muted-foreground mb-0.5">
-                        Patient ID *
+                        MRN *
                       </label>
                       <input
                         type="text"
@@ -1765,7 +1765,7 @@ const BloodPressure: React.FC = () => {
                               })()}
                             </div>
                             <div className="text-xs text-muted-foreground font-mono">
-                              ID: {(() => {
+                              MRN: {(() => {
                                 // Handle both string and object formats for patient ID
                                 if (typeof record?.patientId === 'string') {
                                   return record.patientId;
@@ -2147,7 +2147,7 @@ const BloodPressure: React.FC = () => {
               <h3 className="font-bold text-sm text-muted-foreground flex items-center gap-1.5">
                 <User className="h-4.5 w-4.5 text-primary" /> Patient Details
               </h3>
-              <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">ID: {selectedPatientForDetails.id}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">MRN: {selectedPatientForDetails.id}</p>
             </div>
             <button
               onClick={() => setSelectedPatientForDetails(null)}
@@ -2413,7 +2413,7 @@ const BloodPressure: React.FC = () => {
                                 })()}
                               </h3>
                               <p className="text-sm text-muted-foreground">
-                                Patient ID: {(() => {
+                                MRN: {(() => {
                                   // Handle both string and object formats for patient ID
                                   if (typeof patientGroup?.patientId === 'string') {
                                     return patientGroup.patientId;
@@ -2855,7 +2855,7 @@ const BloodPressure: React.FC = () => {
                          </div>
                          <div>
                            <p className="font-medium text-muted-foreground">{patientName}</p>
-                           <p className="text-sm text-muted-foreground">ID: {patientId}</p>
+                           <p className="text-sm text-muted-foreground">MRN: {patientId}</p>
                          </div>
                        </div>
                        <div className="text-right">

@@ -99,8 +99,8 @@ const RecordPaymentForm: React.FC<RecordPaymentFormProps> = ({
             </p>
             <p className="text-destructive text-sm mt-2">
               Invoice ID: {invoiceId}<br/>
-              Patient ID: {patientId}<br/>
-              Effective Patient ID: {effectivePatientId}
+              MRN: {patientId}<br/>
+              Effective MRN: {effectivePatientId}
             </p>
           </div>
           <div className="flex justify-end">
@@ -195,7 +195,7 @@ const RecordPaymentForm: React.FC<RecordPaymentFormProps> = ({
     }
     
     if (!paymentData.patientId) {
-      setErrorMessage('Patient ID is required');
+      setErrorMessage('MRN is required');
       setIsLoading(false);
       return;
     }

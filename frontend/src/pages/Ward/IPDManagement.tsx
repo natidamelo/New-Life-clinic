@@ -504,7 +504,7 @@ const IPDManagement: React.FC = () => {
                 <SelectContent>
                   {allPatients.map((p) => (
                     <SelectItem key={p._id} value={p._id}>
-                      {p.firstName} {p.lastName} {p.patientId ? `(${p.patientId})` : ''}
+                      {p.firstName} {p.lastName} {p.patientId ? `(MRN: ${p.patientId})` : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>

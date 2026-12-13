@@ -177,7 +177,7 @@ const AssignPackage: React.FC<AssignPackageProps> = ({ onComplete }) => {
               <div className="flex justify-between items-center bg-indigo-500/5 border border-indigo-500/20 p-4 rounded-xl">
                 <div>
                   <h4 className="font-bold text-foreground">{selectedPatient.firstName} {selectedPatient.lastName}</h4>
-                  <p className="text-xs text-muted-foreground">Patient ID: {selectedPatient.patientId} | Age: {selectedPatient.age} | {selectedPatient.gender}</p>
+                  <p className="text-xs text-muted-foreground">MRN: {selectedPatient.patientId} | Age: {selectedPatient.age} | {selectedPatient.gender}</p>
                   <p className="text-xs text-muted-foreground">Phone: {selectedPatient.contactNumber || selectedPatient.phone || 'N/A'}</p>
                 </div>
                 <Button 
@@ -223,7 +223,7 @@ const AssignPackage: React.FC<AssignPackageProps> = ({ onComplete }) => {
                         >
                           <div>
                             <p className="font-semibold text-sm">{p.firstName} {p.lastName}</p>
-                            <p className="text-xs text-muted-foreground">ID: {p.patientId} • Phone: {p.contactNumber || p.phone || 'N/A'}</p>
+                            <p className="text-xs text-muted-foreground">MRN: {p.patientId} • Phone: {p.contactNumber || p.phone || 'N/A'}</p>
                           </div>
                           <span className="text-xs font-semibold bg-muted px-2.5 py-0.5 rounded-full text-muted-foreground">
                             {p.gender} • {p.age} yrs

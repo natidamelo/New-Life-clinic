@@ -368,7 +368,7 @@ const ConsolidatedBilling: React.FC = () => {
                   <div>
                     <p><strong>Invoice #:</strong> {selectedInvoice.invoiceNumber}</p>
                     <p><strong>Patient:</strong> {selectedInvoice.patient.firstName} {selectedInvoice.patient.lastName}</p>
-                    <p><strong>Patient ID:</strong> {selectedInvoice.patient.patientId}</p>
+                    <p><strong>MRN:</strong> {selectedInvoice.patient.patientId}</p>
                   </div>
                   <div>
                     <p><strong>Issue Date:</strong> {new Date(selectedInvoice.issueDate).toLocaleDateString()}</p>

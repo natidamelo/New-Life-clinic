@@ -549,7 +549,7 @@ const LaboratoryTests: React.FC<LabTestsProps> = ({
                      return;
                    }
                    if (!data.patientId) {
-                      toast.error('Cannot submit lab order: Patient ID is missing.');
+                      toast.error('Cannot submit lab order: MRN is missing.');
                       console.error('Patient ID is missing in form data');
                       return;
                    }

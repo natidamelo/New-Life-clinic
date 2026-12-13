@@ -421,7 +421,7 @@ export default function VerifyLabReport() {
                 <span className="font-bold text-slate-900 text-sm uppercase">{report.patientName}</span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                <span className="text-slate-500 font-medium">MRN / Patient ID</span>
+                <span className="text-slate-500 font-medium">MRN</span>
                 <span className="font-mono font-semibold text-slate-800">{report.patientId || 'N/A'}</span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-slate-50">

@@ -546,7 +546,7 @@ const NurseReport: React.FC = () => {
              <tr>
                <th>ID</th>
                <th>Date</th>
-               <th>Card No/Patient ID</th>
+               <th>Card No / MRN</th>
                   <th>Patient Name</th>
                <th>Sex</th>
                <th>Age</th>
@@ -1044,7 +1044,7 @@ const NurseReport: React.FC = () => {
                   <TableRow>
                     <TableHead className="py-1.5 text-xs w-10">Rank</TableHead>
                     <TableHead className="py-1.5 text-xs w-20 whitespace-nowrap">Date</TableHead>
-                    <TableHead className="py-1.5 text-xs w-20">Patient ID</TableHead>
+                    <TableHead className="py-1.5 text-xs w-20">MRN</TableHead>
                     <TableHead className="py-1.5 text-xs w-28">Patient Name</TableHead>
                     <TableHead className="py-1.5 text-xs w-14">Sex</TableHead>
                     <TableHead className="py-1.5 text-xs w-12">Age</TableHead>

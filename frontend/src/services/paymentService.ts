@@ -104,7 +104,7 @@ export const recordPayment = async (paymentData: NewPaymentData): Promise<Record
     
     if (!paymentData.patientId) {
       console.error('❌ [PaymentService] Missing patientId');
-      throw new Error('Patient ID is required');
+      throw new Error('MRN is required');
     }
     
     if (!paymentData.amountPaid || paymentData.amountPaid <= 0) {

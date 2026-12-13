@@ -3774,7 +3774,7 @@ const ProfessionalPrescriptionForm: React.FC<ProfessionalPrescriptionFormProps> 
                                 <p className="font-medium text-foreground capitalize">{patient.gender}</p>
                             </div>
                             <div>
-                                <p className="text-muted-foreground mb-0.5">Patient ID</p>
+                                <p className="text-muted-foreground mb-0.5">MRN</p>
                                 <p className="font-medium text-foreground">{patient.patientId}</p>
                             </div>
                             <div>

@@ -1404,7 +1404,7 @@ const EMRPrescriptionSystem: React.FC = () => {
                   <h3 className="text-lg font-semibold text-primary mb-3">Patient Information</h3>
                   <div className="space-y-2">
                     <p><span className="font-medium">Name:</span> {selectedPrescription.patient?.firstName} {selectedPrescription.patient?.lastName}</p>
-                    <p><span className="font-medium">Patient ID:</span> {selectedPrescription.patient?._id}</p>
+                    <p><span className="font-medium">MRN:</span> {selectedPrescription.patient?._id}</p>
                   </div>
                 </div>
 

@@ -7,7 +7,7 @@ import patientService, { CreatePatientDto } from '../../services/patientService'
 import { useCardTypes } from '../../context/CardTypeContextNew';
 import { Button } from '../../components/ui/button';
 import NameSpellCheckInput from '../../components/common/NameSpellCheckInput';
-import { saveNameToStorage } from '../../utils/nameDictionary';
+import { saveNameToStorage, isAmharicText } from '../../utils/nameDictionary';
 // import { IdentificationIcon, HeartIcon } from '@heroicons/react/24/outline';
 
 const departments = [
@@ -48,8 +48,12 @@ const isValidPhone = (value: string): boolean => {
 };
 
 const validationSchema = Yup.object().shape({
-  firstName: Yup.string().required('First name is required'),
-  lastName: Yup.string().required('Last name is required'),
+  firstName: Yup.string().test('first-name-required', 'First name is required', function () {
+    return !!(this.parent.firstName || this.parent.firstNameAmharic);
+  }),
+  lastName: Yup.string().test('last-name-required', 'Last name is required', function () {
+    return !!(this.parent.lastName || this.parent.lastNameAmharic);
+  }),
   firstNameAmharic: Yup.string(),
   lastNameAmharic: Yup.string(),
   age: Yup.number()
@@ -125,8 +129,8 @@ const RegisterPatient: React.FC = () => {
         };
 
         const newPatientData: CreatePatientDto = {
-          firstName: values.firstName,
-          lastName: values.lastName,
+          firstName: values.firstName || values.firstNameAmharic || '',
+          lastName: values.lastName || values.lastNameAmharic || '',
           firstNameAmharic: values.firstNameAmharic?.trim() || undefined,
           lastNameAmharic: values.lastNameAmharic?.trim() || undefined,
           age: normalizeAgeToYears(values.age, (values as any).ageUnit),
@@ -300,6 +304,41 @@ const RegisterPatient: React.FC = () => {
     }
   }, [formik.values.firstName, formik.values.lastName]);
 
+  // One box per name: route typed value to the English or Amharic field by script.
+  // The box holds one language at a time, so the other field is cleared on change.
+  const combinedNameValue = (lang: 'first' | 'last') =>
+    lang === 'first'
+      ? formik.values.firstNameAmharic || formik.values.firstName || ''
+      : formik.values.lastNameAmharic || formik.values.lastName || '';
+
+  const handleCombinedNameChange = (lang: 'first' | 'last') =>
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      const engField = lang === 'first' ? 'firstName' : 'lastName';
+      const amhField = lang === 'first' ? 'firstNameAmharic' : 'lastNameAmharic';
+      if (value && isAmharicText(value)) {
+        formik.setFieldValue(amhField, value, false);
+        formik.setFieldValue(engField, '', false);
+      } else {
+        formik.setFieldValue(engField, value, false);
+        formik.setFieldValue(amhField, '', false);
+      }
+    };
+
+  // Route spell-check/autocomplete selections (which call setFieldValue with the box name) by script too.
+  const combinedSetFieldValue = (lang: 'first' | 'last') =>
+    (field: string, value: any, shouldValidate?: boolean) => {
+      const engField = lang === 'first' ? 'firstName' : 'lastName';
+      const amhField = lang === 'first' ? 'firstNameAmharic' : 'lastNameAmharic';
+      if (typeof value === 'string' && value && isAmharicText(value)) {
+        formik.setFieldValue(amhField, value, shouldValidate);
+        formik.setFieldValue(engField, '', shouldValidate);
+      } else {
+        formik.setFieldValue(engField, value, shouldValidate);
+        formik.setFieldValue(amhField, '', shouldValidate);
+      }
+    };
+
   return (
     <div className="max-w-3xl mx-auto p-8">
       <h1 className="text-2xl font-bold mb-6">Register New Patient</h1>
@@ -361,17 +400,19 @@ const RegisterPatient: React.FC = () => {
         {/* Form Content */}
         {currentFormTab === 'personal' && (
           <div className="grid grid-cols-2 gap-4">
+            {/* One box per name — type in English or Amharic, the system detects the script */}
             <NameSpellCheckInput
               id="firstName"
               name="firstName"
               label="First Name"
               type="first"
               required
-              value={formik.values.firstName}
-              onChange={formik.handleChange}
+              helperText="Type in English or Amharic (አማርኛ) — saved automatically"
+              value={combinedNameValue('first')}
+              onChange={handleCombinedNameChange('first')}
               onBlur={formik.handleBlur}
-              setFieldValue={formik.setFieldValue}
-              placeholder="Enter first name"
+              setFieldValue={combinedSetFieldValue('first')}
+              placeholder="Enter first name (English or አማርኛ)"
               error={formik.errors.firstName as string}
               touched={formik.touched.firstName}
             />
@@ -381,45 +422,14 @@ const RegisterPatient: React.FC = () => {
               label="Last Name"
               type="last"
               required
-              value={formik.values.lastName}
-              onChange={formik.handleChange}
+              helperText="Type in English or Amharic (አማርኛ) — saved automatically"
+              value={combinedNameValue('last')}
+              onChange={handleCombinedNameChange('last')}
               onBlur={formik.handleBlur}
-              setFieldValue={formik.setFieldValue}
-              placeholder="Enter last name"
+              setFieldValue={combinedSetFieldValue('last')}
+              placeholder="Enter last name (English or አማርኛ)"
               error={formik.errors.lastName as string}
               touched={formik.touched.lastName}
-            />
-
-            {/* Amharic Name Inputs */}
-            <NameSpellCheckInput
-              id="firstNameAmharic"
-              name="firstNameAmharic"
-              label="First Name in Amharic (የመጀመሪያ ስም)"
-              type="first"
-              isAmharic={true}
-              helperText="የሕመምተኛውን ስም በአማርኛ (optional)"
-              value={formik.values.firstNameAmharic}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              setFieldValue={formik.setFieldValue}
-              placeholder="ስም በአማርኛ (e.g. አበበ)"
-              error={formik.errors.firstNameAmharic as string}
-              touched={formik.touched.firstNameAmharic}
-            />
-            <NameSpellCheckInput
-              id="lastNameAmharic"
-              name="lastNameAmharic"
-              label="Last Name in Amharic (የአባት ስም)"
-              type="last"
-              isAmharic={true}
-              helperText="የአባት ስም በአማርኛ (optional)"
-              value={formik.values.lastNameAmharic}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              setFieldValue={formik.setFieldValue}
-              placeholder="የአባት ስም በአማርኛ (e.g. ከበደ)"
-              error={formik.errors.lastNameAmharic as string}
-              touched={formik.touched.lastNameAmharic}
             />
 
             {existingPatientMatch && (

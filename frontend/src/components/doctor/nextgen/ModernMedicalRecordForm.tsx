@@ -3347,7 +3347,7 @@ export const ModernMedicalRecordForm: React.FC<ModernMedicalRecordFormProps> = (
       }
       
       if (!patientId) {
-        throw new Error('Patient ID is required.');
+        throw new Error('MRN is required.');
       }
       
       if (!isValidObjectId) {
@@ -3603,7 +3603,7 @@ export const ModernMedicalRecordForm: React.FC<ModernMedicalRecordFormProps> = (
 Error Details:
 - Status: ${response.status}
 - Message: ${errorMessage}
-- Patient ID: ${patientId}
+- MRN: ${patientId}
 - User ID: ${userId}
 - Data sent: ${JSON.stringify(cleanedData, null, 2)}
 ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` : ''}
@@ -4315,7 +4315,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
             <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
               {patientData.gender ? patientData.gender.charAt(0).toUpperCase() + patientData.gender.slice(1) : 'Unknown'} · {patientData.age !== undefined && patientData.age !== null ? formatDisplayAge(patientData.age) : '—'}
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>ID: {patientData.id}</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>MRN: {patientData.id}</Typography>
             {patientData.phone && <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>{patientData.phone}</Typography>}
           <Chip
             label={`Quality Score: ${Math.round(qualityScore)}%`}

@@ -384,7 +384,7 @@ const notifyDoctor = async (patientId: string, notificationData: { type: string;
     
     if (!patientId) {
       console.error('[notifyDoctor] No patient ID provided');
-      throw new Error('Patient ID is required');
+      throw new Error('MRN is required');
     }
     
     if (!notificationData) {
@@ -691,7 +691,7 @@ const patientService = {
       
       if (!patientId) {
         console.error('updateVitals: No patient ID provided');
-        throw new Error('Patient ID is required');
+        throw new Error('MRN is required');
       }
       
       if (!vitalsData) {

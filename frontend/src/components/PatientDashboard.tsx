@@ -75,7 +75,7 @@ const PatientDashboard: React.FC = () => {
           <div className="flex justify-between items-center">
             <h1 className="text-2xl font-bold text-muted-foreground">Patient Dashboard</h1>
             <div className="flex items-center">
-              <span className="mr-3 text-sm text-muted-foreground">Patient ID: {patientId}</span>
+              <span className="mr-3 text-sm text-muted-foreground">MRN: {patientId}</span>
             </div>
           </div>
         </div>

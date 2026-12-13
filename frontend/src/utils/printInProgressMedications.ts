@@ -401,7 +401,7 @@ export const printInProgressMedicationReport = ({
                   <span class="pill-payment ${paymentBadgeClass}">${escapeHtml(paymentBadgeText)}</span>
                 </div>
                 <div class="patient-meta-row">
-                  <span>Patient ID: <strong>#${escapeHtml(patientId.slice(-6) || patientId || 'N/A')}</strong></span>
+                  <span>MRN: <strong>${escapeHtml(patientId.slice(-6) || patientId || 'N/A')}</strong></span>
                   <span class="meta-separator">•</span>
                   <span>Active Meds: <strong>${pTasks.length} in progress</strong></span>
                   <span class="meta-separator">•</span>
@@ -435,7 +435,7 @@ export const printInProgressMedicationReport = ({
             <div class="t-patient-header">
               <span class="t-patient-name">${escapeHtml(first.patientName)}</span>
               <span class="priority-pill priority-${first.priority.toLowerCase()}">${first.priority}</span>
-              <span class="sub-text">(ID: #${escapeHtml(first.patientId.slice(-6) || first.patientId || 'N/A')} · ${pTasks.length} medications in progress)</span>
+              <span class="sub-text">(MRN: ${escapeHtml(first.patientId.slice(-6) || first.patientId || 'N/A')} · ${pTasks.length} medications in progress)</span>
             </div>
           </td>
         </tr>

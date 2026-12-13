@@ -1358,7 +1358,7 @@ const PatientDashboard: React.FC = () => {
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-bold truncate">{patient?.firstName} {patient?.lastName}</p>
-                <p className="text-[10px] font-semibold truncate" style={{ color: '#94a3b8' }}>ID: {patient?.patientId}</p>
+                <p className="text-[10px] font-semibold truncate" style={{ color: '#94a3b8' }}>MRN: {patient?.patientId}</p>
               </div>
             </div>
           </div>
@@ -1499,7 +1499,7 @@ const PatientDashboard: React.FC = () => {
                             {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                           </p>
                           <p className="text-[11px] mt-0.5" style={{ color: isDarkMode ? '#64748b' : '#94a3b8' }}>
-                            Fayda ID: <span className="font-semibold">{patient?.faydaId || 'N/A'}</span> • Card ID: <span className="font-semibold">{patient?.patientId}</span>
+                            Fayda ID: <span className="font-semibold">{patient?.faydaId || 'N/A'}</span> • MRN: <span className="font-semibold">{patient?.patientId}</span>
                           </p>
                         </div>
                       </div>
@@ -3007,7 +3007,7 @@ const PatientDashboard: React.FC = () => {
                         <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
                           <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold"
                             style={{ background: accentBg, border: `1px solid ${accentColor}25`, color: accentColor }}>
-                            ID: {patient?.patientId}
+                            MRN: {patient?.patientId}
                           </span>
                           {patient?.faydaId && (
                             <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold"

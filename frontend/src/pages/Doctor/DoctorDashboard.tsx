@@ -1346,7 +1346,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
     }
 
     if (!selectedPatientObject?.id) {
-      toast.error('Patient ID is missing. Please select a patient.');
+      toast.error('MRN is missing. Please select a patient.');
       return;
     }
 
@@ -1469,7 +1469,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
   const handleLabRequestSubmit = async (formData: any) => {
     // const functionStartTimestamp = Date.now();
     if (!formData.patientId) {
-      toast.error('Patient ID is missing');
+      toast.error('MRN is missing');
       return;
     }
     setIsSubmittingLab(true);
@@ -3714,7 +3714,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                                   const patient = patients.find(p => p.id === patientId);
                                   if (patient) handleViewPatientMedicalRecords(patient);
                                   else toast.error('Patient not found. Please refresh.');
-                                } else toast.error('Patient ID not available');
+                                } else toast.error('MRN not available');
                               }}
                               className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
                             >

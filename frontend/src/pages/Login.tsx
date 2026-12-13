@@ -1140,7 +1140,7 @@ const Login: React.FC = () => {
   // Self-Booking patient lookup
   const handleVerifyPatient = async () => {
     if (!returningId.trim() && !returningPhone.trim()) {
-      toast.error('Please enter either your Patient ID or phone number.');
+      toast.error('Please enter either your MRN or phone number.');
       return;
     }
     setBookingLoading(true);
@@ -1374,7 +1374,7 @@ const Login: React.FC = () => {
               <div>
                 <p class="numbers">${patientCard.cardNumber}</p>
                 <p class="name">${patient.firstName} ${patient.lastName}</p>
-                <p class="id">Patient ID: ${patient.patientId}</p>
+                <p class="id">MRN: ${patient.patientId}</p>
                 <p class="expires">Expires: ${new Date(patientCard.expiryDate).toLocaleDateString()}</p>
               </div>
               <div class="qr">
@@ -1782,7 +1782,7 @@ const Login: React.FC = () => {
 
                     <div className="space-y-4 pt-2">
                       <div className="space-y-1.5">
-                        <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">Patient ID</label>
+                        <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">MRN</label>
                         <input
                           type="text"
                           placeholder="e.g. P27885-7885"
@@ -2126,7 +2126,7 @@ const Login: React.FC = () => {
                       isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'
                     }`}>
                       <div className="flex justify-between border-b pb-2 border-dashed border-slate-700/40">
-                        <span>Patient ID</span>
+                        <span>MRN</span>
                         <span className="font-bold">{bookingResult.patient?.patientId}</span>
                       </div>
                       <div className="flex justify-between border-b pb-2 border-dashed border-slate-700/40">
@@ -2495,7 +2495,7 @@ const Login: React.FC = () => {
                         <div className="space-y-1">
                           <p className="text-[12px] font-mono tracking-widest font-extrabold text-white/90">{cardResult.patientCard.cardNumber}</p>
                           <p className="text-sm font-bold truncate max-w-[200px] text-white tracking-tight">{cardResult.patient.firstName} {cardResult.patient.lastName}</p>
-                          <p className="text-[9px] text-white/70">Patient ID: <span className="font-mono font-bold">{cardResult.patient.patientId}</span></p>
+                          <p className="text-[9px] text-white/70">MRN: <span className="font-mono font-bold">{cardResult.patient.patientId}</span></p>
                           <p className="text-[8px] text-white/55 font-mono">Expires: {new Date(cardResult.patientCard.expiryDate).toLocaleDateString()}</p>
                         </div>
                         

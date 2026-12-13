@@ -163,7 +163,7 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
   ],
   faqs: [
     { question: 'How do I register as a new patient?', answer: 'Click on the "Self-Appointment" tab and choose "No, I am a new patient" to register. You can also visit the "Get Patient Card" tab to instantly generate your official clinical ID card.' },
-    { question: 'What is the benefit of the Patient Card?', answer: 'The Patient Card contains your unique Patient ID and QR code. Depending on your chosen card tier (Basic, Premium, VIP, Family), it grants you direct service discounts of up to 25%, free clinical consultations, and priority appointment booking.' },
+    { question: 'What is the benefit of the Patient Card?', answer: 'The Patient Card contains your unique MRN and QR code. Depending on your chosen card tier (Basic, Premium, VIP, Family), it grants you direct service discounts of up to 25%, free clinical consultations, and priority appointment booking.' },
     { question: 'How do I check in for my self-appointment?', answer: 'When you arrive at the clinic, present your digital or printed Patient Card (with barcode/QR code) at the reception desk, or scan it at our check-in kiosk for immediate queue integration.' },
     { question: 'Can I choose my specific physician or specialist?', answer: 'Yes, in Step 3 of the Self-Appointment wizard, you can select your preferred practitioner or specialist depending on the selected medical department.' },
     { question: 'Are clinical laboratory results accessible online?', answer: 'Yes, clinic staff record laboratory results securely. Patients can verify their credentials or scan their QR code on the patient portal to view their active clinical records instantly.' }

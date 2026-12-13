@@ -1348,7 +1348,7 @@ const NurseDashboard: React.FC<NurseDashboardProps> = ({ initialTab = 'patients'
                           if (!patientId) {
                             toast({
                               title: "Error",
-                              description: "Patient ID is missing. Please refresh the page and try again.",
+                              description: "MRN is missing. Please refresh the page and try again.",
                               variant: "destructive"
                             });
                             return;

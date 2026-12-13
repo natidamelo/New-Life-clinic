@@ -206,7 +206,7 @@ const ProfessionalMedicalRecordPage: React.FC = () => {
                 If you see this red box, the component is working!
               </Typography>
               <Typography variant="body1" sx={{ mt: 1 }}>
-                Patient ID: {patientId} | Record ID: {recordId || 'New Record'}
+                MRN: {patientId} | Record ID: {recordId || 'New Record'}
               </Typography>
             </Box>
             <ModernMedicalRecordForm
