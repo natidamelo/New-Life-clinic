@@ -2,11 +2,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   UserPlus, Bed, LogOut, RefreshCw, Stethoscope, Pill, Users, FileText, Copy, Printer, CheckCircle,
-  Send, ArrowRightLeft, LayoutGrid, Settings2, Trash2, TrendingUp, AlertTriangle, Plus, Activity, DollarSign
+  Send, ArrowRightLeft, LayoutGrid, Settings2, Trash2, TrendingUp, AlertTriangle, Plus, Activity, DollarSign, ClipboardList
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import {
-  ipdService, IPDAdmission, BedBoardEntry, IpdCensus, BedClass, BedAvailability, IpdAcuity
+  ipdService, IPDAdmission, BedBoardEntry, IpdCensus, BedClass, BedAvailability, IpdAcuity, NursingNote
 } from '../../services/ipdService';
 import patientService from '../../services/patientService';
 import prescriptionService from '../../services/prescriptionService';
@@ -137,6 +137,7 @@ const IPDManagement: React.FC = () => {
   });
   const [reportCopied, setReportCopied] = useState(false);
   const [reportNursingNotes, setReportNursingNotes] = useState('');
+  const [reportDarNotes, setReportDarNotes] = useState<NursingNote[]>([]);
 
   // Doctor: view nurse reports
   const [nurseReportsOpen, setNurseReportsOpen] = useState(false);
@@ -481,21 +482,24 @@ const IPDManagement: React.FC = () => {
     setReportPatientName(adm.patientName);
     setReportWardInfo(`${adm.wardName} · Room ${adm.roomNumber} · Bed ${adm.bedNumber}`);
     setReportNursingNotes('');
+    setReportDarNotes([]);
     setReportOpen(true);
     setReportLoading(true);
     setReportData({ prescriptions: [], vitalsHistory: [], nurseTasks: [] });
     try {
       const token = getToken() || '';
-      const [prescriptions, historyRes, nurseTasks] = await Promise.all([
+      const [prescriptions, historyRes, nurseTasks, fullAdm] = await Promise.all([
         prescriptionService.getPrescriptionsByPatient(pid),
         api.get(`/api/vital-signs/patient/${pid}/history?limit=50`).then((r: any) => r.data?.data?.vitalSignsHistory || []).catch(() => []),
         nurseTaskService.getPatientNurseTasks(pid, token),
+        ipdService.getAdmission(adm._id).catch(() => null),
       ]);
       setReportData({
         prescriptions: prescriptions || [],
         vitalsHistory: Array.isArray(historyRes) ? historyRes : [],
         nurseTasks: nurseTasks || [],
       });
+      setReportDarNotes(fullAdm?.nursingNotes || adm.nursingNotes || []);
     } catch (e) {
       console.error(e);
       toast({ title: 'Error', description: 'Failed to load report data', variant: 'destructive' });
@@ -534,6 +538,18 @@ const IPDManagement: React.FC = () => {
       lines.push(`${date}: ${parts.join(' · ')}`);
     });
     if (reportData.vitalsHistory.length === 0) lines.push('No vitals recorded yet.');
+    if (reportDarNotes.length > 0) {
+      lines.push('', '——— NURSING NOTES (DAR) ———');
+      [...reportDarNotes]
+        .sort((a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime())
+        .forEach((n) => {
+          const when = n.recordedAt ? new Date(n.recordedAt).toLocaleString() : '';
+          lines.push(`${n.shift} shift${when ? ` · ${when}` : ''}${n.recordedByName ? ` · ${n.recordedByName}` : ''}`);
+          if (n.data) lines.push(`  D: ${n.data}`);
+          if (n.action) lines.push(`  A: ${n.action}`);
+          if (n.response) lines.push(`  R: ${n.response}`);
+        });
+    }
     if (reportNursingNotes.trim()) {
       lines.push('', '——— NURSING NOTES / REPORT TO DOCTOR ———', reportNursingNotes.trim(), '');
     }
@@ -1175,6 +1191,27 @@ const IPDManagement: React.FC = () => {
                         </tbody>
                       </table>
                     </div>
+                  )}
+                </div>
+                <div>
+                  <h3 className="font-semibold text-slate-800 border-b pb-1 flex items-center gap-2"><ClipboardList className="h-4 w-4" /> Nursing notes (DAR)</h3>
+                  {reportDarNotes.length === 0 ? (
+                    <p className="text-sm text-muted-foreground mt-2">No nursing notes recorded.</p>
+                  ) : (
+                    <ul className="mt-2 space-y-3">
+                      {[...reportDarNotes]
+                        .sort((a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime())
+                        .map((n, i) => (
+                          <li key={i} className="text-sm border-b border-slate-100 last:border-0 pb-2">
+                            <p className="text-xs font-semibold uppercase text-slate-500">
+                              {n.shift} shift{n.recordedAt ? ` · ${new Date(n.recordedAt).toLocaleString()}` : ''}{n.recordedByName ? ` · ${n.recordedByName}` : ''}
+                            </p>
+                            {n.data && <p className="text-slate-700"><span className="font-medium">D:</span> {n.data}</p>}
+                            {n.action && <p className="text-slate-700"><span className="font-medium">A:</span> {n.action}</p>}
+                            {n.response && <p className="text-slate-700"><span className="font-medium">R:</span> {n.response}</p>}
+                          </li>
+                        ))}
+                    </ul>
                   )}
                 </div>
                 <div>
