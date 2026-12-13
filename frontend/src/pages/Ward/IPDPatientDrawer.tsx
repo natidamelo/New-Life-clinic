@@ -34,6 +34,28 @@ const SHIFTS: Array<{ value: string; label: string }> = [
   { value: 'night', label: 'Night shift' },
 ];
 
+// Common DAR phrases so the nurse can tap-to-fill instead of typing every time.
+const DAR_SUGGESTIONS: { data: string[]; action: string[]; response: string[] } = {
+  data: [
+    'No complaints', 'Complains of pain', 'Febrile', 'Stable and comfortable',
+    'Shortness of breath', 'Poor appetite', 'Vomited', 'Dizzy', 'Cough present',
+  ],
+  action: [
+    'Vitals checked', 'Medication administered', 'Position changed', 'IV fluids continued',
+    'Doctor informed', 'Wound dressing done', 'Pain relief given', 'Encouraged oral intake',
+  ],
+  response: [
+    'No distress', 'Relieved', 'Improved', 'Sleeping', 'Afebrile',
+    'Pain reduced', 'Tolerating feeds', 'No change',
+  ],
+};
+
+const DAR_FIELDS: { key: 'data' | 'action' | 'response'; label: string; placeholder: string }[] = [
+  { key: 'data', label: 'D · Data', placeholder: 'Observations, complaints, vitals summary…' },
+  { key: 'action', label: 'A · Action', placeholder: 'What you did (interventions, meds given)…' },
+  { key: 'response', label: 'R · Response', placeholder: 'Patient response to the action…' },
+];
+
 interface Props {
   open: boolean;
   admissionId: string | null;
@@ -82,6 +104,14 @@ const IPDPatientDrawer: React.FC<Props> = ({
   const [soapObjective, setSoapObjective] = useState('');
   const [soapAssessment, setSoapAssessment] = useState('');
   const [soapPlan, setSoapPlan] = useState('');
+
+  // Tap-to-fill: append a suggested phrase to a DAR field, avoiding duplicates.
+  const appendDarPhrase = (current: string, setter: (v: string) => void, phrase: string) => {
+    const value = current.trim();
+    if (!value) return setter(phrase);
+    if (value.toLowerCase().includes(phrase.toLowerCase())) return;
+    setter(`${value.replace(/[.;,\s]+$/, '')}; ${phrase}`);
+  };
 
   const load = async () => {
     if (!admissionId) return;
@@ -404,16 +434,39 @@ const IPDPatientDrawer: React.FC<Props> = ({
               <TabsContent value="notes" className="mt-0 space-y-6">
                 {canWriteNotes && (
                   <div className="rounded-lg border p-3 space-y-3">
-                    <p className="font-semibold text-slate-800 flex items-center gap-1"><ClipboardList className="h-4 w-4" /> Add nursing note (DAR)</p>
-                    <Select value={nursingShift} onValueChange={setNursingShift}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {SHIFTS.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                    <Textarea placeholder="Data — observations, complaints, vitals summary…" value={nursingData} onChange={(e) => setNursingData(e.target.value)} rows={2} />
-                    <Textarea placeholder="Action — what you did (interventions, meds given)…" value={nursingAction} onChange={(e) => setNursingAction(e.target.value)} rows={2} />
-                    <Textarea placeholder="Response — patient response to the action…" value={nursingResponse} onChange={(e) => setNursingResponse(e.target.value)} rows={2} />
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-semibold text-slate-800 flex items-center gap-1"><ClipboardList className="h-4 w-4" /> Add nursing note (DAR)</p>
+                      <Select value={nursingShift} onValueChange={setNursingShift}>
+                        <SelectTrigger className="w-[150px] h-8"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {SHIFTS.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {DAR_FIELDS.map((f) => {
+                      const value = f.key === 'data' ? nursingData : f.key === 'action' ? nursingAction : nursingResponse;
+                      const setter = f.key === 'data' ? setNursingData : f.key === 'action' ? setNursingAction : setNursingResponse;
+                      return (
+                        <div key={f.key} className="space-y-1.5">
+                          <Label className="text-xs font-semibold text-slate-500">{f.label}</Label>
+                          <div className="flex flex-wrap gap-1.5">
+                            {DAR_SUGGESTIONS[f.key].map((phrase) => (
+                              <button
+                                type="button"
+                                key={phrase}
+                                onClick={() => appendDarPhrase(value, setter, phrase)}
+                                className="px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[11px] text-slate-600 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-700 transition-colors"
+                              >
+                                {phrase}
+                              </button>
+                            ))}
+                          </div>
+                          <Textarea placeholder={f.placeholder} value={value} onChange={(e) => setter(e.target.value)} rows={2} />
+                        </div>
+                      );
+                    })}
+
                     <div className="flex justify-end">
                       <Button size="sm" onClick={handleAddNursingNote} disabled={savingNote}>
                         <Plus className="h-4 w-4 mr-1" /> {savingNote ? 'Saving…' : 'Save nursing note'}
