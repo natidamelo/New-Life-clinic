@@ -117,37 +117,42 @@ export default function NurseTaskAlerts() {
 
   return (
     <div className="fixed right-4 top-24 z-[60] flex flex-col items-end gap-2 pointer-events-none">
-      {visible.map((a) => (
-        <div
-          key={a.id}
-          role="button"
-          tabIndex={0}
-          onClick={openTasks}
-          onKeyDown={(e) => { if (e.key === 'Enter') openTasks(); }}
-          className={`pointer-events-auto flex items-center gap-2.5 rounded-full py-2 pl-2.5 pr-2 shadow-lg ring-1 animate-pulse cursor-pointer transition-transform hover:scale-[1.03] ${
-            a.isVitals ? 'bg-rose-600 ring-rose-300 text-white' : 'bg-sky-600 ring-sky-300 text-white'
-          }`}
-        >
-          <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/25">
-            {a.isVitals ? <Activity className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
-            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-white animate-ping" />
-          </span>
-          <div className="leading-tight pr-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-white/85">
-              {a.isVitals ? 'New vitals ordered' : 'New task'}
-            </p>
-            <p className="text-xs font-medium max-w-[190px] truncate">{a.patientName} — {a.description}</p>
+      {visible.map((a) => {
+        const tone = a.isVitals
+          ? { ring: 'ring-rose-500', halo: 'bg-rose-400', icon: 'bg-rose-100 text-rose-600', label: 'text-rose-600' }
+          : { ring: 'ring-sky-500', halo: 'bg-sky-400', icon: 'bg-sky-100 text-sky-600', label: 'text-sky-600' };
+        return (
+          <div key={a.id} className="relative pointer-events-auto">
+            {/* Blinking halo behind the pill (text stays crisp) */}
+            <span className={`absolute inset-0 rounded-full ${tone.halo} opacity-40 animate-ping`} />
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={openTasks}
+              onKeyDown={(e) => { if (e.key === 'Enter') openTasks(); }}
+              className={`relative flex items-center gap-2.5 rounded-full bg-white py-2 pl-2.5 pr-2 shadow-xl ring-2 ${tone.ring} cursor-pointer transition-transform hover:scale-[1.03]`}
+            >
+              <span className={`relative flex h-7 w-7 items-center justify-center rounded-full ${tone.icon}`}>
+                {a.isVitals ? <Activity className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+              </span>
+              <div className="leading-tight pr-1">
+                <p className={`text-[11px] font-bold uppercase tracking-wide ${tone.label}`}>
+                  {a.isVitals ? 'New vitals ordered' : 'New task'}
+                </p>
+                <p className="text-xs font-semibold text-slate-800 max-w-[200px] truncate">{a.patientName} — {a.description}</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Dismiss"
+                onClick={(e) => { e.stopPropagation(); setAlerts((prev) => prev.filter((x) => x.id !== a.id)); }}
+                className="flex h-6 w-6 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            aria-label="Dismiss"
-            onClick={(e) => { e.stopPropagation(); setAlerts((prev) => prev.filter((x) => x.id !== a.id)); }}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-white/80 hover:bg-white/20 hover:text-white"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      ))}
+        );
+      })}
       {hiddenCount > 0 && (
         <button
           onClick={openTasks}
