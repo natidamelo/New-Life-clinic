@@ -9,6 +9,7 @@ const MAX_VISIBLE = 3;
 
 interface AlertItem {
   id: string;
+  patientId: string;
   patientName: string;
   description: string;
   isVitals: boolean;
@@ -88,6 +89,7 @@ export default function NurseTaskAlerts() {
             if (!next.some((a) => a.id === id)) {
               next.push({
                 id,
+                patientId: String(t.patientId || (t as any).patientId || ''),
                 patientName: t.patientName || 'Patient',
                 description: t.description || 'New task',
                 isVitals: (t.taskType || '').toUpperCase() === 'VITAL_SIGNS',
@@ -114,6 +116,15 @@ export default function NurseTaskAlerts() {
   const visible = alerts.slice(0, MAX_VISIBLE);
   const hiddenCount = alerts.length - visible.length;
   const openTasks = () => { setAlerts([]); navigate('/app/nurse/tasks'); };
+  // Vitals alerts jump straight to the Record Vitals page, pre-selecting the patient.
+  const openAlert = (a: AlertItem) => {
+    setAlerts([]);
+    if (a.isVitals && a.patientId) {
+      navigate(`/app/ward/vitals?patientId=${encodeURIComponent(a.patientId)}`);
+    } else {
+      navigate('/app/nurse/tasks');
+    }
+  };
 
   return (
     <div className="fixed right-4 top-24 z-[60] flex flex-col items-end gap-2 pointer-events-none">
@@ -128,8 +139,8 @@ export default function NurseTaskAlerts() {
             <div
               role="button"
               tabIndex={0}
-              onClick={openTasks}
-              onKeyDown={(e) => { if (e.key === 'Enter') openTasks(); }}
+              onClick={() => openAlert(a)}
+              onKeyDown={(e) => { if (e.key === 'Enter') openAlert(a); }}
               className={`relative flex items-center gap-2.5 rounded-full bg-white py-2 pl-2.5 pr-2 shadow-xl ring-2 ${tone.ring} cursor-pointer transition-transform hover:scale-[1.03]`}
             >
               <span className={`relative flex h-7 w-7 items-center justify-center rounded-full ${tone.icon}`}>
