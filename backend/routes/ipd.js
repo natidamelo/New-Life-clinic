@@ -628,7 +628,7 @@ router.post('/admissions/:id/bed-charge', auth, async (req, res) => {
       ? await MedicalInvoice.findById(admission.invoiceId)
       : null;
     if (!invoice) {
-      const invoiceNumber = `IPD-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+      const invoiceNumber = await MedicalInvoice.generateInvoiceNumber();
       const patientName = admission.patientId.firstName && admission.patientId.lastName
         ? `${admission.patientId.firstName} ${admission.patientId.lastName}` : 'Unknown';
       invoice = new MedicalInvoice({
