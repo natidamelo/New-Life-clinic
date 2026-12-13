@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-hot-toast';
-import { Heart, Plus, Eye, Edit, Trash2, Search, FileText, XCircle, User, Calendar, Clock, Wrench, Bot, Send, Sparkles, RefreshCw, ChevronDown, ChevronUp, TrendingUp, TrendingDown, Minus, AlertTriangle, ShieldAlert, Lightbulb, Activity } from 'lucide-react';
+import { Heart, Plus, Eye, Edit, Trash2, Search, FileText, XCircle, User, Calendar, Clock, Wrench, Bot, Send, Sparkles, RefreshCw, ChevronDown, ChevronUp, TrendingUp, TrendingDown, Minus, AlertTriangle, ShieldAlert, Lightbulb, Activity, HeartPulse, Gauge, Waves, ArrowUpRight, ArrowDownRight, Filter, ArrowUpDown, Printer, Target, Stethoscope } from 'lucide-react';
 import vitalSignsService from '../../services/vitalSignsService';
 import PrintableEatingPlan from '../../components/PrintableEatingPlan';
 import { getBMICategory } from '../../utils/vitalSignsUtils';
@@ -10,6 +10,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import api from '../../services/api';
+import { cn } from '../../lib/utils';
 
 interface AIAnalysis {
   summary: string;
@@ -139,6 +140,135 @@ const BPSparkline: React.FC<{ records: VitalSigns[] }> = ({ records }) => {
   );
 };
 
+/* ─────────────────────────────────────────────────────────────
+   Clinical helpers — AHA blood-pressure taxonomy
+   Normal / Elevated / Stage 1 / Stage 2 / Hypertensive Crisis
+   ───────────────────────────────────────────────────────────── */
+export type BPClass = 'hypotension' | 'normal' | 'elevated' | 'stage1' | 'stage2' | 'crisis';
+
+const BP_ORDER: BPClass[] = ['hypotension', 'normal', 'elevated', 'stage1', 'stage2', 'crisis'];
+
+export const classifyBP = (systolic?: number | null, diastolic?: number | null): BPClass | null => {
+  const s = Number(systolic);
+  const d = Number(diastolic);
+  if (!s || !d || Number.isNaN(s) || Number.isNaN(d)) return null;
+  if (s >= 180 || d >= 120) return 'crisis';
+  if (s >= 140 || d >= 90) return 'stage2';
+  if (s >= 130 || d >= 80) return 'stage1';
+  if (s < 90 || d < 60) return 'hypotension';
+  if (s >= 120) return 'elevated';
+  return 'normal';
+};
+
+const BP_META: Record<BPClass, {
+  label: string;
+  short: string;
+  badge: string;
+  solid: string;
+  soft: string;
+  text: string;
+  risk: 'low' | 'watch' | 'high' | 'critical';
+}> = {
+  hypotension: {
+    label: 'Hypotension',
+    short: 'Low',
+    badge: 'bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
+    solid: 'bg-sky-500',
+    soft: 'bg-sky-500/10',
+    text: 'text-sky-600 dark:text-sky-400',
+    risk: 'watch',
+  },
+  normal: {
+    label: 'Normal',
+    short: 'Normal',
+    badge: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+    solid: 'bg-emerald-500',
+    soft: 'bg-emerald-500/10',
+    text: 'text-emerald-600 dark:text-emerald-400',
+    risk: 'low',
+  },
+  elevated: {
+    label: 'Elevated',
+    short: 'Elevated',
+    badge: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+    solid: 'bg-amber-500',
+    soft: 'bg-amber-500/10',
+    text: 'text-amber-600 dark:text-amber-400',
+    risk: 'watch',
+  },
+  stage1: {
+    label: 'Stage 1 Hypertension',
+    short: 'Stage 1',
+    badge: 'bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/30',
+    solid: 'bg-orange-500',
+    soft: 'bg-orange-500/10',
+    text: 'text-orange-600 dark:text-orange-400',
+    risk: 'high',
+  },
+  stage2: {
+    label: 'Stage 2 Hypertension',
+    short: 'Stage 2',
+    badge: 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
+    solid: 'bg-rose-500',
+    soft: 'bg-rose-500/10',
+    text: 'text-rose-600 dark:text-rose-400',
+    risk: 'high',
+  },
+  crisis: {
+    label: 'Hypertensive Crisis',
+    short: 'Crisis',
+    badge: 'bg-red-100 text-red-800 border-red-300 dark:bg-red-600/20 dark:text-red-300 dark:border-red-600/40',
+    solid: 'bg-red-600',
+    soft: 'bg-red-600/10',
+    text: 'text-red-600 dark:text-red-400',
+    risk: 'critical',
+  },
+};
+
+const getMAP = (systolic?: number | null, diastolic?: number | null): number | null => {
+  const s = Number(systolic);
+  const d = Number(diastolic);
+  if (!s || !d || Number.isNaN(s) || Number.isNaN(d)) return null;
+  return Math.round((s + 2 * d) / 3);
+};
+
+const getPulsePressure = (systolic?: number | null, diastolic?: number | null): number | null => {
+  const s = Number(systolic);
+  const d = Number(diastolic);
+  if (!s || !d || Number.isNaN(s) || Number.isNaN(d)) return null;
+  return s - d;
+};
+
+const initialsOf = (name: string): string => {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+// Safely resolve a display name from a record / task that may hold a string or populated object
+const resolvePatientName = (record: any): string => {
+  if (!record) return 'Unknown Patient';
+  const candidates = [record.patientName, record.name];
+  for (const c of candidates) {
+    if (typeof c === 'string' && c.trim()) return c;
+    if (c && typeof c === 'object') {
+      const composed = [c.firstName, c.lastName].filter(Boolean).join(' ').trim();
+      const val = c.fullName || c.name || composed;
+      if (val) return val;
+    }
+  }
+  return 'Unknown Patient';
+};
+
+const resolvePatientId = (record: any): string => {
+  if (!record) return 'Unknown ID';
+  const pid = record.patientId ?? record.id;
+  if (typeof pid === 'string' && pid) return pid;
+  if (pid && typeof pid === 'object') return pid._id || pid.id || 'Unknown ID';
+  return record._id || 'Unknown ID';
+};
+
 const BloodPressure: React.FC = () => {
   const { user, getToken } = useAuth();
   const [pendingVitalSigns, setPendingVitalSigns] = useState<VitalSigns[]>([]);
@@ -185,6 +315,12 @@ const BloodPressure: React.FC = () => {
     total: 0,
     pages: 0
   });
+  // Table toolbar: search / classification filter / sort
+  const [historySearch, setHistorySearch] = useState('');
+  const [classFilter, setClassFilter] = useState<'all' | BPClass>('all');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'severity'>('newest');
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
   const [formData, setFormData] = useState({
     patientId: '',
     patientName: '',
@@ -434,6 +570,17 @@ const BloodPressure: React.FC = () => {
       setCompletedVitalSigns([]);
     } finally {
       setLoading(false);
+      setLastRefreshed(new Date());
+    }
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([fetchVitalSigns(), fetchBloodPressureProcedures()]);
+      toast.success('Blood pressure data refreshed');
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -1068,9 +1215,11 @@ const BloodPressure: React.FC = () => {
     return 'bg-gray-100 text-gray-700';
   };
 
-  const getBPStatus = (systolic: number, diastolic: number) => {
-    if (systolic >= 180 || diastolic >= 110) return 'critical';
-    if (systolic >= 140 || diastolic >= 90) return 'warning';
+  // Coarse 3-tier status derived from the AHA classification (used for alerts / print)
+  const getBPStatus = (systolic?: number, diastolic?: number): 'normal' | 'warning' | 'critical' => {
+    const cls = classifyBP(systolic, diastolic);
+    if (cls === 'crisis') return 'critical';
+    if (cls && cls !== 'normal') return 'warning';
     return 'normal';
   };
 
@@ -1082,6 +1231,12 @@ const BloodPressure: React.FC = () => {
       default: return 'text-primary bg-primary/10';
     }
   };
+
+  // Classification helpers for the record / task table
+  const classOfRecord = (record: any): BPClass | null =>
+    classifyBP(Number(record?.systolic), Number(record?.diastolic));
+
+  const classMeta = (cls: BPClass | null) => (cls ? BP_META[cls] : null);
 
   // Smart pending grouping
   const getGroupedPendingTasks = () => {
@@ -1147,16 +1302,33 @@ const BloodPressure: React.FC = () => {
     return Object.values(groups);
   };
 
+  const bpRecords = () => completedVitalSigns.filter(r => r.systolic && r.diastolic);
+
   const calculateAvgBP = () => {
-    const records = completedVitalSigns.filter(r => r.systolic && r.diastolic);
-    if (records.length === 0) return '120/80';
+    const records = bpRecords();
+    if (records.length === 0) return { systolic: 0, diastolic: 0, text: '—/—' };
     const avgSystolic = Math.round(records.reduce((sum, r) => sum + (r.systolic || 0), 0) / records.length);
     const avgDiastolic = Math.round(records.reduce((sum, r) => sum + (r.diastolic || 0), 0) / records.length);
-    return `${avgSystolic}/${avgDiastolic}`;
+    return { systolic: avgSystolic, diastolic: avgDiastolic, text: `${avgSystolic}/${avgDiastolic}` };
+  };
+
+  // Trend of the mean arterial trend: recent half vs. earlier half (by date)
+  const calculateTrend = (): { direction: 'up' | 'down' | 'stable'; delta: number } => {
+    const records = bpRecords()
+      .slice()
+      .sort((a, b) => new Date(a.measurementDate || a.createdAt || 0).getTime() - new Date(b.measurementDate || b.createdAt || 0).getTime());
+    if (records.length < 4) return { direction: 'stable', delta: 0 };
+    const mid = Math.floor(records.length / 2);
+    const meanOf = (arr: VitalSigns[]) => arr.reduce((s, r) => s + (r.systolic || 0), 0) / (arr.length || 1);
+    const earlier = meanOf(records.slice(0, mid));
+    const recent = meanOf(records.slice(mid));
+    const delta = Math.round(recent - earlier);
+    if (Math.abs(delta) < 3) return { direction: 'stable', delta };
+    return { direction: delta > 0 ? 'up' : 'down', delta };
   };
 
   const calculateAlertRate = () => {
-    const records = completedVitalSigns.filter(r => r.systolic && r.diastolic);
+    const records = bpRecords();
     if (records.length === 0) return 0;
     const alertCount = records.filter(r => {
       const status = getBPStatus(r.systolic, r.diastolic);
@@ -1172,9 +1344,63 @@ const BloodPressure: React.FC = () => {
     return Math.round((analyzedCount / total) * 100);
   };
 
+  const calculateAvgMAP = (): number | null => {
+    const records = bpRecords();
+    if (records.length === 0) return null;
+    const sum = records.reduce((s, r) => s + (getMAP(r.systolic, r.diastolic) || 0), 0);
+    return Math.round(sum / records.length);
+  };
+
+  const criticalCount = () => bpRecords().filter(r => classifyBP(r.systolic, r.diastolic) === 'crisis').length;
+
+  // Distribution of AHA classes across all completed BP readings
+  const getClassDistribution = (): Record<BPClass, number> => {
+    const dist: Record<BPClass, number> = { hypotension: 0, normal: 0, elevated: 0, stage1: 0, stage2: 0, crisis: 0 };
+    bpRecords().forEach(r => {
+      const cls = classifyBP(r.systolic, r.diastolic);
+      if (cls) dist[cls] += 1;
+    });
+    return dist;
+  };
+
+  // Records after applying toolbar search / filter / sort
+  const getFilteredRecords = () => {
+    const raw: any[] = activeTab === 'pending' ? getGroupedPendingTasks() : completedVitalSigns;
+    let records = raw;
+
+    const term = historySearch.trim().toLowerCase();
+    if (term) {
+      records = records.filter(r => {
+        const name = resolvePatientName(r).toLowerCase();
+        const id = resolvePatientId(r).toLowerCase();
+        const bp = `${r.systolic || ''}/${r.diastolic || ''}`;
+        return name.includes(term) || id.toLowerCase().includes(term) || bp.includes(term);
+      });
+    }
+
+    if (activeTab === 'history' && classFilter !== 'all') {
+      records = records.filter(r => classOfRecord(r) === classFilter);
+    }
+
+    if (activeTab === 'history') {
+      const timeOf = (r: any) => new Date(r.measurementDate || r.recordedAt || r.createdAt || 0).getTime();
+      const severityRank = (r: any) => {
+        const idx = BP_ORDER.indexOf(classOfRecord(r) || 'normal');
+        return idx < 0 ? 0 : idx;
+      };
+      records = records.slice().sort((a, b) => {
+        if (sortOrder === 'oldest') return timeOf(a) - timeOf(b);
+        if (sortOrder === 'severity') return severityRank(b) - severityRank(a) || timeOf(b) - timeOf(a);
+        return timeOf(b) - timeOf(a);
+      });
+    }
+
+    return records;
+  };
+
   // Pagination logic
   const getCurrentPageRecords = () => {
-    const allRecords = activeTab === 'pending' ? getGroupedPendingTasks() : completedVitalSigns;
+    const allRecords = getFilteredRecords();
     const startIndex = (pagination.page - 1) * pagination.limit;
     const endIndex = startIndex + pagination.limit;
     return allRecords.slice(startIndex, endIndex);
@@ -1182,7 +1408,7 @@ const BloodPressure: React.FC = () => {
 
   // Update pagination when records change
   useEffect(() => {
-    const allRecords = activeTab === 'pending' ? getGroupedPendingTasks() : completedVitalSigns;
+    const allRecords = getFilteredRecords();
     const totalPages = Math.ceil(allRecords.length / pagination.limit);
     setPagination(prev => ({
       ...prev,
@@ -1190,120 +1416,226 @@ const BloodPressure: React.FC = () => {
       pages: totalPages,
       page: prev.page > totalPages ? 1 : prev.page
     }));
-  }, [pendingVitalSigns, completedVitalSigns, activeTab, pagination.limit]);
+  }, [pendingVitalSigns, completedVitalSigns, activeTab, pagination.limit, historySearch, classFilter, sortOrder]);
 
-  // Reset pagination when switching tabs
+  // Reset pagination when switching tabs or filters
   useEffect(() => {
     setPagination(prev => ({ ...prev, page: 1 }));
-  }, [activeTab]);
+  }, [activeTab, historySearch, classFilter, sortOrder]);
+
+  // Derived values for the dashboard summary (computed each render from real records)
+  const avgBP = calculateAvgBP();
+  const bpTrend = calculateTrend();
+  const classDist = getClassDistribution();
+  const totalReadings = BP_ORDER.reduce((sum, c) => sum + classDist[c], 0);
+  const avgMAP = calculateAvgMAP();
+  const aiCoverage = calculateAICoverage();
+  const alertRate = calculateAlertRate();
+  const crisisReadings = criticalCount();
+  const pendingPatientsCount = getGroupedPendingTasks().length;
 
   return (
     <div className="min-h-screen bg-muted/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header Section */}
-        <div className="mb-4">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center mb-2 lg:mb-0">
-              <div className="flex-shrink-0">
-                <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-destructive/20">
-                  <Heart className="h-4 w-4 text-destructive" />
+        {/* Header — Hero Banner */}
+        <div className="relative overflow-hidden rounded-2xl mb-6 bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 shadow-lg">
+          <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10" />
+          <div className="absolute right-24 -bottom-10 h-32 w-32 rounded-full bg-white/10" />
+          <div className="absolute -left-8 -bottom-16 h-32 w-32 rounded-full bg-white/5" />
+          <div className="relative p-5 lg:p-6">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm shrink-0">
+                  <HeartPulse className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-xl lg:text-2xl font-bold text-white flex flex-wrap items-center gap-2">
+                    Blood Pressure Management
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/20 text-white ring-1 ring-white/30 uppercase tracking-wider">
+                      <Sparkles className="h-3 w-3" /> AI Enhanced
+                    </span>
+                  </h1>
+                  <p className="text-xs lg:text-sm text-white/85 mt-1">
+                    Record, classify and trend blood pressure using AHA guidelines with AI clinical insight
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 mt-2 text-[11px] text-white/80">
+                    <span className="inline-flex items-center gap-1">
+                      <Activity className="h-3.5 w-3.5" /> {completedVitalSigns.length} readings on record
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5" /> Updated {lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
                 </div>
               </div>
-              <div className="ml-3">
-                <h1 className="text-lg lg:text-xl font-bold text-muted-foreground flex items-center gap-2">
-                  Blood Pressure Management
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r from-purple-500/20 to-blue-500/20 text-purple-600 border border-purple-200">
-                    <Sparkles className="h-3 w-3" /> AI Enhanced
-                  </span>
-                </h1>
-                <p className="text-xs lg:text-sm text-muted-foreground mt-0.5">Record and manage vital signs with AI-powered clinical analysis</p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={handleRefresh}
+                  disabled={refreshing}
+                  className="flex items-center justify-center px-3 py-1.5 rounded-md bg-white/15 ring-1 ring-white/25 text-white hover:bg-white/25 transition-colors duration-200 disabled:opacity-60"
+                  title="Refresh data"
+                >
+                  <RefreshCw className={cn('h-4 w-4 mr-1.5', refreshing && 'animate-spin')} />
+                  <span className="text-sm font-medium">Refresh</span>
+                </button>
+                <button
+                  onClick={() => setShowAIChat(true)}
+                  className="flex items-center justify-center px-3 py-1.5 rounded-md bg-white/15 ring-1 ring-white/25 text-white hover:bg-white/25 transition-colors duration-200"
+                >
+                  <Bot className="h-4 w-4 mr-1.5" />
+                  <span className="text-sm font-medium">AI Cardiologist</span>
+                </button>
+                <button
+                  onClick={() => setShowSearchModal(true)}
+                  className="flex items-center justify-center px-3 py-1.5 rounded-md bg-white/15 ring-1 ring-white/25 text-white hover:bg-white/25 transition-colors duration-200"
+                >
+                  <Search className="h-4 w-4 mr-1.5" />
+                  <span className="text-sm font-medium">Search History</span>
+                </button>
+                <button
+                  onClick={async () => {
+                    await fetchAllPatientsWithVitals();
+                    setShowPatientSelectionModal(true);
+                  }}
+                  className="flex items-center justify-center px-3 py-1.5 rounded-md bg-white/15 ring-1 ring-white/25 text-white hover:bg-white/25 transition-colors duration-200"
+                >
+                  <FileText className="h-4 w-4 mr-1.5" />
+                  <span className="text-sm font-medium">Eating Plan</span>
+                </button>
+                <button
+                  onClick={() => setShowForm(true)}
+                  className="flex items-center justify-center px-3 py-1.5 rounded-md bg-white text-rose-700 hover:bg-white/90 transition-colors duration-200 shadow-sm"
+                >
+                  <Plus className="h-4 w-4 mr-1.5" />
+                  <span className="text-sm font-semibold">New Record</span>
+                </button>
               </div>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <button
-                onClick={() => setShowAIChat(true)}
-                className="flex items-center justify-center px-3 py-1.5 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors duration-200 shadow-sm"
-              >
-                <Bot className="h-4 w-4 mr-1.5" />
-                <span className="text-sm font-medium">AI Cardiologist</span>
-              </button>
-              <button
-                onClick={() => setShowSearchModal(true)}
-                className="flex items-center justify-center px-3 py-1.5 bg-primary text-primary-foreground rounded-md hover:bg-primary transition-colors duration-200 shadow-sm"
-              >
-                <Search className="h-4 w-4 mr-1.5" />
-                <span className="text-sm font-medium">Search History</span>
-              </button>
-              <button
-                onClick={() => setShowForm(true)}
-                className="flex items-center justify-center px-3 py-1.5 bg-destructive text-primary-foreground rounded-md hover:bg-destructive transition-colors duration-200 shadow-sm"
-              >
-                <Plus className="h-4 w-4 mr-1.5" />
-                <span className="text-sm font-medium">New Vital Signs Record</span>
-              </button>
-              <button
-                onClick={async () => {
-                  await fetchAllPatientsWithVitals();
-                  setShowPatientSelectionModal(true);
-                }}
-                className="flex items-center justify-center px-3 py-1.5 bg-primary text-primary-foreground rounded-md hover:bg-primary transition-colors duration-200 shadow-sm"
-              >
-                <FileText className="h-4 w-4 mr-1.5" />
-                <span className="text-sm font-medium">Generate Eating Plan</span>
-              </button>
             </div>
           </div>
         </div>
 
         {/* KPI Stats Cards Panel */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
           {/* Card 1: Pending Measurements */}
-          <div className="bg-primary-foreground border border-border/30 rounded-xl p-4 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow duration-200">
-            <div className="p-3 bg-amber-500/10 text-amber-600 rounded-lg">
-              <Clock className="h-6 w-6" />
+          <div className="relative overflow-hidden bg-primary-foreground border border-border/30 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-200">
+            <div className="flex items-center justify-between">
+              <div className="p-2.5 bg-amber-500/10 text-amber-600 rounded-lg">
+                <Clock className="h-5 w-5" />
+              </div>
+              {pendingPatientsCount > 0 && (
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                  Action needed
+                </span>
+              )}
             </div>
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Patients Pending</p>
-              <h3 className="text-2xl font-bold text-muted-foreground mt-0.5">{getGroupedPendingTasks().length}</h3>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Awaiting vitals entry</p>
-            </div>
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-3">Patients Pending</p>
+            <h3 className="text-3xl font-bold text-foreground leading-tight">{pendingPatientsCount}</h3>
+            <p className="text-[11px] text-muted-foreground mt-0.5">Awaiting vitals entry</p>
           </div>
 
           {/* Card 2: Average BP */}
-          <div className="bg-primary-foreground border border-border/30 rounded-xl p-4 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow duration-200">
-            <div className="p-3 bg-blue-500/10 text-blue-600 rounded-lg">
-              <Activity className="h-6 w-6" />
+          <div className="relative overflow-hidden bg-primary-foreground border border-border/30 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-200">
+            <div className="flex items-center justify-between">
+              <div className="p-2.5 bg-blue-500/10 text-blue-600 rounded-lg">
+                <Activity className="h-5 w-5" />
+              </div>
+              {bpTrend.direction !== 'stable' && (
+                <span className={cn(
+                  'inline-flex items-center gap-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full',
+                  bpTrend.direction === 'up'
+                    ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                    : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                )}>
+                  {bpTrend.direction === 'up' ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                  {Math.abs(bpTrend.delta)} mmHg
+                </span>
+              )}
             </div>
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Average BP (30d)</p>
-              <h3 className="text-2xl font-bold text-muted-foreground mt-0.5">{calculateAvgBP()}</h3>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Mean history reading</p>
-            </div>
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-3">Average BP</p>
+            <h3 className="text-3xl font-bold text-foreground leading-tight">{avgBP.text}</h3>
+            <p className="text-[11px] text-muted-foreground mt-0.5">Mean of {totalReadings} readings</p>
           </div>
 
           {/* Card 3: Alert Rate */}
-          <div className="bg-primary-foreground border border-border/30 rounded-xl p-4 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow duration-200">
-            <div className="p-3 bg-red-500/10 text-red-600 rounded-lg">
-              <AlertTriangle className="h-6 w-6" />
+          <div className="relative overflow-hidden bg-primary-foreground border border-border/30 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-200">
+            <div className="flex items-center justify-between">
+              <div className="p-2.5 bg-rose-500/10 text-rose-600 rounded-lg">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                {totalReadings > 0 ? `${totalReadings - Math.round((alertRate / 100) * totalReadings)} normal` : 'No data'}
+              </span>
             </div>
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">BP Alert Rate</p>
-              <h3 className="text-2xl font-bold text-muted-foreground mt-0.5">{calculateAlertRate()}%</h3>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Warning or Critical status</p>
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-3">BP Alert Rate</p>
+            <h3 className="text-3xl font-bold text-foreground leading-tight">{alertRate}%</h3>
+            <div className="h-1.5 w-full rounded-full bg-muted mt-1.5 overflow-hidden">
+              <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-600" style={{ width: `${Math.min(alertRate, 100)}%` }} />
             </div>
           </div>
 
-          {/* Card 4: AI Coverage */}
-          <div className="bg-primary-foreground border border-border/30 rounded-xl p-4 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow duration-200">
-            <div className="p-3 bg-purple-500/10 text-purple-600 rounded-lg">
-              <Bot className="h-6 w-6" />
+          {/* Card 4: Critical Readings */}
+          <div className="relative overflow-hidden bg-primary-foreground border border-border/30 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-200">
+            <div className="flex items-center justify-between">
+              <div className={cn('p-2.5 rounded-lg', crisisReadings > 0 ? 'bg-red-600/10 text-red-600' : 'bg-emerald-500/10 text-emerald-600')}>
+                <ShieldAlert className="h-5 w-5" />
+              </div>
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                <Bot className="h-3 w-3" /> {aiCoverage}% AI
+              </span>
             </div>
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">AI Insight Coverage</p>
-              <h3 className="text-2xl font-bold text-muted-foreground mt-0.5">{calculateAICoverage()}%</h3>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Analyzed by AI Cardiologist</p>
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-3">Crisis Readings</p>
+            <h3 className={cn('text-3xl font-bold leading-tight', crisisReadings > 0 ? 'text-red-600 dark:text-red-400' : 'text-foreground')}>{crisisReadings}</h3>
+            <p className="text-[11px] text-muted-foreground mt-0.5">Systolic ≥ 180 / Diastolic ≥ 120</p>
+          </div>
+        </div>
+
+        {/* BP Classification Distribution */}
+        <div className="bg-primary-foreground border border-border/30 rounded-xl p-4 shadow-sm mb-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <Target className="h-4 w-4 text-muted-foreground" />
+              <h3 className="text-sm font-semibold text-foreground">BP Classification Distribution</h3>
+              <span className="text-[11px] text-muted-foreground hidden sm:inline">AHA categories · {totalReadings} readings</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Gauge className="h-3.5 w-3.5 text-blue-500" /> Avg MAP
+                <b className="text-foreground text-xs">{avgMAP ?? '—'}</b> mmHg
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Waves className="h-3.5 w-3.5 text-indigo-500" /> {avgBP.text !== '—/—' ? 'Systolic avg ' : 'Avg'}
+                <b className="text-foreground text-xs">{avgBP.text}</b>
+              </span>
             </div>
           </div>
+          {totalReadings > 0 ? (
+            <>
+              <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
+                {BP_ORDER.map(cls => classDist[cls] > 0 && (
+                  <div
+                    key={cls}
+                    className={cn('h-full transition-all', BP_META[cls].solid)}
+                    style={{ width: `${(classDist[cls] / totalReadings) * 100}%` }}
+                    title={`${BP_META[cls].label}: ${classDist[cls]}`}
+                  />
+                ))}
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mt-3">
+                {BP_ORDER.map(cls => (
+                  <div key={cls} className={cn('rounded-lg border px-2.5 py-2', BP_META[cls].badge)}>
+                    <div className="flex items-center gap-1.5">
+                      <span className={cn('h-2 w-2 rounded-full', BP_META[cls].solid)} />
+                      <span className="text-[11px] font-semibold truncate">{BP_META[cls].short}</span>
+                    </div>
+                    <div className="text-lg font-bold leading-tight">{classDist[cls]}</div>
+                    <div className="text-[10px] opacity-80">{Math.round((classDist[cls] / totalReadings) * 100)}% of readings</div>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground italic py-2">No readings yet — recorded blood pressures will be classified here.</p>
+          )}
         </div>
 
       {/* Form Modal */}
@@ -1606,47 +1938,103 @@ const BloodPressure: React.FC = () => {
           <div className={`${selectedPatientForDetails ? 'lg:col-span-8' : 'lg:col-span-12'} transition-all duration-300`}>
             {/* Records Section with Tabs */}
             <div className="bg-primary-foreground rounded-xl shadow-sm border border-border/30 overflow-hidden">
-          {/* Tab Navigation */}
+          {/* Tab Navigation + Toolbar */}
           <div className="border-b border-border/30">
-            <div className="px-6 py-4 bg-muted/10">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-muted-foreground">Blood Pressure Records</h3>
-                <div className="flex space-x-1">
-                  <button
-                    onClick={() => setActiveTab('pending')}
-                    className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                      activeTab === 'pending'
-                        ? 'bg-destructive text-primary-foreground'
-                        : 'text-muted-foreground hover:text-muted-foreground hover:bg-muted/20'
-                    }`}
-                  >
-                    Pending ({pendingVitalSigns.length})
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('history')}
-                    className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                      activeTab === 'history'
-                        ? 'bg-destructive text-primary-foreground'
-                        : 'text-muted-foreground hover:text-muted-foreground hover:bg-muted/20'
-                    }`}
-                  >
-                    History ({completedVitalSigns.length})
-                  </button>
-                  <button
-                    onClick={() => {
-                      setActiveTab('procedures');
-                      fetchBloodPressureProcedures();
-                    }}
-                    className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                      activeTab === 'procedures'
-                        ? 'bg-destructive text-primary-foreground'
-                        : 'text-muted-foreground hover:text-muted-foreground hover:bg-muted/20'
-                    }`}
-                  >
-                    Procedures ({bloodPressureProcedures.length})
-                  </button>
+            <div className="px-4 sm:px-6 pt-4 bg-muted/10">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-rose-500/10 text-rose-600">
+                    <HeartPulse className="h-4 w-4" />
+                  </div>
+                  <h3 className="text-base font-semibold text-foreground">Blood Pressure Records</h3>
+                </div>
+                <div className="flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1">
+                  {[
+                    { key: 'pending', label: 'Pending', count: pendingVitalSigns.length },
+                    { key: 'history', label: 'History', count: completedVitalSigns.length },
+                    { key: 'procedures', label: 'Procedures', count: bloodPressureProcedures.length },
+                  ].map(t => (
+                    <button
+                      key={t.key}
+                      onClick={() => {
+                        setActiveTab(t.key as any);
+                        if (t.key === 'procedures') fetchBloodPressureProcedures();
+                      }}
+                      className={cn(
+                        'px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors flex items-center gap-1.5',
+                        activeTab === t.key
+                          ? 'bg-primary-foreground shadow-sm text-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
+                      )}
+                    >
+                      {t.label}
+                      <span className={cn(
+                        'px-1.5 py-0.5 rounded-full text-[10px] font-semibold',
+                        activeTab === t.key ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-muted-foreground/10'
+                      )}>
+                        {t.count}
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </div>
+
+              {/* Toolbar — search / filter / sort (record tabs only) */}
+              {(activeTab === 'pending' || activeTab === 'history') && (
+                <div className="flex flex-wrap items-center gap-2 pt-3 pb-4">
+                  <div className="relative flex-1 min-w-[180px]">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <input
+                      type="text"
+                      value={historySearch}
+                      onChange={(e) => setHistorySearch(e.target.value)}
+                      placeholder="Search by patient, MRN or BP…"
+                      className="w-full pl-9 pr-8 py-1.5 text-sm border border-border/50 rounded-md bg-primary-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+                    />
+                    {historySearch && (
+                      <button
+                        onClick={() => setHistorySearch('')}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      >
+                        <XCircle className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                  {activeTab === 'history' && (
+                    <>
+                      <div className="relative">
+                        <Filter className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                        <select
+                          value={classFilter}
+                          onChange={(e) => setClassFilter(e.target.value as any)}
+                          className="appearance-none pl-8 pr-7 py-1.5 text-sm border border-border/50 rounded-md bg-primary-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+                        >
+                          <option value="all">All classes</option>
+                          {BP_ORDER.map(cls => <option key={cls} value={cls}>{BP_META[cls].label}</option>)}
+                        </select>
+                        <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                      </div>
+                      <div className="relative">
+                        <ArrowUpDown className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                        <select
+                          value={sortOrder}
+                          onChange={(e) => setSortOrder(e.target.value as any)}
+                          className="appearance-none pl-8 pr-7 py-1.5 text-sm border border-border/50 rounded-md bg-primary-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+                        >
+                          <option value="newest">Newest first</option>
+                          <option value="oldest">Oldest first</option>
+                          <option value="severity">Highest severity</option>
+                        </select>
+                        <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                      </div>
+                    </>
+                  )}
+                  <span className="text-[11px] text-muted-foreground ml-auto">
+                    {getFilteredRecords().length} record{getFilteredRecords().length === 1 ? '' : 's'}
+                  </span>
+                </div>
+              )}
+              {activeTab === 'procedures' && <div className="pb-4" />}
             </div>
           </div>
 
@@ -1659,7 +2047,7 @@ const BloodPressure: React.FC = () => {
                 <p className="text-muted-foreground font-medium">Loading vital signs records...</p>
                 <p className="text-sm text-muted-foreground mt-1">Please wait while we fetch your data</p>
               </div>
-            ) : (
+            ) : ((activeTab === 'pending' && pendingVitalSigns.length === 0) || (activeTab === 'history' && completedVitalSigns.length === 0)) ? null : (
               <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
                               <thead className="bg-muted/10">
@@ -1688,10 +2076,38 @@ const BloodPressure: React.FC = () => {
                   </tr>
                 </thead>
                              <tbody className="bg-primary-foreground divide-y divide-gray-200">
+                 {getCurrentPageRecords().length === 0 && (
+                   <tr>
+                     <td colSpan={7} className="px-6 py-14 text-center">
+                       <div className="flex flex-col items-center gap-3">
+                         <div className="flex items-center justify-center h-14 w-14 rounded-full bg-muted/20">
+                           <Search className="h-7 w-7 text-muted-foreground/40" />
+                         </div>
+                         <div>
+                           <p className="text-sm font-semibold text-muted-foreground">No matching records</p>
+                           <p className="text-xs text-muted-foreground/80 mt-1">
+                             {historySearch || classFilter !== 'all'
+                               ? 'Try adjusting your search or filter criteria.'
+                               : activeTab === 'pending'
+                                 ? 'No pending blood pressure checks right now.'
+                                 : 'No completed blood pressure records yet.'}
+                           </p>
+                         </div>
+                         {(historySearch || classFilter !== 'all') && (
+                           <button
+                             onClick={() => { setHistorySearch(''); setClassFilter('all'); }}
+                             className="text-xs font-semibold text-primary hover:underline"
+                           >
+                             Clear filters
+                           </button>
+                         )}
+                       </div>
+                     </td>
+                   </tr>
+                 )}
                  {getCurrentPageRecords().map((record) => {
                    // Check if this is a pending task or completed record
                     const isPendingTask = activeTab === 'pending' || (record.status as any) === 'PENDING' || record.type === 'VITAL_SIGNS';
-                   const status = isPendingTask ? 'pending' : getBPStatus(record.systolic, record.diastolic);
                    
                    // Extract the Patient's MongoDB _id from the record.
                    // After .populate(), patientId becomes an object { _id, firstName, lastName, patientId }
@@ -1787,16 +2203,51 @@ const BloodPressure: React.FC = () => {
                               Pending
                             </div>
                           ) : (
-                            <div className="text-sm font-bold text-muted-foreground">
-                              {record.systolic}/{record.diastolic}
-                            </div>
+                            (() => {
+                              const meta = classMeta(classOfRecord(record));
+                              const map = getMAP(record.systolic, record.diastolic);
+                              const pp = getPulsePressure(record.systolic, record.diastolic);
+                              return (
+                                <>
+                                  <div className="flex items-baseline gap-0.5">
+                                    <span className={cn('text-base font-bold tabular-nums', meta?.text || 'text-muted-foreground')}>
+                                      {record.systolic}
+                                    </span>
+                                    <span className="text-muted-foreground/40 font-bold">/</span>
+                                    <span className={cn('text-base font-bold tabular-nums', meta?.text || 'text-muted-foreground')}>
+                                      {record.diastolic}
+                                    </span>
+                                  </div>
+                                  <div className="text-[10px] text-muted-foreground font-medium flex items-center gap-1.5 mt-0.5">
+                                    <span>mmHg</span>
+                                    {map != null && <span className="text-muted-foreground/60">· MAP {map}</span>}
+                                    {pp != null && <span className="text-muted-foreground/60">· PP {pp}</span>}
+                                  </div>
+                                </>
+                              );
+                            })()
                           )}
-                          <div className="text-xs text-muted-foreground font-medium">mmHg</div>
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${isPendingTask ? 'text-accent-foreground bg-accent/20 border border-yellow-200' : getBPStatusColor(status)}`}>
-                            {isPendingTask ? `Pending (${record.tasks?.length || 1})` : status.charAt(0).toUpperCase() + status.slice(1)}
-                          </span>
+                          {isPendingTask ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full text-amber-700 bg-amber-100 border border-amber-200 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30">
+                              <Clock className="h-3 w-3" />
+                              Pending ({record.tasks?.length || 1})
+                            </span>
+                          ) : (
+                            (() => {
+                              const meta = classMeta(classOfRecord(record));
+                              if (!meta) {
+                                return <span className="inline-flex px-2.5 py-1 text-xs font-semibold rounded-full text-muted-foreground bg-muted/40 border border-border/50">No data</span>;
+                              }
+                              return (
+                                <span className={cn('inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full border', meta.badge)}>
+                                  <span className={cn('h-1.5 w-1.5 rounded-full', meta.solid)} />
+                                  {meta.short}
+                                </span>
+                              );
+                            })()
+                          )}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-xs text-muted-foreground">
                           {isPendingTask ? 'Not measured' : `${(record?.position || 'sitting').charAt(0).toUpperCase() + (record?.position || 'sitting').slice(1)} / ${(record?.arm || 'left').charAt(0).toUpperCase() + (record?.arm || 'left').slice(1)}`}
@@ -2168,6 +2619,43 @@ const BloodPressure: React.FC = () => {
               <span className="font-semibold text-muted-foreground">{selectedPatientForDetails.records.length}</span>
             </div>
           </div>
+
+          {/* Latest Reading Snapshot */}
+          {(() => {
+            const latest = [...selectedPatientForDetails.records]
+              .filter(r => r.systolic && r.diastolic)
+              .sort((a, b) => new Date(b.measurementDate || b.recordedAt || b.createdAt || '').getTime() - new Date(a.measurementDate || a.recordedAt || a.createdAt || '').getTime())[0];
+            if (!latest) return null;
+            const meta = classMeta(classOfRecord(latest));
+            const map = getMAP(latest.systolic, latest.diastolic);
+            const pp = getPulsePressure(latest.systolic, latest.diastolic);
+            return (
+              <div className={cn('rounded-lg border p-3', meta ? meta.soft : 'bg-muted/10 border-border/30')}>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <Gauge className="h-3 w-3" /> Latest Reading
+                  </span>
+                  {meta && (
+                    <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded-full border', meta.badge)}>
+                      <span className={cn('h-1.5 w-1.5 rounded-full', meta.solid)} />
+                      {meta.short}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-baseline gap-1 mt-1.5">
+                  <span className={cn('text-2xl font-bold tabular-nums', meta?.text || 'text-foreground')}>{latest.systolic}</span>
+                  <span className="text-muted-foreground/40 font-bold text-lg">/</span>
+                  <span className={cn('text-2xl font-bold tabular-nums', meta?.text || 'text-foreground')}>{latest.diastolic}</span>
+                  <span className="text-[10px] text-muted-foreground font-medium ml-1">mmHg</span>
+                </div>
+                <div className="flex items-center gap-3 mt-1 text-[10px] text-muted-foreground">
+                  {map != null && <span className="flex items-center gap-1"><Target className="h-3 w-3" /> MAP {map}</span>}
+                  {pp != null && <span className="flex items-center gap-1"><Waves className="h-3 w-3" /> PP {pp}</span>}
+                  {latest.pulse != null && <span className="flex items-center gap-1"><Activity className="h-3 w-3" /> {latest.pulse} bpm</span>}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Sparkline Chart */}
           <BPSparkline records={selectedPatientForDetails.records} />
