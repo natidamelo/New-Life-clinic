@@ -3415,7 +3415,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
     return (
       <div className="space-y-4">
         {/* Header */}
-        <div className="flex items-center justify-between bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-100 rounded-xl p-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-100 rounded-xl p-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-rose-500 flex items-center justify-center flex-shrink-0">
               <Mail className="w-5 h-5 text-white" />
@@ -3863,7 +3863,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
           <div className="absolute -bottom-8 -left-8 w-36 h-36 rounded-full bg-white/5 dark:hidden" />
           <div className="absolute top-4 right-40 w-20 h-20 rounded-full bg-white/5 dark:hidden" />
 
-          <div className="relative px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="relative px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             {/* Left: greeting + subtitle */}
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-2xl bg-white/15 dark:bg-muted/30 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/20 dark:border-[var(--color-border)]">
@@ -3877,15 +3877,15 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
             </div>
 
             {/* Right: search + refresh */}
-            <div className="flex items-center gap-3 flex-wrap">
-              <div className="relative">
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap w-full sm:w-auto">
+              <div className="relative flex-1 min-w-0 sm:flex-none">
                 <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/80 dark:text-[var(--color-text-muted)]" />
                 <input
                   type="text"
                   placeholder="Search patients..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="doctor-dashboard-search pl-9 pr-4 py-2 text-sm rounded-xl bg-blue-900/50 border border-white/25 text-white placeholder-white/70 caret-white focus:outline-none focus:ring-2 focus:ring-white/40 dark:bg-muted/50 dark:border-[var(--color-border)] dark:text-[var(--color-text-primary)] dark:placeholder-[var(--color-text-muted)]/60 dark:focus:ring-primary/40 w-56"
+                  className="doctor-dashboard-search pl-9 pr-4 py-2 text-sm rounded-xl bg-blue-900/50 border border-white/25 text-white placeholder-white/70 caret-white focus:outline-none focus:ring-2 focus:ring-white/40 dark:bg-muted/50 dark:border-[var(--color-border)] dark:text-[var(--color-text-primary)] dark:placeholder-[var(--color-text-muted)]/60 dark:focus:ring-primary/40 w-full sm:w-56"
                 />
               </div>
               <button
@@ -3901,7 +3901,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
       </div>
 
       {/* Main Content Area */}
-      <div className="px-6">
+      <div className="px-0 sm:px-6">
         {/* ── Upgraded Stats Cards ── */}
         {dashboardStats && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
@@ -3942,7 +3942,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
 
         {/* ── Upgraded Tabs ── */}
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="mb-6">
-          <TabsList className="w-full justify-start flex h-auto p-1 bg-white dark:bg-muted border border-gray-200 dark:border-border rounded-xl shadow-sm gap-0.5 overflow-x-auto">
+          <TabsList className="w-full justify-start flex h-auto p-1 bg-white dark:bg-muted border border-gray-200 dark:border-border rounded-xl shadow-sm gap-0.5 overflow-x-auto flex-nowrap">
             {[
               { value: 'patients', label: 'My Patients', icon: '👥', dot: '#3B82F6', bg: '#EFF6FF' },
               { value: 'my-appointments', label: 'My Appointments', icon: '📅', dot: '#8B5CF6', bg: '#F5F3FF' },
@@ -3957,7 +3957,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
               <TabsTrigger
                 key={tab.value}
                 value={tab.value}
-                className="flex-1 flex items-center justify-center gap-2 py-1.5 px-3 whitespace-nowrap transition-all"
+                className="shrink-0 sm:flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 whitespace-nowrap transition-all"
               >
                 <span className="text-[13px]">{tab.icon}</span>
                 <span className="text-[13px] font-medium">{tab.label}</span>
@@ -3976,7 +3976,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
               ) : (
                 <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-sm overflow-hidden">
                   {/* Table Header */}
-                  <div className="px-5 py-3 bg-gradient-to-r from-gray-50 to-blue-50/30 dark:from-[var(--color-surface-raised)] dark:to-[var(--color-surface-raised)]/90 border-b border-gray-200 dark:border-[var(--color-border)] flex items-center justify-between gap-3">
+                  <div className="px-4 sm:px-5 py-3 bg-gradient-to-r from-gray-50 to-blue-50/30 dark:from-[var(--color-surface-raised)] dark:to-[var(--color-surface-raised)]/90 border-b border-gray-200 dark:border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
                         <UserIcon className="w-4 h-4 text-white" />
@@ -4017,7 +4017,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                     </div>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full">
+                    <table className="w-full min-w-[760px]">
                       <thead>
                         <tr className="border-b border-gray-100 dark:border-border bg-gray-50/60 dark:bg-muted/40">
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Patient</th>
@@ -4323,7 +4323,8 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
               </div>
             ) : (
               <div>
-                <table className="w-full divide-y divide-gray-200">
+                <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] divide-y divide-gray-200">
                   <thead>
                     <tr>
                       <th className="px-4 py-2 text-left">Medication</th>
@@ -4434,6 +4435,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                       })}
                   </tbody>
                 </table>
+                </div>
                 <div className="flex items-center justify-between px-4 py-3 border-t mt-2">
                   <div className="text-xs text-muted-foreground">Page {prescriptionsPage} of {prescriptionsTotalPages}</div>
                   <div className="flex gap-2">
