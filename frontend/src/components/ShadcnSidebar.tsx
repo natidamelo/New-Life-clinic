@@ -28,6 +28,7 @@ import {
   CreditCardIcon
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../context/AuthContext';
+import NurseTaskAlerts from './NurseTaskAlerts';
 import { useSafeTheme } from '../hooks/useSafeTheme';
 import toast from 'react-hot-toast';
 import attendanceService from '../services/attendanceService';
@@ -559,6 +560,7 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
     <AttendanceOverlay>
       <SidebarProvider>
         <div className="flex min-h-screen w-full bg-background overflow-x-hidden">
+          <NurseTaskAlerts />
           <Sidebar variant="inset" className="no-print">
             {/* Header with Logo */}
             <SidebarHeader className="border-b border-sidebar-border pb-3">
