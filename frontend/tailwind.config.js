@@ -11,6 +11,8 @@ module.exports = {
         forest: "var(--forest)",
         sage: "var(--sage)",
         sun: "var(--sun)",
+        clay: "var(--clay)",
+        linen: "var(--linen)",
         ink: "var(--chart-ink)",
         paper: "var(--chart-paper)",
         pulse: "var(--chart-pulse)",
