@@ -307,36 +307,9 @@ const RecordVitalsPage: React.FC = () => {
   const handleSelectPatient = async (patient: Patient) => {
     setLoadingPatientId(patient.id || patient._id || '');
     try {
-      const toStr = (v: any) => (v !== undefined && v !== null ? String(v) : '');
-
-      // Check if the patient has current vitals recorded for this visit.
-      // Reception resets vitals to {} when re-sending a returning patient,
-      // so we treat an empty/missing vitals object as a brand-new recording session.
-      const currentVitals = patient.vitals;
-      const hasCurrentVitals = !!(
-        currentVitals &&
-        (currentVitals.temperature || currentVitals.heartRate || currentVitals.bloodPressure)
-      );
-
-      if (hasCurrentVitals) {
-        // Patient already has vitals for this visit — pre-fill so the nurse can update them.
-        setForm({
-          temperature:      toStr(currentVitals!.temperature),
-          bloodPressure:    toStr(currentVitals!.bloodPressure),
-          heartRate:        toStr(currentVitals!.heartRate),
-          respiratoryRate:  toStr(currentVitals!.respiratoryRate),
-          oxygenSaturation: toStr(currentVitals!.oxygenSaturation),
-          bloodSugar:       toStr(currentVitals!.bloodSugar),
-          pain:             toStr(currentVitals!.pain),
-          weight:           toStr(currentVitals!.weight),
-          height:           toStr(currentVitals!.height),
-          bmi:              toStr(currentVitals!.bmi),
-        });
-      } else {
-        // New visit — start with a blank form so the nurse records fresh vitals.
-        setForm(emptyForm());
-      }
-
+      // Always start with a blank form so the nurse writes the NEW vitals.
+      // Previous readings stay on record and must not be resubmitted as-is.
+      setForm(emptyForm());
       setSelectedPatient(patient);
     } finally {
       setLoadingPatientId(null);
