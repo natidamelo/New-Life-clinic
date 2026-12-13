@@ -592,21 +592,29 @@ const getPatients = async (page: number = 1, limit: number = 10, includeHidden: 
 
     // Use the API client instead of raw axios
     const response = await api.get(`/api/patients?${params.toString()}`);
-    
-    if (response.data && Array.isArray(response.data.patients)) {
+
+    // /api/patients responds with { success, data: [...], pagination }
+    const rawList: Patient[] | null =
+      (Array.isArray(response.data?.data) && response.data.data) ||
+      (Array.isArray(response.data?.patients) && response.data.patients) ||
+      null;
+
+    if (rawList) {
       // Process to ensure id field exists
-      const processedPatients = response.data.patients.map((patient: Patient) => {
+      const processedPatients = rawList.map((patient: Patient) => {
         if (patient._id && !patient.id) {
           patient.id = patient._id.toString();
         }
         return patient;
       });
-      
+
+      const pagination = response.data?.pagination || {};
+
       return {
         patients: processedPatients,
-        currentPage: response.data.currentPage || page,
-        totalPages: response.data.totalPages || 1,
-        totalPatients: response.data.totalPatients || processedPatients.length
+        currentPage: pagination.page || response.data.currentPage || page,
+        totalPages: pagination.pages || response.data.totalPages || 1,
+        totalPatients: pagination.total || response.data.totalPatients || processedPatients.length
       };
     }
     
