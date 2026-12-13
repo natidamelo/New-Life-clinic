@@ -154,6 +154,17 @@ const typeIcon: Record<string, React.ReactNode> = {
   other:      <ClipboardList size={14} />,
 };
 
+// Map backend task types (e.g. VITAL_SIGNS) to the UI keys used by icon/colour maps and stats.
+function normalizeTaskType(raw?: string): string {
+  switch ((raw || '').toUpperCase()) {
+    case 'MEDICATION': return 'medication';
+    case 'VITAL_SIGNS': return 'vitals';
+    case 'PROCEDURE': return 'procedure';
+    case 'INJECTION': return 'injection';
+    default: return (raw || 'other').toLowerCase();
+  }
+}
+
 function formatTime(iso: string) {
   try {
     return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -222,7 +233,7 @@ const ModernWardDashboard: React.FC = () => {
             id: t._id || t.id || '',
             patientName: t.patientName || t.patientInfo?.fullName || 'Unknown',
             description: t.description || '',
-            type: (t.taskType || 'other').toLowerCase(),
+            type: normalizeTaskType(t.taskType),
             priority: (t.priority || 'normal').toLowerCase(),
             status: (t.status || 'pending').toLowerCase(),
             dueTime: t.dueDate || '',
