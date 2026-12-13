@@ -658,7 +658,8 @@ const NurseTasksNew: React.FC = () => {
         console.log('📋 Fetching medication tasks with optimized query...');
         
         const queryParams = {
-          taskType: 'MEDICATION',
+          // Include ordered vitals/procedures alongside medications so doctor orders reach the nurse.
+          taskType: 'MEDICATION,VITAL_SIGNS,PROCEDURE,OTHER',
           status: 'PENDING' // Only get pending tasks to avoid duplicates
         };
         
@@ -2377,7 +2378,7 @@ const NurseTasksNew: React.FC = () => {
           <div className="flex items-center justify-between h-14">
             <div className="flex items-center space-x-3">
               <CheckSquare className="w-6 h-6 text-primary" />
-              <h1 className="text-xl font-bold text-muted-foreground">Medication Checklist</h1>
+              <h1 className="text-xl font-bold text-muted-foreground">Nurse Tasks</h1>
               <span className="px-2 py-1 bg-primary/20 text-primary rounded-full text-xs font-medium">
                 {getFilteredTasks().length} of {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
               </span>
@@ -2535,7 +2536,7 @@ const NurseTasksNew: React.FC = () => {
             <p className="text-muted-foreground text-sm">
               {searchQuery || selectedStatus !== 'ALL' || selectedPriority !== 'ALL' || selectedTaskType !== 'ALL'
                 ? 'Try adjusting your search or filters'
-                : 'No medication tasks available at the moment'
+                : 'No tasks available at the moment'
               }
             </p>
           </div>

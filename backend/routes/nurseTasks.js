@@ -15,7 +15,9 @@ router.get('/', auth, async (req, res) => {
     const query = {};
     
     if (req.query.assignedTo) {
-      query.assignedTo = req.query.assignedTo;
+      // Include tasks assigned to this nurse as well as unassigned tasks
+      // (e.g. doctor-ordered vitals have no assignedTo yet and must still appear).
+      query.assignedTo = { $in: [req.query.assignedTo, null] };
     }
     
     if (req.query.status) {

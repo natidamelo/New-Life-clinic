@@ -337,6 +337,8 @@ const getMedicationTasks = async (token: string, params?: {
   status?: string;
   nurseId?: string;
   patientId?: string;
+  // Comma-separated task types (e.g. "MEDICATION,VITAL_SIGNS"). Defaults to MEDICATION.
+  taskType?: string;
   limit?: number;
   page?: number;
 }): Promise<NurseTask[]> => {
@@ -344,7 +346,7 @@ const getMedicationTasks = async (token: string, params?: {
 
   const fetchPage = async (page: number): Promise<{ batch: NurseTask[]; totalPages: number; hasMore: boolean }> => {
     const queryParams = new URLSearchParams();
-    queryParams.append('taskType', 'MEDICATION');
+    queryParams.append('taskType', params?.taskType || 'MEDICATION');
     queryParams.append('_t', `${Date.now()}-p${page}`);
     if (params?.status) queryParams.append('status', params.status);
     if (params?.nurseId) queryParams.append('assignedTo', params.nurseId);
