@@ -1,11 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import { Activity, Bell } from 'lucide-react';
+import { Activity, Bell, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import nurseTaskService from '../services/nurseTaskService';
 
 const POLL_MS = 20000;
+const MAX_VISIBLE = 3;
+
+interface AlertItem {
+  id: string;
+  patientName: string;
+  description: string;
+  isVitals: boolean;
+}
 
 // Two short beeps via the Web Audio API (no audio asset needed).
 function playAlertSound() {
@@ -38,7 +45,7 @@ function playAlertSound() {
 
 /**
  * Watches for newly-assigned nurse tasks (e.g. a doctor ordering vitals) and
- * alerts the nurse with a sound + clickable pop-up, on any page.
+ * alerts the nurse with a sound + blinking oval badge docked on the right side.
  */
 export default function NurseTaskAlerts() {
   const { user, getToken } = useAuth();
@@ -46,6 +53,7 @@ export default function NurseTaskAlerts() {
   const enabled = (user?.role || '').toLowerCase() === 'nurse';
   const seenRef = useRef<Set<string>>(new Set());
   const readyRef = useRef(false);
+  const [alerts, setAlerts] = useState<AlertItem[]>([]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -65,39 +73,29 @@ export default function NurseTaskAlerts() {
           return;
         }
 
-        pending
-          .filter((t) => {
+        const fresh = pending.filter((t) => {
+          const id = t._id || t.id || '';
+          return id && !seenRef.current.has(id);
+        });
+        if (fresh.length === 0) return;
+
+        fresh.forEach((t) => seenRef.current.add(t._id || t.id || ''));
+        playAlertSound();
+        setAlerts((prev) => {
+          const next = [...prev];
+          fresh.forEach((t) => {
             const id = t._id || t.id || '';
-            return id && !seenRef.current.has(id);
-          })
-          .forEach((t) => {
-            const id = t._id || t.id || '';
-            seenRef.current.add(id);
-            const isVitals = (t.taskType || '').toUpperCase() === 'VITAL_SIGNS';
-            playAlertSound();
-            toast(
-              (toastItem) => (
-                <div className="flex items-start gap-3 max-w-sm">
-                  <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${isVitals ? 'bg-rose-100 text-rose-600' : 'bg-sky-100 text-sky-600'}`}>
-                    {isVitals ? <Activity className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
-                  </span>
-                  <div className="text-sm">
-                    <p className="font-semibold text-slate-800">
-                      {isVitals ? 'New vitals ordered' : 'New task'}
-                    </p>
-                    <p className="text-slate-600">{t.patientName} — {t.description}</p>
-                    <button
-                      className="mt-2 rounded-md bg-slate-900 px-3 py-1 text-xs font-medium text-white hover:bg-slate-700"
-                      onClick={() => { toast.dismiss(toastItem.id); navigate('/app/nurse/tasks'); }}
-                    >
-                      View task
-                    </button>
-                  </div>
-                </div>
-              ),
-              { id: `nt-${id}`, duration: 10000 }
-            );
+            if (!next.some((a) => a.id === id)) {
+              next.push({
+                id,
+                patientName: t.patientName || 'Patient',
+                description: t.description || 'New task',
+                isVitals: (t.taskType || '').toUpperCase() === 'VITAL_SIGNS',
+              });
+            }
           });
+          return next;
+        });
       } catch {
         /* ignore transient fetch errors */
       }
@@ -109,7 +107,55 @@ export default function NurseTaskAlerts() {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [enabled, getToken, navigate]);
+  }, [enabled, getToken]);
 
-  return null;
+  if (!enabled || alerts.length === 0) return null;
+
+  const visible = alerts.slice(0, MAX_VISIBLE);
+  const hiddenCount = alerts.length - visible.length;
+  const openTasks = () => { setAlerts([]); navigate('/app/nurse/tasks'); };
+
+  return (
+    <div className="fixed right-4 top-24 z-[60] flex flex-col items-end gap-2 pointer-events-none">
+      {visible.map((a) => (
+        <div
+          key={a.id}
+          role="button"
+          tabIndex={0}
+          onClick={openTasks}
+          onKeyDown={(e) => { if (e.key === 'Enter') openTasks(); }}
+          className={`pointer-events-auto flex items-center gap-2.5 rounded-full py-2 pl-2.5 pr-2 shadow-lg ring-1 animate-pulse cursor-pointer transition-transform hover:scale-[1.03] ${
+            a.isVitals ? 'bg-rose-600 ring-rose-300 text-white' : 'bg-sky-600 ring-sky-300 text-white'
+          }`}
+        >
+          <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/25">
+            {a.isVitals ? <Activity className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
+            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-white animate-ping" />
+          </span>
+          <div className="leading-tight pr-1">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-white/85">
+              {a.isVitals ? 'New vitals ordered' : 'New task'}
+            </p>
+            <p className="text-xs font-medium max-w-[190px] truncate">{a.patientName} — {a.description}</p>
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss"
+            onClick={(e) => { e.stopPropagation(); setAlerts((prev) => prev.filter((x) => x.id !== a.id)); }}
+            className="flex h-6 w-6 items-center justify-center rounded-full text-white/80 hover:bg-white/20 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      ))}
+      {hiddenCount > 0 && (
+        <button
+          onClick={openTasks}
+          className="pointer-events-auto rounded-full bg-slate-900/90 px-3 py-1 text-xs font-medium text-white shadow-lg hover:bg-slate-900"
+        >
+          +{hiddenCount} more task{hiddenCount > 1 ? 's' : ''}
+        </button>
+      )}
+    </div>
+  );
 }
