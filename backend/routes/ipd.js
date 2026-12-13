@@ -643,6 +643,8 @@ router.post('/admissions/:id/bed-charge', auth, async (req, res) => {
         amountPaid: 0,
         issueDate: new Date(),
         dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        createdBy: req.user._id,
+        lastUpdatedBy: req.user._id,
         status: 'pending'
       });
       await invoice.save();
