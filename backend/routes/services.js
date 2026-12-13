@@ -212,6 +212,9 @@ router.post('/', auth, // Allow all authenticated users to create services
       console.log(`✅ Created service: ${service.name} in Service collection`);
       res.status(201).json(service);
     } catch (err) {
+      if (err.code === 11000) {
+        return res.status(409).json({ message: 'A service with this code already exists in this clinic.', error: 'duplicate_code' });
+      }
       res.status(500).json({ message: 'Failed to create service', error: err.message });
     }
   }
@@ -402,6 +405,9 @@ router.put('/:id', auth, checkRole('admin'),
 
       res.json(service);
     } catch (err) {
+      if (err.code === 11000) {
+        return res.status(409).json({ message: 'A service with this code already exists in this clinic.', error: 'duplicate_code' });
+      }
       res.status(500).json({ message: 'Failed to update service', error: err.message });
     }
   }

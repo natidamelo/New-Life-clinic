@@ -95,7 +95,14 @@ const ServiceSchema = new mongoose.Schema({
 
 // Create indexes for more efficient per-clinic queries and code uniqueness
 ServiceSchema.index({ clinicId: 1, name: 1 });
-ServiceSchema.index({ clinicId: 1, code: 1 }, { unique: true, sparse: true });
+// Service codes must be unique WITHIN a clinic, but only when a code is actually
+// supplied. A partial index excludes empty/missing codes; a `sparse` compound index
+// cannot (clinicId is always present, so every code-less row would be indexed and
+// collide on (clinicId, null), which made the index impossible to build).
+ServiceSchema.index(
+  { clinicId: 1, code: 1 },
+  { unique: true, partialFilterExpression: { code: { $gt: '' } } }
+);
 
 const Service = mongoose.model('Service', ServiceSchema);
 

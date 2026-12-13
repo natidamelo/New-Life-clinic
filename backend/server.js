@@ -390,6 +390,25 @@ const connectDB = async () => {
         console.error('❌ clinicId backfill failed:', err.message);
       }
 
+      // Remove the legacy global unique index on services.code. It enforced
+      // uniqueness across ALL clinics (blocking service creation in new clinics
+      // with codes that already existed elsewhere) and was never replaced because
+      // the per-clinic compound index could not build. syncIndexes() drops it and
+      // creates the correct per-clinic partial unique index.
+      try {
+        const Service = require('./models/Service');
+        const svcColl = mongoose.connection.db.collection('services');
+        const indexNames = (await svcColl.indexes()).map((ix) => ix.name);
+        if (indexNames.includes('code_1')) {
+          await svcColl.dropIndex('code_1');
+          console.log('✅ Dropped legacy global unique index services.code_1');
+        }
+        await Service.syncIndexes();
+        console.log('✅ Service indexes synchronised');
+      } catch (err) {
+        console.error('❌ Service index migration failed:', err.message);
+      }
+
       try {
         await initializeDefaultCardTypes();
         console.log('✅ Default card types initialization completed');
