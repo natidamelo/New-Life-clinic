@@ -7,7 +7,7 @@ const WardBed = require('../models/WardBed');
 const Patient = require('../models/Patient');
 const User = require('../models/User');
 const NurseTask = require('../models/NurseTask');
-const MedicalInvoice = require('../models/MedicalInvoice');
+const billingService = require('../services/billingService');
 const Notification = require('../models/Notification');
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -624,34 +624,7 @@ router.post('/admissions/:id/bed-charge', auth, async (req, res) => {
     }
     const total = numDays * pricePerDay;
     const desc = description || `IPD Bed - ${admission.wardName} Room ${admission.roomNumber} Bed ${admission.bedNumber} (${numDays} day(s))`;
-    let invoice = admission.invoiceId
-      ? await MedicalInvoice.findById(admission.invoiceId)
-      : null;
-    if (!invoice) {
-      const invoiceNumber = await MedicalInvoice.generateInvoiceNumber();
-      const patientName = admission.patientId.firstName && admission.patientId.lastName
-        ? `${admission.patientId.firstName} ${admission.patientId.lastName}` : 'Unknown';
-      invoice = new MedicalInvoice({
-        patient: admission.patientId._id,
-        patientId: admission.patientId.patientId || admission.patientId._id.toString(),
-        patientName,
-        invoiceNumber,
-        items: [],
-        subtotal: 0,
-        total: 0,
-        balance: 0,
-        amountPaid: 0,
-        issueDate: new Date(),
-        dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        createdBy: req.user._id,
-        lastUpdatedBy: req.user._id,
-        status: 'pending'
-      });
-      await invoice.save();
-      admission.invoiceId = invoice._id;
-      await admission.save();
-    }
-    const newItem = {
+    const bedItem = {
       itemType: 'service',
       category: 'service',
       description: desc,
@@ -664,15 +637,21 @@ router.post('/admissions/:id/bed-charge', auth, async (req, res) => {
       metadata: { ipdAdmissionId: admission._id, type: 'bed' },
       addedBy: req.user._id
     };
-    invoice.items.push(newItem);
-    const newTotal = (invoice.total || 0) + total;
-    invoice.subtotal = newTotal;
-    invoice.total = newTotal;
-    invoice.balance = newTotal - (invoice.amountPaid || 0);
-    await invoice.save();
+    // Post the bed charge to the patient's single consolidated invoice instead of
+    // creating a separate invoice, so it appears in the same invoice list as other charges.
+    const invoice = await billingService.createOrUpdateConsolidatedInvoice({
+      patient: admission.patientId._id || admission.patientId,
+      items: [bedItem],
+      serviceType: 'bed',
+      notes: `IPD bed charge - ${admission.wardName} Room ${admission.roomNumber} Bed ${admission.bedNumber}`,
+      provider: req.user._id,
+      clinicId: req.tenantId
+    }, req.user._id);
+    admission.invoiceId = invoice._id;
+    await admission.save();
     return res.json({
       success: true,
-      data: { invoiceId: invoice._id, item: newItem, total }
+      data: { invoiceId: invoice._id, invoiceNumber: invoice.invoiceNumber, item: bedItem, total }
     });
   } catch (err) {
     console.error('IPD bed charge error:', err);
