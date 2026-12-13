@@ -538,6 +538,9 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
     }
   }
 
+  // Clicking the clinic logo returns to the role's main page (first menu item)
+  const homePath = (currentMenuItems && currentMenuItems[0]?.path) || '/app/dashboard';
+
   // Show loading state while auth is initializing
   if (authLoading) {
     return (
@@ -557,7 +560,7 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
           <Sidebar variant="inset" className="no-print">
             {/* Header with Logo */}
             <SidebarHeader className="border-b border-sidebar-border pb-3">
-              <div className="flex items-center gap-3 px-3 py-2">
+              <Link to={homePath} className="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors cursor-pointer hover:bg-sidebar-accent/60" aria-label="Go to main page">
                 <div className="relative flex-shrink-0">
                   <div className="h-11 min-w-[42px] max-w-[130px] rounded-lg bg-white/95 dark:bg-white/10 p-1 flex items-center justify-center shadow-sm ring-1 ring-sidebar-border">
                     <img
@@ -576,7 +579,7 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
                     {clinic?.tagline || "Healthcare Center"}
                   </span>
                 </div>
-              </div>
+              </Link>
 
               {/* Theme Selector moved to header to prevent duplicates */}
             </SidebarHeader>
