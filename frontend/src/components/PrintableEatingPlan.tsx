@@ -23,7 +23,9 @@ import {
   TrendingUp,
   TrendingDown,
   ArrowRight,
-  Info
+  Info,
+  RefreshCw,
+  Sparkles
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import eatingPlanService, { EatingPlanResponse } from '../services/eatingPlanService';
@@ -43,6 +45,16 @@ const PrintableEatingPlan: React.FC<PrintableEatingPlanProps> = ({
   const [loading, setLoading] = useState(false);
   const [eatingPlanData, setEatingPlanData] = useState<EatingPlanResponse | null>(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [planType, setPlanType] = useState<'dash' | 'mediterranean' | 'diabetic' | 'heart' | 'balanced'>('dash');
+
+  // Selectable plan types (planType is forwarded to the generation API)
+  const PLAN_TYPES: { key: typeof planType; label: string; tagline: string; icon: React.ReactNode }[] = [
+    { key: 'dash', label: 'DASH Diet', tagline: 'Lowers blood pressure', icon: <Heart className="w-5 h-5" /> },
+    { key: 'mediterranean', label: 'Mediterranean', tagline: 'Heart & brain health', icon: <Leaf className="w-5 h-5" /> },
+    { key: 'diabetic', label: 'Diabetic-Friendly', tagline: 'Blood sugar control', icon: <Activity className="w-5 h-5" /> },
+    { key: 'heart', label: 'Heart-Healthy', tagline: 'Cholesterol & lipids', icon: <Droplet className="w-5 h-5" /> },
+    { key: 'balanced', label: 'Balanced', tagline: 'Everyday wellness', icon: <Apple className="w-5 h-5" /> },
+  ];
 
   // Tab State for Weekly Meal Plan
   const daysOfWeek = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -53,7 +65,7 @@ const PrintableEatingPlan: React.FC<PrintableEatingPlanProps> = ({
   const generateEatingPlan = async () => {
     try {
       setLoading(true);
-      const data = await eatingPlanService.generateEatingPlan(patientId);
+      const data = await eatingPlanService.generateEatingPlan(patientId, planType);
       setEatingPlanData(data);
       setShowPreview(true);
       toast.success('Eating plan generated successfully!');
@@ -418,30 +430,112 @@ const PrintableEatingPlan: React.FC<PrintableEatingPlanProps> = ({
 
   if (!showPreview || !eatingPlanData) {
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-linen rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl border border-sage/20 font-worksans">
-          <div className="text-center">
-            <Heart className="h-12 w-12 text-clay mx-auto mb-4 animate-pulse" />
-            <h3 className="text-xl font-bold font-fraunces text-forest mb-2">
-              Generate Eating Plan
-            </h3>
-            <p className="text-sm text-ink/70 mb-6">
-              Create a personalized eating plan for <strong>{patientName}</strong> based on their vital signs and medical conditions.
-            </p>
-            
-            <div className="flex space-x-3">
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 animate-fade-in">
+        <div className="bg-linen rounded-2xl w-full max-w-lg shadow-2xl border border-sage/20 font-worksans text-ink overflow-hidden">
+          {/* Header */}
+          <div className="relative overflow-hidden bg-gradient-to-r from-forest to-sage p-6">
+            <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
+            <div className="absolute right-16 -bottom-8 h-20 w-20 rounded-full bg-white/10" />
+            <div className="relative flex items-start gap-3">
+              <div className="flex items-center justify-center h-11 w-11 rounded-xl bg-white/15 ring-1 ring-white/25 shrink-0">
+                <Leaf className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold font-fraunces text-white leading-tight">
+                  Generate Eating Plan
+                </h3>
+                <p className="text-xs text-white/85 mt-1">
+                  A personalized nutrition plan built from vitals, conditions, allergies & medications.
+                </p>
+              </div>
               <button
                 onClick={onClose}
-                className="flex-1 px-4 py-2 border border-sage/30 rounded-full text-forest hover:bg-sage/10 font-semibold transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest"
+                aria-label="Close modal"
+                className="ml-auto text-white/80 hover:text-white hover:bg-white/15 rounded-full p-1.5 transition-colors cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="p-6 space-y-5">
+            {/* Patient chip */}
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-sage/10 border border-sage/25">
+              <div className="w-10 h-10 rounded-full bg-forest/10 flex items-center justify-center text-forest shrink-0">
+                <Heart className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-ink truncate">{patientName}</p>
+                <p className="text-[11px] text-ink/60">Patient profile & latest vitals will be analyzed</p>
+              </div>
+            </div>
+
+            {/* Plan type selection */}
+            <div>
+              <h4 className="text-xs uppercase font-bold tracking-widest text-sage mb-2 flex items-center gap-1.5">
+                <Target className="w-3.5 h-3.5 text-forest" /> Choose a plan type
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {PLAN_TYPES.map(pt => {
+                  const selected = planType === pt.key;
+                  return (
+                    <button
+                      key={pt.key}
+                      type="button"
+                      onClick={() => setPlanType(pt.key)}
+                      className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest ${
+                        selected
+                          ? 'bg-forest/10 border-forest/50 shadow-xs'
+                          : 'bg-white border-sage/25 hover:border-sage/50 hover:bg-sage/5'
+                      }`}
+                    >
+                      <span className={`flex items-center justify-center h-9 w-9 rounded-full shrink-0 ${selected ? 'bg-forest text-linen' : 'bg-forest/10 text-forest'}`}>
+                        {pt.icon}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold text-ink leading-tight truncate">{pt.label}</span>
+                        <span className="block text-[11px] text-ink/55 leading-tight">{pt.tagline}</span>
+                      </span>
+                      {selected && <CheckCircle2 className="w-4 h-4 text-forest ml-auto shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Info note */}
+            <div className="flex items-start gap-2 text-[11px] text-ink/65 bg-linen border border-sage/25 rounded-xl p-3">
+              <Info className="w-3.5 h-3.5 text-forest mt-0.5 shrink-0" />
+              <span>
+                The plan adapts sodium, carbohydrates, fats and portions to the patient's conditions and flags medication–food interactions.
+              </span>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-3 pt-1">
+              <button
+                onClick={onClose}
+                disabled={loading}
+                className="flex-1 px-4 py-2.5 border border-sage/30 rounded-full text-forest hover:bg-sage/10 font-semibold transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={generateEatingPlan}
                 disabled={loading}
-                className="flex-1 px-4 py-2 bg-forest text-linen rounded-full hover:bg-forest/90 disabled:opacity-50 disabled:cursor-not-allowed font-semibold transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest"
+                className="flex-1 px-4 py-2.5 bg-forest text-linen rounded-full hover:bg-forest/90 disabled:opacity-60 disabled:cursor-not-allowed font-semibold transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest inline-flex items-center justify-center gap-2"
               >
-                {loading ? 'Generating...' : 'Generate Plan'}
+                {loading ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    Generating…
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-4 w-4" />
+                    Generate Plan
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -528,6 +622,14 @@ const PrintableEatingPlan: React.FC<PrintableEatingPlanProps> = ({
             </div>
             
             <div className="flex space-x-2 items-center pr-10">
+              <button
+                onClick={() => setShowPreview(false)}
+                title="Generate a different plan"
+                className="flex items-center space-x-2 px-4 py-2 border border-sage/40 text-forest rounded-full hover:bg-sage/10 font-semibold text-xs transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>New Plan</span>
+              </button>
               <button
                 onClick={handleDownloadPDF}
                 className="flex items-center space-x-2 px-4 py-2 border border-forest text-forest rounded-full hover:bg-forest/5 font-semibold text-xs transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2"
