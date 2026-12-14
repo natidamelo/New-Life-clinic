@@ -75,15 +75,17 @@ export const generatePDF = (content: PDFContent) => {
         img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
         /* ---------- Hero ---------- */
-        .hero { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 18px; }
-        .hero-img { width: 100%; height: 210px; object-fit: cover; display: block; background: #2F5233; }
-        .hero-text {
-          position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 22px;
-          background: linear-gradient(to top, rgba(31,43,34,0.9), rgba(31,43,34,0));
-          color: #ffffff;
+        .hero {
+          display: flex; align-items: center; gap: 20px;
+          background: linear-gradient(120deg, var(--forest), #3f6a45);
+          border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; color: #ffffff;
+          break-inside: avoid;
         }
-        .hero-title { font-size: 27px; font-weight: 800; line-height: 1.15; }
-        .hero-sub { font-size: 14px; opacity: 0.92; margin-top: 4px; }
+        .hero-art { flex: 0 0 280px; }
+        .hero-art svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+        .hero-text { flex: 1; }
+        .hero-title { font-size: 28px; font-weight: 800; line-height: 1.2; }
+        .hero-sub { font-size: 15px; opacity: 0.94; margin-top: 6px; }
 
         /* ---------- Patient bar ---------- */
         .patient-bar {
@@ -187,7 +189,8 @@ export const generatePDF = (content: PDFContent) => {
         .food-row { display: flex; gap: 16px; align-items: flex-start; border-radius: 14px; padding: 16px; margin-bottom: 10px; break-inside: avoid; }
         .food-row.eat { background: #EDF3EE; border: 2px solid var(--sage); }
         .food-row.avoid { background: #FBF1EF; border: 2px solid var(--clay); }
-        .food-img { width: 220px; height: 150px; object-fit: cover; border-radius: 10px; flex-shrink: 0; background: #e3e9e0; }
+        .food-img { width: 200px; flex-shrink: 0; border-radius: 10px; overflow: hidden; }
+        .food-img svg { width: 100%; height: auto; display: block; }
         .food-list { list-style: none; padding: 0; margin: 0; flex: 1; }
         .food-list li { font-size: 15px; padding: 4px 0 4px 26px; position: relative; }
         .food-list.eat li:before { content: "\\2713"; position: absolute; left: 0; color: var(--forest); font-weight: 800; }

@@ -130,6 +130,7 @@ export interface EatingPlanResponse {
   nutritionCalculations: NutritionCalculations;
   eatingPlan: EatingPlan;
   isAIAvailable?: boolean;
+  language?: 'en' | 'am';
   generatedAt: string;
   generatedBy: string;
 }
@@ -138,10 +139,11 @@ class EatingPlanService {
   /**
    * Generate a personalized eating plan for a patient
    */
-  async generateEatingPlan(patientId: string, planType: string = 'dash'): Promise<EatingPlanResponse> {
+  async generateEatingPlan(patientId: string, planType: string = 'dash', language: 'en' | 'am' = 'en'): Promise<EatingPlanResponse> {
     try {
       const response = await api.post(`/api/eating-plans/generate/${patientId}`, {
-        planType
+        planType,
+        language
       });
       return response.data.data;
     } catch (error) {

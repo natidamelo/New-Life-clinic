@@ -26,7 +26,7 @@ async function callGemini(prompt) {
 router.post('/generate/:patientId', auth, async (req, res) => {
   try {
     const { patientId } = req.params;
-    const { planType = 'dash' } = req.body; // DASH, Mediterranean, etc.
+    const { planType = 'dash', language = 'en' } = req.body; // DASH, Mediterranean, etc.
 
     console.log('🍽️ [Eating Plan] Generating plan for patient:', patientId);
 
@@ -126,6 +126,12 @@ CRITICAL REQUIREMENTS:
 2. **Medical History Synthesis:** Analyze all chronic conditions. For Hypertension, restrict sodium strictly. For Diabetes, restrict carbohydrates and specify low-glycemic index foods. For High Cholesterol, restrict saturated/trans fats and promote soluble fiber. For obesity/overweight, target safe weight loss. For Chronic Kidney Disease (CKD), restrict protein, potassium, and phosphorus as appropriate.
 3. **Medication Safety & Food Interactions:** Analyze the patient's medications and identify any specific food-drug interactions. For example, if on Warfarin, mandate consistent vitamin K intake. If on Statins, prohibit grapefruit. If on Lisinopril/ACE inhibitors, warn against excess potassium. If on Levothyroxine, specify empty stomach morning guidelines. Identify any other relevant interactions for any listed medication.
 4. **Hydration & Caloric Calculations:** Calculate caloric requirements (BMR, TDEE, adjusted Target Calories) and macro splits. Ensure these align with the patient's age, BMI, and clinical conditions.
+${language === 'am' ? `
+LANGUAGE REQUIREMENT (VERY IMPORTANT):
+- Write ALL human-readable text values in Amharic (Ethiopic script): planName, goals, restrictions, foodsToEat, foodsToAvoid, every weeklyMealPlan meal description (breakfast/lunch/dinner/snack), every nutritionalGuidelines value, lifestyleRecommendations, allergyConsiderations, medicationInteractions, allergyInfo.allergyList/foodAllergies/restrictions, and medicationInfo.foodInteractions/warnings.
+- Keep all JSON keys, numbers and measurement units unchanged (g, mg, kcal, cal, mmHg, mg/dL, kg, cm, L, ml, cups, oz).
+- Keep these enum values EXACTLY in English and do NOT translate them: riskLevel ("low"/"moderate"/"high"), trends values ("stable"/"increasing"/"decreasing"), weightGoal ("lose"/"maintain"/"gain"), and duration ("4 weeks").
+` : ''}
 
 You must respond ONLY with a JSON object. No other text, no markdown block quotes. The JSON must match the following EXACT structure:
 {
@@ -272,6 +278,7 @@ You must respond ONLY with a JSON object. No other text, no markdown block quote
               },
               eatingPlan,
               isAIAvailable: true,
+              language,
               generatedAt: new Date(),
               generatedBy: req.user.name
             }
@@ -356,6 +363,7 @@ You must respond ONLY with a JSON object. No other text, no markdown block quote
         },
         eatingPlan,
         isAIAvailable: false,
+        language,
         generatedAt: new Date(),
         generatedBy: req.user.name
       }
