@@ -25,11 +25,122 @@ import {
   ArrowRight,
   Info,
   RefreshCw,
-  Sparkles
+  Sparkles,
+  Languages
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import eatingPlanService, { EatingPlanResponse } from '../services/eatingPlanService';
 import { generatePDF, downloadPDF } from '../utils/pdfGenerator';
+
+export type PrintLang = 'en' | 'am';
+
+// Bilingual labels for the printed plan. Static headings/labels are translated;
+// food names & meal descriptions come from the generated plan as-is.
+const EN_LABELS = {
+  heroTitle: 'Your Personalized Eating Plan',
+  heroSub: 'Simple, everyday food choices made just for you',
+  name: 'Name', mrn: 'MRN', age: 'Age', carePlan: 'Care Plan', generated: 'Generated',
+  yrs: 'yrs',
+  careGeriatric: 'Geriatric (60+)', carePediatric: 'Pediatric (<18)', careAdult: 'Adult',
+  healthGlance: 'Your Health at a Glance',
+  keepInMind: 'Health Points to Keep in Mind',
+  dailyTargets: 'Your Daily Targets',
+  foodsEnjoy: 'Foods to Enjoy More',
+  foodsLess: 'Foods to Have Less',
+  mealPlan7: 'Your 7-Day Meal Plan',
+  goalsTitle: 'Goals of This Plan',
+  limitAvoid: 'Things to Limit or Avoid',
+  guidelinesTitle: 'Simple Guidelines',
+  tipsTitle: 'Everyday Tips',
+  safetyTitle: 'Please Read — Safety Notes',
+  allergyFoods: 'Foods you are allergic to',
+  medsCareful: 'Medicines to be careful with',
+  bloodPressure: 'Blood Pressure', bloodSugar: 'Blood Sugar', weight: 'Weight', bmi: 'Body Mass Index',
+  needsCare: 'Needs care', looksGood: 'Looks good',
+  noteKeepSaltLow: 'Keep salt low',
+  noteHealthyRange: 'In a healthy range',
+  noteWatchSweet: 'Watch sweet foods',
+  noteTrackWeekly: 'Track it weekly',
+  noteSteadyWeight: 'Aim for steady weight',
+  lastMeasured: 'Last measured',
+  legendGood: 'Good', legendCare: 'Needs care',
+  cHighBP: 'High Blood Pressure', cDiabetes: 'Diabetes', cHighChol: 'High Cholesterol', cObesity: 'Obesity',
+  overallRisk: 'Overall risk level',
+  riskLow: 'LOW', riskModerate: 'MODERATE', riskHigh: 'HIGH',
+  caloriesPerDay: 'calories per day',
+  energyRest: 'Energy your body needs at rest',
+  energyNormal: 'Energy for a normal day',
+  weightGoal: 'Your weight goal',
+  goalLose: 'LOSE', goalMaintain: 'MAINTAIN', goalGain: 'GAIN',
+  balancedFood: 'How your food is balanced',
+  protein: 'Protein', carbs: 'Carbohydrates', fats: 'Healthy Fats',
+  fillPlate: 'Fill Your Plate',
+  plateVeg: '½ Plate — Vegetables & Fruits',
+  plateGrain: '¼ Plate — Whole Grains',
+  plateProt: '¼ Plate — Protein',
+  waterTitle: 'Water to drink each day',
+  cups: 'cups',
+  breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack',
+  days: { monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday', sunday: 'Sunday' } as Record<string, string>,
+  guidelineKeys: {
+    calories: 'Calories', protein: 'Protein', carbohydrates: 'Carbohydrates', fats: 'Fats',
+    fiber: 'Fiber', sodium: 'Sodium (Salt)', potassium: 'Potassium', calcium: 'Calcium',
+  } as Record<string, string>,
+};
+
+const AM_LABELS: typeof EN_LABELS = {
+  heroTitle: 'የእርስዎ የግል የአመጋገብ እቅድ',
+  heroSub: 'ለእርስዎ ብቻ የተዘጋጁ ቀላል የዕለት ተዕለት የምግብ ምርጫዎች',
+  name: 'ስም', mrn: 'የሕክምና መዝገብ ቁጥር', age: 'ዕድሜ', carePlan: 'የእንክብካቤ እቅድ', generated: 'የተዘጋጀበት',
+  yrs: 'ዓመት',
+  careGeriatric: 'የአረጋውያን (60+)', carePediatric: 'የሕፃናት (<18)', careAdult: 'የአዋቂዎች',
+  healthGlance: 'የጤናዎ ሁኔታ በአጭሩ',
+  keepInMind: 'ሊከታተሏቸው የሚገቡ የጤና ጉዳዮች',
+  dailyTargets: 'የዕለት ዒላማዎችዎ',
+  foodsEnjoy: 'ብዙ መመገብ ያለብዎት ምግቦች',
+  foodsLess: 'ትንሽ መመገብ ያለብዎት ምግቦች',
+  mealPlan7: 'የ7 ቀን የምግብ እቅድዎ',
+  goalsTitle: 'የዚህ እቅድ ግቦች',
+  limitAvoid: 'መገደብ ወይም መራቅ ያለብዎት',
+  guidelinesTitle: 'ቀላል መመሪያዎች',
+  tipsTitle: 'የዕለት ተዕለት ምክሮች',
+  safetyTitle: 'እባክዎ ያንብቡ — የደኅንነት ማስታወሻዎች',
+  allergyFoods: 'አለርጂ የሚያደርጉብዎት ምግቦች',
+  medsCareful: 'ጥንቃቄ የሚያስፈልጋቸው መድኃኒቶች',
+  bloodPressure: 'የደም ግፊት', bloodSugar: 'የደም ስኳር', weight: 'ክብደት', bmi: 'የሰውነት ክብደት መለኪያ',
+  needsCare: 'ትኩረት ይፈልጋል', looksGood: 'ጥሩ ነው',
+  noteKeepSaltLow: 'ጨው ይቀንሱ',
+  noteHealthyRange: 'በጤናማ መጠን ነው',
+  noteWatchSweet: 'ጣፋጭ ምግቦችን ይጠንቀቁ',
+  noteTrackWeekly: 'በሳምንት ይመዝግቡ',
+  noteSteadyWeight: 'የተረጋጋ ክብደት ይጠብቁ',
+  lastMeasured: 'መጨረሻ የተለካው',
+  legendGood: 'ጥሩ', legendCare: 'ትኩረት ይፈልጋል',
+  cHighBP: 'ከፍተኛ የደም ግፊት', cDiabetes: 'የስኳር በሽታ', cHighChol: 'ከፍተኛ ኮሌስትሮል', cObesity: 'ውፍረት',
+  overallRisk: 'አጠቃላይ የአደጋ ደረጃ',
+  riskLow: 'ዝቅተኛ', riskModerate: 'መካከለኛ', riskHigh: 'ከፍተኛ',
+  caloriesPerDay: 'ካሎሪ በቀን',
+  energyRest: 'ሰውነትዎ በእረፍት ጊዜ የሚፈልገው ጉልበት',
+  energyNormal: 'ለመደበኛ ቀን የሚያስፈልግ ጉልበት',
+  weightGoal: 'የክብደት ግብዎ',
+  goalLose: 'መቀነስ', goalMaintain: 'መጠበቅ', goalGain: 'መጨመር',
+  balancedFood: 'ምግብዎ እንዴት ይመጣጠናል',
+  protein: 'ፕሮቲን', carbs: 'ካርቦሃይድሬት', fats: 'ጤናማ ስብ',
+  fillPlate: 'የምግብ ሳህንዎን ይሙሉ',
+  plateVeg: 'ግማሽ — አትክልትና ፍራፍሬ',
+  plateGrain: 'አንድ አራተኛ — ሙሉ እህል',
+  plateProt: 'አንድ አራተኛ — ፕሮቲን',
+  waterTitle: 'በቀን መጠጣት ያለብዎት ውሃ',
+  cups: 'ብርጭቆ',
+  breakfast: 'ቁርስ', lunch: 'ምሳ', dinner: 'እራት', snack: 'መክሰስ',
+  days: { monday: 'ሰኞ', tuesday: 'ማክሰኞ', wednesday: 'ረቡዕ', thursday: 'ሐሙስ', friday: 'ዓርብ', saturday: 'ቅዳሜ', sunday: 'እሁድ' },
+  guidelineKeys: {
+    calories: 'ካሎሪ', protein: 'ፕሮቲን', carbohydrates: 'ካርቦሃይድሬት', fats: 'ስብ',
+    fiber: 'ፋይበር', sodium: 'ሶዲየም (ጨው)', potassium: 'ፖታሲየም', calcium: 'ካልሲየም',
+  },
+};
+
+const PRINT_I18N: Record<PrintLang, typeof EN_LABELS> = { en: EN_LABELS, am: AM_LABELS };
 
 interface PrintableEatingPlanProps {
   patientId: string;
@@ -46,6 +157,7 @@ const PrintableEatingPlan: React.FC<PrintableEatingPlanProps> = ({
   const [eatingPlanData, setEatingPlanData] = useState<EatingPlanResponse | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [planType, setPlanType] = useState<'dash' | 'mediterranean' | 'diabetic' | 'heart' | 'balanced'>('dash');
+  const [printLanguage, setPrintLanguage] = useState<PrintLang>('en');
 
   // Selectable plan types (planType is forwarded to the generation API)
   const PLAN_TYPES: { key: typeof planType; label: string; tagline: string; icon: React.ReactNode }[] = [
@@ -79,25 +191,27 @@ const PrintableEatingPlan: React.FC<PrintableEatingPlanProps> = ({
 
   const handlePrint = () => {
     if (!eatingPlanData) return;
-    const content = generateHTMLContent(eatingPlanData);
+    const content = generateHTMLContent(eatingPlanData, printLanguage);
     generatePDF({
-      title: 'Personalized Eating Plan',
+      title: printLanguage === 'am' ? 'የግል የአመጋገብ እቅድ' : 'Personalized Eating Plan',
       patientName: eatingPlanData?.patient?.name || 'Unknown Patient',
       patientId: eatingPlanData?.patient?.patientId || 'Unknown ID',
       generatedDate: new Date(eatingPlanData?.generatedAt || new Date()).toLocaleDateString(),
-      content: content
+      content: content,
+      lang: printLanguage
     });
   };
 
   const handleDownloadPDF = () => {
     if (!eatingPlanData) return;
-    const content = generateHTMLContent(eatingPlanData);
+    const content = generateHTMLContent(eatingPlanData, printLanguage);
     downloadPDF({
-      title: 'Personalized Eating Plan',
+      title: printLanguage === 'am' ? 'የግል የአመጋገብ እቅድ' : 'Personalized Eating Plan',
       patientName: eatingPlanData?.patient?.name || 'Unknown Patient',
       patientId: eatingPlanData?.patient?.patientId || 'Unknown ID',
       generatedDate: new Date(eatingPlanData?.generatedAt || new Date()).toLocaleDateString(),
-      content: content
+      content: content,
+      lang: printLanguage
     }, `eating-plan-${eatingPlanData?.patient?.patientId || 'unknown'}.pdf`);
   };
 
@@ -166,223 +280,217 @@ const PrintableEatingPlan: React.FC<PrintableEatingPlanProps> = ({
     return { color: 'bg-sage', label: 'Normal', isFlagged: false };
   };
 
-  const generateHTMLContent = (data: EatingPlanResponse) => {
+  const generateHTMLContent = (data: EatingPlanResponse, lang: PrintLang = 'en') => {
+    const t = PRINT_I18N[lang];
     const { vitalSigns, conditions, eatingPlan, nutritionCalculations, allergyInfo, medicationInfo } = data;
-    
-    const formattedMeals = Object.entries(eatingPlan.weeklyMealPlan).map(([day, meals]) => {
+
+    // Illustrative imagery shown on the printed plan (visual cues for readability)
+    const PLAN_IMAGES = {
+      hero: `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encodeURIComponent('Overhead photo of a healthy Mediterranean meal spread on a light wooden table with fresh colorful vegetables, fruits, whole grains, olive oil and grilled fish, bright natural light, appetizing, clean, high resolution')}&image_size=landscape_16_9`,
+      eat: `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encodeURIComponent('Colorful fresh vegetables and fruits arranged neatly on a white background: broccoli, spinach, tomatoes, apples, berries, oranges, bright and healthy, high resolution')}&image_size=landscape_4_3`,
+      avoid: `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encodeURIComponent('A plate of processed fast food with sugary drinks and salty snacks on a table, warning concept, soft muted tones, high resolution')}&image_size=landscape_4_3`,
+    };
+
+    const statusText = (flagged: boolean) => (flagged ? t.needsCare : t.looksGood);
+
+    const mealSlots: { key: 'breakfast' | 'lunch' | 'dinner' | 'snack'; label: string; icon: string }[] = [
+      { key: 'breakfast', label: t.breakfast, icon: '🌅' },
+      { key: 'lunch', label: t.lunch, icon: '☀️' },
+      { key: 'dinner', label: t.dinner, icon: '🌙' },
+      { key: 'snack', label: t.snack, icon: '🍎' },
+    ];
+
+    const weeklyMeals = Object.entries(eatingPlan.weeklyMealPlan || {}).map(([day, meals]) => {
+      const rows = mealSlots.map(slot => `
+        <div class="meal-line">
+          <div class="meal-ico">${slot.icon}</div>
+          <div class="meal-body">
+            <div class="meal-label">${slot.label}</div>
+            <div class="meal-text">${(meals as any)[slot.key] || '—'}</div>
+          </div>
+        </div>`).join('');
+      const dayLabel = t.days[day.toLowerCase()] || day.charAt(0).toUpperCase() + day.slice(1);
       return `
-        <div class="meal-plan" style="page-break-inside: avoid;">
-          <div class="day-title">${day.charAt(0).toUpperCase() + day.slice(1)}</div>
-          <div class="meal-item">
-            <span class="meal-type">Breakfast:</span>
-            <span class="meal-description">${meals.breakfast}</span>
-          </div>
-          <div class="meal-item">
-            <span class="meal-type">Lunch:</span>
-            <span class="meal-description">${meals.lunch}</span>
-          </div>
-          <div class="meal-item">
-            <span class="meal-type">Dinner:</span>
-            <span class="meal-description">${meals.dinner}</span>
-          </div>
-          <div class="meal-item">
-            <span class="meal-type">Snack:</span>
-            <span class="meal-description">${meals.snack}</span>
-          </div>
-        </div>
-      `;
+        <div class="day-card">
+          <div class="day-head">${dayLabel}</div>
+          ${rows}
+        </div>`;
     }).join('');
 
+    const bpFlag = getBPStatus(vitalSigns.bloodPressure).isFlagged;
+    const bsFlag = getBSStatus(vitalSigns.bloodSugar).isFlagged;
+    const bmiFlag = getBMIStatus(vitalSigns.bmi).isFlagged;
+
+    // Big, easy-to-read cards with a red/green "traffic light" status
+    const statCard = (icon: string, value: string, unit: string, label: string, flagged: boolean, note: string) => `
+      <div class="stat-card ${flagged ? 'warn' : 'good'}">
+        <div class="stat-top">
+          <span class="stat-ico">${icon}</span>
+          <span class="stat-light ${flagged ? 'warn' : 'good'}"></span>
+        </div>
+        <div class="stat-value">${value}${unit ? `<span class="stat-unit">${unit}</span>` : ''}</div>
+        <div class="stat-label">${label}</div>
+        <div class="stat-pill ${flagged ? 'warn' : 'good'}">${statusText(flagged)}</div>
+        ${note ? `<div class="stat-note">${note}</div>` : ''}
+      </div>`;
+
+    const macroBars = nutritionCalculations ? [
+      { name: t.protein, icon: '🥩', grams: nutritionCalculations.macronutrients.protein.grams, pct: nutritionCalculations.macronutrients.protein.percentage, color: '#C1543F' },
+      { name: t.carbs, icon: '🌾', grams: nutritionCalculations.macronutrients.carbohydrates.grams, pct: nutritionCalculations.macronutrients.carbohydrates.percentage, color: '#E8954A' },
+      { name: t.fats, icon: '🥑', grams: nutritionCalculations.macronutrients.fats.grams, pct: nutritionCalculations.macronutrients.fats.percentage, color: '#2F5233' },
+    ].map(m => `
+      <div class="macro-row">
+        <div class="macro-head">
+          <span class="macro-name">${m.icon} ${m.name}</span>
+          <span class="macro-val"><strong>${m.grams}g</strong> · ${m.pct}</span>
+        </div>
+        <div class="macro-track"><div class="macro-fill" style="width:${parseInt(m.pct) || 0}%;background:${m.color};"></div></div>
+      </div>`).join('') : '';
+
+    const riskKey = String(conditions.riskLevel || 'low').toLowerCase();
+    const riskLabel = riskKey === 'high' ? t.riskHigh : riskKey === 'moderate' ? t.riskModerate : t.riskLow;
+
+    const goalLabels: Record<string, string> = { lose: t.goalLose, maintain: t.goalMaintain, gain: t.goalGain };
+    const weightGoalLabel = goalLabels[String(nutritionCalculations?.caloricNeeds?.weightGoal || '').toLowerCase()] || '';
+
+    // Water cups visualization (one cup per recommended glass)
+    const cupsNumbers = (String(nutritionCalculations?.hydrationNeeds?.cups || '').match(/\d+/g) || []).map(Number);
+    const waterCups = cupsNumbers.length ? Math.min(Math.max(...cupsNumbers), 16) : 8;
+    const cupsHtml = Array.from({ length: waterCups }).map(() => '<span class="cup">💧</span>').join('');
+
+    // "Fill your plate" diagram (half vegetables, quarter grains, quarter protein)
+    const plateHtml = `
+      <div class="plate-wrap">
+        <div class="plate">
+          <span class="plate-tag veg">🥦</span>
+          <span class="plate-tag grain">🌾</span>
+          <span class="plate-tag prot">🐟</span>
+        </div>
+        <div class="plate-legend">
+          <div class="pl-item"><span class="pl-dot veg"></span>${t.plateVeg}</div>
+          <div class="pl-item"><span class="pl-dot grain"></span>${t.plateGrain}</div>
+          <div class="pl-item"><span class="pl-dot prot"></span>${t.plateProt}</div>
+        </div>
+      </div>`;
+
     return `
-      <div class="section">
-        <div class="section-title">Patient Profile</div>
-        <div class="info-grid">
-          <div class="info-item">
-            <span class="info-label">Age & Gender:</span>
-            <span class="info-value">${data.patient.age || 'N/A'} years, ${data.patient.gender || 'N/A'}</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">Plan Type:</span>
-            <span class="info-value">
-              ${data.patient.age >= 60 ? 'Geriatric Care Plan (60+)' : data.patient.age < 18 ? 'Pediatric Care Plan (<18)' : 'Adult Care Plan'}
-              ${data.isAIAvailable !== false ? ' | AI-Optimized' : ''}
-            </span>
-          </div>
+      <div class="hero">
+        <img class="hero-img" src="${PLAN_IMAGES.hero}" alt="Healthy meal" />
+        <div class="hero-text">
+          <div class="hero-title">${t.heroTitle}</div>
+          <div class="hero-sub">${t.heroSub}</div>
         </div>
       </div>
 
-      <div class="section">
-        <div class="section-title">Current Vital Signs</div>
-        <div class="info-grid">
-          <div class="info-item">
-            <span class="info-label">Blood Pressure:</span>
-            <span class="info-value">${vitalSigns.bloodPressure}</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">Blood Sugar:</span>
-            <span class="info-value">${vitalSigns.bloodSugar}</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">Weight:</span>
-            <span class="info-value">${vitalSigns.weight}</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">BMI:</span>
-            <span class="info-value">${vitalSigns.bmi}</span>
-          </div>
-        </div>
+      <div class="patient-bar">
+        <div class="patient-item"><span class="patient-k">${t.name}</span><span class="patient-v">${data.patient.name || 'N/A'}</span></div>
+        <div class="patient-item"><span class="patient-k">${t.mrn}</span><span class="patient-v">${data.patient.patientId || 'N/A'}</span></div>
+        <div class="patient-item"><span class="patient-k">${t.age}</span><span class="patient-v">${data.patient.age || 'N/A'} ${t.yrs}</span></div>
+        <div class="patient-item"><span class="patient-k">${t.carePlan}</span><span class="patient-v">${data.patient.age >= 60 ? t.careGeriatric : data.patient.age < 18 ? t.carePediatric : t.careAdult}</span></div>
+        <div class="patient-item"><span class="patient-k">${t.generated}</span><span class="patient-v">${new Date(data.generatedAt || new Date()).toLocaleDateString()}</span></div>
       </div>
 
-      <div class="section">
-        <div class="section-title">Medical Conditions Assessment</div>
-        <div class="info-grid">
-          <div class="info-item">
-            <span class="info-label">Hypertension:</span>
-            <span class="info-value">${conditions.hypertension ? 'Yes' : 'No'}</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">Diabetes:</span>
-            <span class="info-value">${conditions.diabetes ? 'Yes' : 'No'}</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">High Cholesterol:</span>
-            <span class="info-value">${conditions.highCholesterol ? 'Yes' : 'No'}</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">Obesity:</span>
-            <span class="info-value">${conditions.obesity ? 'Yes' : 'No'}</span>
-          </div>
-        </div>
-        <div class="info-item" style="margin-top: 10px;">
-          <span class="info-label">Risk Level:</span>
-          <span class="info-value">${conditions.riskLevel.toUpperCase()}</span>
-        </div>
+      <div class="sec-title"><span>🩺</span> ${t.healthGlance}</div>
+      <div class="light-legend">
+        <span><span class="dot green"></span> ${t.legendGood}</span>
+        <span><span class="dot red"></span> ${t.legendCare}</span>
+      </div>
+      <div class="stat-grid">
+        ${statCard('❤️', vitalSigns.bloodPressure, '', t.bloodPressure, bpFlag, bpFlag ? t.noteKeepSaltLow : t.noteHealthyRange)}
+        ${statCard('🩸', vitalSigns.bloodSugar, vitalSigns.bloodSugar !== 'Not measured' ? 'mg/dL' : '', t.bloodSugar, bsFlag, bsFlag ? t.noteWatchSweet : t.noteHealthyRange)}
+        ${statCard('⚖️', vitalSigns.weight, vitalSigns.weight !== 'Not measured' ? 'kg' : '', t.weight, false, t.noteTrackWeekly)}
+        ${statCard('📏', vitalSigns.bmi, '', t.bmi, bmiFlag, bmiFlag ? t.noteSteadyWeight : t.noteHealthyRange)}
+      </div>
+      <div class="measure-note">${t.lastMeasured}: ${vitalSigns.measurementDate ? new Date(vitalSigns.measurementDate).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A'}</div>
+
+      <div class="sec-title"><span>⚠️</span> ${t.keepInMind}</div>
+      <div class="cond-grid">
+        <div class="cond-chip ${conditions.hypertension ? 'on' : 'off'}">${conditions.hypertension ? '⚠️' : '✅'} ${t.cHighBP}</div>
+        <div class="cond-chip ${conditions.diabetes ? 'on' : 'off'}">${conditions.diabetes ? '⚠️' : '✅'} ${t.cDiabetes}</div>
+        <div class="cond-chip ${conditions.highCholesterol ? 'on' : 'off'}">${conditions.highCholesterol ? '⚠️' : '✅'} ${t.cHighChol}</div>
+        <div class="cond-chip ${conditions.obesity ? 'on' : 'off'}">${conditions.obesity ? '⚠️' : '✅'} ${t.cObesity}</div>
+      </div>
+      <div class="risk-banner ${riskKey === 'high' ? 'high' : 'ok'}">
+        ${t.overallRisk}: <strong>${riskLabel}</strong>
       </div>
 
       ${nutritionCalculations ? `
-      <div class="section">
-        <div class="section-title">📊 Personalized Nutrition Plan</div>
-        <div class="info-grid">
-          <div class="info-item">
-            <span class="info-label">BMR (Basal Metabolic Rate):</span>
-            <span class="info-value">${nutritionCalculations.caloricNeeds.bmr} cal/day</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">TDEE (Daily Energy Need):</span>
-            <span class="info-value">${nutritionCalculations.caloricNeeds.tdee} cal/day</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">Target Calories:</span>
-            <span class="info-value">${nutritionCalculations.caloricNeeds.targetCalories} cal/day</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">Weight Goal:</span>
-            <span class="info-value">${nutritionCalculations.caloricNeeds.weightGoal.toUpperCase()}</span>
-          </div>
+      <div class="sec-title"><span>🔥</span> ${t.dailyTargets}</div>
+      <div class="calorie-banner">
+        <div class="calorie-main">
+          <div class="calorie-num">${nutritionCalculations.caloricNeeds.targetCalories}</div>
+          <div class="calorie-cap">${t.caloriesPerDay}</div>
         </div>
-        <h4 style="margin-top: 15px; margin-bottom: 5px;">Macronutrient Breakdown</h4>
-        <div class="info-grid">
-          <div class="info-item">
-            <span class="info-label">🥩 Protein:</span>
-            <span class="info-value">${nutritionCalculations.macronutrients.protein.grams}g (${nutritionCalculations.macronutrients.protein.percentage})</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">🌾 Carbohydrates:</span>
-            <span class="info-value">${nutritionCalculations.macronutrients.carbohydrates.grams}g (${nutritionCalculations.macronutrients.carbohydrates.percentage})</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">🥑 Fats:</span>
-            <span class="info-value">${nutritionCalculations.macronutrients.fats.grams}g (${nutritionCalculations.macronutrients.fats.percentage})</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">💧 Hydration:</span>
-            <span class="info-value">${nutritionCalculations.hydrationNeeds.liters} (${nutritionCalculations.hydrationNeeds.cups})</span>
-          </div>
+        <div class="calorie-side">
+          <div class="calorie-row"><span>${t.energyRest}</span><strong>${nutritionCalculations.caloricNeeds.bmr} cal</strong></div>
+          <div class="calorie-row"><span>${t.energyNormal}</span><strong>${nutritionCalculations.caloricNeeds.tdee} cal</strong></div>
+          <div class="calorie-row"><span>${t.weightGoal}</span><strong>${weightGoalLabel}</strong></div>
         </div>
       </div>
+      <div class="macro-box">
+        <div class="macro-title">${t.balancedFood}</div>
+        ${macroBars}
+      </div>
+
+      <div class="plate-callout">
+        <div class="sec-title"><span>🍽️</span> ${t.fillPlate}</div>
+        ${plateHtml}
+      </div>
+
+      <div class="water-band">
+        <div class="water-head">💧 <strong>${t.waterTitle}</strong> — ${nutritionCalculations.hydrationNeeds.liters} (${nutritionCalculations.hydrationNeeds.cups})</div>
+        <div class="water-cups">${cupsHtml}</div>
+      </div>
       ` : ''}
+
+      <div class="sec-title"><span>🥗</span> ${t.foodsEnjoy}</div>
+      <div class="food-row eat">
+        <img class="food-img" src="${PLAN_IMAGES.eat}" alt="Healthy foods" />
+        <ul class="food-list eat">${(eatingPlan.foodsToEat || []).map(food => `<li>${food}</li>`).join('')}</ul>
+      </div>
+
+      <div class="sec-title"><span>🚫</span> ${t.foodsLess}</div>
+      <div class="food-row avoid">
+        <img class="food-img" src="${PLAN_IMAGES.avoid}" alt="Foods to limit" />
+        <ul class="food-list avoid">${(eatingPlan.foodsToAvoid || []).map(food => `<li>${food}</li>`).join('')}</ul>
+      </div>
+
+      <div class="sec-title"><span>📅</span> ${t.mealPlan7}</div>
+      <div class="week-grid">${weeklyMeals}</div>
+
+      ${eatingPlan.goals?.length ? `
+      <div class="sec-title"><span>🎯</span> ${t.goalsTitle}</div>
+      <ul class="goal-list">${eatingPlan.goals.map(goal => `<li>${goal}</li>`).join('')}</ul>` : ''}
+
+      ${eatingPlan.restrictions?.length ? `
+      <div class="sec-title"><span>📌</span> ${t.limitAvoid}</div>
+      <ul class="food-list avoid">${eatingPlan.restrictions.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}
 
       ${(allergyInfo?.hasAllergies || medicationInfo?.hasMedications) ? `
-      <div class="section" style="background: #F6F8F2; border-left: 4px solid #8BAA91; padding: 15px; border-radius: 8px;">
-        <div class="section-title">⚠️ Important Safety Information</div>
+      <div class="safety-box">
+        <div class="safety-title">⚠️ ${t.safetyTitle}</div>
         ${allergyInfo?.hasAllergies ? `
-          <h4 style="color: #C1543F; margin-bottom: 10px;">Food Allergies</h4>
-          <p><strong>Allergies:</strong> ${allergyInfo.allergyList.join(', ')}</p>
-          ${allergyInfo.restrictions.length > 0 ? `
-            <ul class="restrictions-list">
-              ${allergyInfo.restrictions.map(r => `<li>${r}</li>`).join('')}
-            </ul>
-          ` : ''}
-        ` : ''}
-        ${medicationInfo?.hasMedications && medicationInfo.warnings.length > 0 ? `
-          <h4 style="color: #2F5233; margin-top: 15px; margin-bottom: 10px;">Medication-Food Interactions</h4>
-          <p><strong>Current Medications:</strong> ${medicationInfo.medicationNames.join(', ')}</p>
-          <ul class="restrictions-list">
-            ${medicationInfo.warnings.map(w => `<li>💊 ${w}</li>`).join('')}
-          </ul>
-        ` : ''}
-      </div>
-      ` : ''}
+          <div class="safety-sub">${t.allergyFoods}</div>
+          <div class="safety-text">${(allergyInfo.allergyList || []).join(', ')}</div>
+          ${allergyInfo.restrictions?.length ? `<ul class="food-list avoid">${allergyInfo.restrictions.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}` : ''}
+        ${medicationInfo?.hasMedications && medicationInfo.warnings?.length ? `
+          <div class="safety-sub">${t.medsCareful}</div>
+          <ul class="food-list avoid">${medicationInfo.warnings.map(w => `<li>${w}</li>`).join('')}</ul>` : ''}
+      </div>` : ''}
 
-      <div class="section">
-        <div class="section-title">${eatingPlan.planName}</div>
-        <div class="info-grid">
-          <div>
-            <h4>Goals</h4>
-            <ul class="goals-list">
-              ${eatingPlan.goals.map(goal => `<li>${goal}</li>`).join('')}
-            </ul>
-          </div>
-          <div>
-            <h4>Restrictions</h4>
-            <ul class="restrictions-list">
-              ${eatingPlan.restrictions.map(restriction => `<li>${restriction}</li>`).join('')}
-            </ul>
-          </div>
-        </div>
-      </div>
+      ${Object.keys(eatingPlan.nutritionalGuidelines || {}).length ? `
+      <div class="sec-title"><span>📋</span> ${t.guidelinesTitle}</div>
+      <div class="guide-grid">
+        ${Object.entries(eatingPlan.nutritionalGuidelines).map(([key, value]) => `
+          <div class="guide-item">
+            <div class="guide-k">${t.guidelineKeys[key.toLowerCase()] || key.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()).trim()}</div>
+            <div class="guide-v">${value}</div>
+          </div>`).join('')}
+      </div>` : ''}
 
-      <div class="section">
-        <div class="section-title">Food Recommendations</div>
-        <div class="info-grid">
-          <div>
-            <h4 style="color: #2F5233;">Foods to Eat</h4>
-            <ul class="goals-list">
-              ${eatingPlan.foodsToEat.map(food => `<li>${food}</li>`).join('')}
-            </ul>
-          </div>
-          <div>
-            <h4 style="color: #C1543F;">Foods to Avoid</h4>
-            <ul class="restrictions-list">
-              ${eatingPlan.foodsToAvoid.map(food => `<li>${food}</li>`).join('')}
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div class="section">
-        <div class="section-title">Weekly Meal Plan</div>
-        ${formattedMeals}
-      </div>
-
-      <div class="section">
-        <div class="section-title">Nutritional Guidelines</div>
-        <div class="info-grid">
-          ${Object.entries(eatingPlan.nutritionalGuidelines).map(([key, value]) => `
-            <div class="info-item">
-              <span class="info-label">${key.replace(/([A-Z])/g, ' $1').trim()}:</span>
-              <span class="info-value">${value}</span>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="section">
-        <div class="section-title">Lifestyle Recommendations</div>
-        <ul class="goals-list">
-          ${eatingPlan.lifestyleRecommendations.map(rec => `<li>${rec}</li>`).join('')}
-        </ul>
-      </div>
+      ${eatingPlan.lifestyleRecommendations?.length ? `
+      <div class="sec-title"><span>🌞</span> ${t.tipsTitle}</div>
+      <ul class="goal-list">${eatingPlan.lifestyleRecommendations.map(rec => `<li>${rec}</li>`).join('')}</ul>` : ''}
     `;
   };
 
@@ -622,6 +730,34 @@ const PrintableEatingPlan: React.FC<PrintableEatingPlanProps> = ({
             </div>
             
             <div className="flex space-x-2 items-center pr-10">
+              {/* Print language toggle (choose before printing) */}
+              <div
+                role="group"
+                aria-label="Print language"
+                className="flex items-center gap-1 bg-white border border-sage/40 rounded-full p-0.5 shadow-xs"
+              >
+                <Languages className="h-3.5 w-3.5 text-forest ml-2 mr-0.5" />
+                <button
+                  type="button"
+                  onClick={() => setPrintLanguage('en')}
+                  title="Print in English"
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    printLanguage === 'en' ? 'bg-forest text-linen' : 'text-forest hover:bg-sage/10'
+                  }`}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPrintLanguage('am')}
+                  title="አማርኛ ለማተም"
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    printLanguage === 'am' ? 'bg-forest text-linen' : 'text-forest hover:bg-sage/10'
+                  }`}
+                >
+                  አማርኛ
+                </button>
+              </div>
               <button
                 onClick={() => setShowPreview(false)}
                 title="Generate a different plan"
