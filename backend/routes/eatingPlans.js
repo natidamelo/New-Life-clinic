@@ -6,18 +6,24 @@ const Patient = require('../models/Patient');
 const { auth } = require('../middleware/auth');
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
+// Use the rolling "flash-latest" alias so the model stays current (gemini-2.0-flash was retired -> 404).
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${GEMINI_API_KEY}`;
 
 async function callGemini(prompt) {
   if (!GEMINI_API_KEY || GEMINI_API_KEY === 'your_gemini_api_key_here') return null;
   try {
     const response = await axios.post(GEMINI_URL, {
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
-    }, { timeout: 25000 });
+      generationConfig: {
+        temperature: 0.7,
+        maxOutputTokens: 8192,
+        responseMimeType: 'application/json',
+        thinkingConfig: { thinkingBudget: 0 }
+      }
+    }, { timeout: 60000 });
     return response.data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
   } catch (err) {
-    console.error('Gemini API error:', err.message);
+    console.error('Gemini API error:', err.response?.status, err.response?.data ? JSON.stringify(err.response.data) : err.message);
     return null;
   }
 }
