@@ -358,6 +358,7 @@ router.get('/pending/:type', auth, async (req, res) => {
       _id: task._id,
       id: task._id,
       patientId: task.patientId?._id || task.patientId,
+      mrn: (task.patientId && task.patientId.patientId) || '',
       patientName: task.patientName || 
         (task.patientId ? `${task.patientId.firstName || ''} ${task.patientId.lastName || ''}`.trim() : 'Unknown Patient'),
       taskType: task.taskType,

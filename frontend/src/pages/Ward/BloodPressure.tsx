@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-hot-toast';
-import { Heart, Plus, Eye, Edit, Trash2, Search, FileText, XCircle, User, Calendar, Clock, Wrench, Bot, Send, Sparkles, RefreshCw, ChevronDown, ChevronUp, TrendingUp, TrendingDown, Minus, AlertTriangle, ShieldAlert, Lightbulb, Activity, HeartPulse, Gauge, Waves, ArrowUpRight, ArrowDownRight, Filter, ArrowUpDown, Printer, Target, Stethoscope } from 'lucide-react';
+import { Heart, Plus, Eye, Edit, Trash2, Search, FileText, XCircle, User, Calendar, Clock, Wrench, Bot, Send, Sparkles, RefreshCw, ChevronDown, ChevronUp, ChevronRight, TrendingUp, TrendingDown, Minus, AlertTriangle, ShieldAlert, Lightbulb, Activity, HeartPulse, Gauge, Waves, ArrowUpRight, ArrowDownRight, Filter, ArrowUpDown, Printer, Target, Stethoscope, Leaf, X } from 'lucide-react';
 import vitalSignsService from '../../services/vitalSignsService';
 import PrintableEatingPlan from '../../components/PrintableEatingPlan';
 import { getBMICategory } from '../../utils/vitalSignsUtils';
@@ -269,6 +269,29 @@ const resolvePatientId = (record: any): string => {
   return record._id || 'Unknown ID';
 };
 
+// Human-readable Medical Record Number (MRN). The API populates `patientId` with the
+// Patient document, whose `patientId` field holds the MRN (e.g. "P00001-1234").
+// Falls back to any explicit `mrn` field, then to the raw id only as a last resort.
+const resolveMrn = (record: any): string => {
+  if (!record) return '—';
+  const pid = record.patientId ?? record.id;
+  if (pid && typeof pid === 'object') {
+    return String(pid.patientId || pid.mrn || pid._id || pid.id || '—');
+  }
+  if (record.mrn) return String(record.mrn);
+  if (typeof pid === 'string' && pid) return pid;
+  return record._id ? String(record._id) : '—';
+};
+
+// The Patient document `_id` (what the backend expects for API calls like eating plans).
+const resolvePatientObjectId = (record: any): string => {
+  if (!record) return '';
+  const pid = record.patientId ?? record.id;
+  if (pid && typeof pid === 'object') return String(pid._id || pid.id || '');
+  if (typeof pid === 'string' && pid) return pid;
+  return record._id ? String(record._id) : '';
+};
+
 const BloodPressure: React.FC = () => {
   const { user, getToken } = useAuth();
   const [pendingVitalSigns, setPendingVitalSigns] = useState<VitalSigns[]>([]);
@@ -356,6 +379,7 @@ const BloodPressure: React.FC = () => {
   const [expandedAnalysis, setExpandedAnalysis] = useState<string | null>(null);
   const [selectedPatientForDetails, setSelectedPatientForDetails] = useState<{
     id: string;
+    mrn?: string;
     name: string;
     records: VitalSigns[];
   } | null>(null);
@@ -424,27 +448,55 @@ const BloodPressure: React.FC = () => {
         ...(Array.isArray(allCompleted) ? allCompleted : [])
       ];
       
-      // Get unique patients from all records
+      // Get unique patients from all records (dedupe by Patient _id, keep latest reading)
       const uniquePatients = new Map();
-      
+
       allRecords.forEach(record => {
-        const patientId = record.patientId || record.id || record._id;
-        const patientName = record.patientName || record.name || 'Unknown Patient';
-        
-        if (patientId && !uniquePatients.has(patientId)) {
-          uniquePatients.set(patientId, {
-            _id: record._id,
-            patientId: patientId,
-            patientName: patientName,
+        const objectId = resolvePatientObjectId(record);
+        if (!objectId) return;
+
+        const mrn = resolveMrn(record);
+        const rawName = record.patientName || record.name || '';
+        const name = (typeof rawName === 'string' && rawName.trim()) ? rawName : 'Unknown Patient';
+        const measurementDate = record.measurementDate || record.createdAt || record.recordedAt || null;
+        const hasBP = !!(record.systolic && record.diastolic);
+        const ts = measurementDate ? new Date(measurementDate).getTime() : 0;
+
+        const existing = uniquePatients.get(objectId);
+        if (!existing) {
+          uniquePatients.set(objectId, {
+            _id: objectId,
+            patientId: objectId,          // Patient _id — used for API calls
+            mrn: mrn !== '—' ? mrn : '',  // Human-readable MRN for display
+            patientName: name,
             systolic: record.systolic,
             diastolic: record.diastolic,
             bloodSugar: record.bloodSugar,
             weight: record.weight,
             height: record.height,
             bmi: record.bmi,
-            measurementDate: record.measurementDate || record.createdAt || record.recordedAt,
-            status: record.systolic && record.diastolic ? 'completed' : 'pending'
+            measurementDate,
+            latestTs: ts,
+            status: hasBP ? 'completed' : 'pending'
           });
+          return;
+        }
+
+        if (!existing.mrn && mrn && mrn !== '—') existing.mrn = mrn;
+        if ((!existing.patientName || existing.patientName === 'Unknown Patient') && name !== 'Unknown Patient') {
+          existing.patientName = name;
+        }
+        // Keep the most recent completed BP reading as the displayed snapshot
+        if (hasBP && ts >= (existing.latestTs || 0)) {
+          existing.systolic = record.systolic;
+          existing.diastolic = record.diastolic;
+          if (record.bloodSugar != null) existing.bloodSugar = record.bloodSugar;
+          if (record.weight != null) existing.weight = record.weight;
+          if (record.height != null) existing.height = record.height;
+          if (record.bmi != null) existing.bmi = record.bmi;
+          existing.measurementDate = measurementDate || existing.measurementDate;
+          existing.latestTs = ts;
+          existing.status = 'completed';
         }
       });
       
@@ -1243,6 +1295,7 @@ const BloodPressure: React.FC = () => {
     const groups: Record<string, {
       patientId: string;
       patientName: string;
+      mrn?: string;
       tasks: any[];
       _id: string;
       type: string;
@@ -1285,6 +1338,7 @@ const BloodPressure: React.FC = () => {
         groups[patientIdVal] = {
           patientId: patientIdVal,
           patientName: patientNameVal || 'Unknown Patient',
+          mrn: resolveMrn(task),
           tasks: [],
           _id: task._id || patientIdVal,
           type: 'VITAL_SIGNS',
@@ -1295,6 +1349,9 @@ const BloodPressure: React.FC = () => {
           position: task.position || 'sitting',
           fileType: task.fileType || 'single'
         };
+      } else if (!groups[patientIdVal].mrn || groups[patientIdVal].mrn === '—') {
+        const m = resolveMrn(task);
+        if (m && m !== '—') groups[patientIdVal].mrn = m;
       }
       groups[patientIdVal].tasks.push(task);
     });
@@ -1372,9 +1429,10 @@ const BloodPressure: React.FC = () => {
     if (term) {
       records = records.filter(r => {
         const name = resolvePatientName(r).toLowerCase();
+        const mrn = resolveMrn(r).toLowerCase();
         const id = resolvePatientId(r).toLowerCase();
         const bp = `${r.systolic || ''}/${r.diastolic || ''}`;
-        return name.includes(term) || id.toLowerCase().includes(term) || bp.includes(term);
+        return name.includes(term) || mrn.includes(term) || id.includes(term) || bp.includes(term);
       });
     }
 
@@ -2140,16 +2198,10 @@ const BloodPressure: React.FC = () => {
                               : pid;
                             return pidStr === recordPatientId;
                           });
-                          const nameVal = (() => {
-                            if (typeof record?.patientName === 'string') return record.patientName;
-                            if (typeof record?.patientName === 'object' && record?.patientName !== null) {
-                              return (record.patientName as any).fullName || (record.patientName as any).name || '';
-                            }
-                            if (typeof record?.name === 'string') return record.name;
-                            return 'Unknown Patient';
-                          })();
+                          const nameVal = resolvePatientName(record);
                           setSelectedPatientForDetails({
                             id: recordPatientId,
+                            mrn: resolveMrn(record),
                             name: nameVal,
                             records: patientRecords
                           });
@@ -2158,42 +2210,10 @@ const BloodPressure: React.FC = () => {
                         <td className="px-3 py-2 whitespace-nowrap">
                           <div>
                             <div className="text-xs font-semibold text-muted-foreground">
-                              {(() => {
-                                // Handle both string and object formats for patient name
-                                if (typeof record?.patientName === 'string') {
-                                  return record.patientName;
-                                } else if (typeof record?.patientName === 'object' && record?.patientName !== null) {
-                                 // If patientName is an object, extract the name
-                                 return (record.patientName as any).fullName || 
-                                        (record.patientName as any).name || 
-                                        `${(record.patientName as any).firstName || ''} ${(record.patientName as any).lastName || ''}`.trim() ||
-                                         'Unknown Patient';
-                                } else if (typeof record?.name === 'string') {
-                                  return record.name;
-                                } else if (typeof record?.name === 'object' && record?.name !== null) {
-                                 // If name is an object, extract the name
-                                 return (record.name as any).fullName || 
-                                        (record.name as any).name || 
-                                        `${(record.name as any).firstName || ''} ${(record.name as any).lastName || ''}`.trim() ||
-                                         'Unknown Patient';
-                                }
-                                return 'Unknown Patient';
-                              })()}
+                              {resolvePatientName(record)}
                             </div>
                             <div className="text-xs text-muted-foreground font-mono">
-                              MRN: {(() => {
-                                // Handle both string and object formats for patient ID
-                                if (typeof record?.patientId === 'string') {
-                                  return record.patientId;
-                                } else if (typeof record?.patientId === 'object' && record?.patientId !== null) {
-                                  return (record.patientId as any)._id || (record.patientId as any).id || 'Unknown ID';
-                                } else if (typeof record?.id === 'string') {
-                                  return record.id;
-                                } else if (typeof record?.id === 'object' && record?.id !== null) {
-                                  return (record.id as any)._id || (record.id as any).id || 'Unknown ID';
-                                }
-                                return 'Unknown ID';
-                              })()}
+                              MRN: {resolveMrn(record)}
                             </div>
                           </div>
                         </td>
@@ -2598,7 +2618,7 @@ const BloodPressure: React.FC = () => {
               <h3 className="font-bold text-sm text-muted-foreground flex items-center gap-1.5">
                 <User className="h-4.5 w-4.5 text-primary" /> Patient Details
               </h3>
-              <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">MRN: {selectedPatientForDetails.id}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">MRN: {selectedPatientForDetails.mrn || selectedPatientForDetails.id}</p>
             </div>
             <button
               onClick={() => setSelectedPatientForDetails(null)}
@@ -2887,29 +2907,10 @@ const BloodPressure: React.FC = () => {
                           <div className="flex items-center justify-between">
                             <div>
                               <h3 className="text-lg font-semibold text-muted-foreground">
-                                {(() => {
-                                  // Handle both string and object formats for patient name
-                                  if (typeof patientGroup?.patientName === 'string') {
-                                    return patientGroup.patientName;
-                                  } else if (typeof patientGroup?.patientName === 'object' && patientGroup?.patientName !== null) {
-                                    return patientGroup.patientName.fullName || 
-                                           patientGroup.patientName.name || 
-                                           `${patientGroup.patientName.firstName || ''} ${patientGroup.patientName.lastName || ''}`.trim() ||
-                                           'Unknown Patient';
-                                  }
-                                  return 'Unknown Patient';
-                                })()}
+                                {resolvePatientName(patientGroup)}
                               </h3>
                               <p className="text-sm text-muted-foreground">
-                                MRN: {(() => {
-                                  // Handle both string and object formats for patient ID
-                                  if (typeof patientGroup?.patientId === 'string') {
-                                    return patientGroup.patientId;
-                                  } else if (typeof patientGroup?.patientId === 'object' && patientGroup?.patientId !== null) {
-                                    return patientGroup.patientId._id || patientGroup.patientId.id || 'Unknown ID';
-                                  }
-                                  return 'Unknown ID';
-                                })()} • 
+                                MRN: {resolveMrn(patientGroup)} • 
                                 {(patientGroup?.records || []).length > 0 && ` ${(patientGroup?.records || []).length} completed records`}
                                 {(patientGroup?.records || []).length > 0 && (patientGroup?.pendingTasks || []).length > 0 && ' • '}
                                 {(patientGroup?.pendingTasks || []).length > 0 && ` ${(patientGroup?.pendingTasks || []).length} pending tasks`}
@@ -3251,159 +3252,164 @@ const BloodPressure: React.FC = () => {
        )}
 
        {/* Patient Selection Modal for Eating Plan */}
-       {showPatientSelectionModal && (
-         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-           <div className="bg-primary-foreground rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
-             <div className="flex items-center justify-between mb-4">
-               <h3 className="text-lg font-semibold text-muted-foreground flex items-center">
-                 <FileText className="h-5 w-5 text-primary mr-2" />
-                 Select Patient for Eating Plan
-               </h3>
-               <button
-                 onClick={() => {
-                   setShowPatientSelectionModal(false);
-                   setPatientSearchTerm('');
-                 }}
-                 className="text-muted-foreground/50 hover:text-muted-foreground"
-               >
-                 <XCircle className="h-6 w-6" />
-               </button>
-             </div>
-             
-             <p className="text-muted-foreground mb-4">
-               Choose a patient to generate a personalized eating plan based on their vital signs and medical conditions.
-             </p>
-             
-             {/* Search Input */}
-             <div className="mb-4">
-               <input
-                 type="text"
-                 placeholder="Search patients by name or ID..."
-                 value={patientSearchTerm}
-                 onChange={(e) => setPatientSearchTerm(e.target.value)}
-                 className="w-full px-3 py-2 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-               />
-             </div>
-             
-             <div className="space-y-2 max-h-96 overflow-y-auto">
-               {loadingPatients ? (
-                 <div className="text-center py-8">
-                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                   <p className="mt-2 text-muted-foreground">Loading patients...</p>
+       {showPatientSelectionModal && (() => {
+         const term = patientSearchTerm.trim().toLowerCase();
+         const filteredPatients = allPatientsWithVitals.filter(patient => {
+           try {
+             const name = String(patient?.patientName || patient?.name || '').toLowerCase();
+             const mrn = String(patient?.mrn || '').toLowerCase();
+             const oid = String(patient?.patientId || patient?.id || '').toLowerCase();
+             return !term || name.includes(term) || mrn.includes(term) || oid.includes(term);
+           } catch {
+             return false;
+           }
+         });
+
+         return (
+         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
+           <div className="bg-linen rounded-2xl w-full max-w-2xl shadow-2xl border border-sage/20 overflow-hidden flex flex-col max-h-[85vh]">
+             {/* Header */}
+             <div className="relative overflow-hidden bg-gradient-to-r from-forest to-sage px-6 py-5 shrink-0">
+               <div className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-white/10" />
+               <div className="absolute right-20 -bottom-10 h-24 w-24 rounded-full bg-white/10" />
+               <div className="relative flex items-start gap-3">
+                 <div className="flex items-center justify-center h-11 w-11 rounded-xl bg-white/15 ring-1 ring-white/25 shrink-0">
+                   <Leaf className="h-6 w-6 text-white" />
                  </div>
-               ) : allPatientsWithVitals
-                 .filter(patient => {
-                   try {
-                     const patientName = String(patient?.patientName || patient?.name || '').toLowerCase();
-                     const patientId = String(patient?.patientId || patient?.id || '').toLowerCase();
-                     const searchTerm = String(patientSearchTerm || '').toLowerCase();
-                     
-                     return patientName.includes(searchTerm) || patientId.includes(searchTerm);
-                   } catch (error) {
-                     console.error('Error filtering patient:', error);
-                     return false;
-                   }
-                 })
-                 .map((patient) => {
-                   try {
-                     // Extract patient information safely
-                     let patientName = patient?.patientName || patient?.name || 'Unknown Patient';
-                     let patientId = patient?.patientId || patient?.id || 'Unknown ID';
-                     
-                     // Ensure patientName is a string
-                     if (typeof patientName === 'object' && patientName !== null) {
-                       patientName = patientName.fullName || 
-                                    patientName.name || 
-                                    `${patientName.firstName || ''} ${patientName.lastName || ''}`.trim() ||
-                                    'Unknown Patient';
-                     }
-                     
-                     // Ensure patientId is a string
-                     if (typeof patientId === 'object' && patientId !== null) {
-                       patientId = patientId._id || patientId.id || String(patientId) || 'Unknown ID';
-                     }
-                     
-                     // Convert to string to be safe
-                     patientName = String(patientName);
-                     patientId = String(patientId);
-                     const measurementDate = patient?.measurementDate || patient?.createdAt || new Date();
-                     
-                     return (
-                     <div
-                       key={patient._id || patient.id}
-                       className="flex items-center justify-between p-3 border border-border/30 rounded-lg hover:bg-muted/10 cursor-pointer"
-                       onClick={() => {
-                         handleGenerateEatingPlan(patientId, patientName);
-                         setShowPatientSelectionModal(false);
-                       }}
-                     >
-                       <div className="flex items-center space-x-3">
-                         <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
-                           <User className="h-5 w-5 text-primary" />
-                         </div>
-                         <div>
-                           <p className="font-medium text-muted-foreground">{patientName}</p>
-                           <p className="text-sm text-muted-foreground">MRN: {patientId}</p>
-                         </div>
-                       </div>
-                       <div className="text-right">
-                         <p className="text-sm text-muted-foreground">
-                           {patient?.systolic && patient?.diastolic 
-                             ? `${patient.systolic}/${patient.diastolic} mmHg`
-                             : 'Pending'
-                           }
-                         </p>
-                         <p className="text-xs text-muted-foreground">
-                           {new Date(measurementDate).toLocaleDateString()}
-                         </p>
-                       </div>
-                     </div>
-                     );
-                   } catch (error) {
-                     console.error('Error rendering patient:', error);
-                     return null;
-                   }
-                 })}
-               
-               {/* No patients found message */}
-               {!loadingPatients && allPatientsWithVitals
-                 .filter(patient => {
-                   try {
-                     const patientName = String(patient?.patientName || patient?.name || '').toLowerCase();
-                     const patientId = String(patient?.patientId || patient?.id || '').toLowerCase();
-                     const searchTerm = String(patientSearchTerm || '').toLowerCase();
-                     
-                     return patientName.includes(searchTerm) || patientId.includes(searchTerm);
-                   } catch (error) {
-                     console.error('Error filtering patient:', error);
-                     return false;
-                   }
-                 }).length === 0 && (
-                 <div className="text-center py-8">
-                   <User className="h-12 w-12 text-muted-foreground/50 mx-auto mb-2" />
-                   <p className="text-muted-foreground">
-                     {allPatientsWithVitals.length === 0 
-                       ? 'No patients with vital signs records found.' 
-                       : 'No patients found matching your search.'}
+                 <div className="min-w-0">
+                   <h3 className="text-xl font-bold font-fraunces text-white leading-tight">
+                     Select Patient for Eating Plan
+                   </h3>
+                   <p className="text-xs text-white/85 mt-1">
+                     Choose a patient to build a personalized nutrition plan from their vitals &amp; medical profile.
                    </p>
                  </div>
+                 <button
+                   onClick={() => {
+                     setShowPatientSelectionModal(false);
+                     setPatientSearchTerm('');
+                   }}
+                   aria-label="Close"
+                   className="ml-auto text-white/80 hover:text-white hover:bg-white/15 rounded-full p-1.5 transition-colors cursor-pointer"
+                 >
+                   <X className="h-5 w-5" />
+                 </button>
+               </div>
+             </div>
+
+             {/* Search */}
+             <div className="px-6 pt-5 shrink-0">
+               <div className="relative">
+                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink/40" />
+                 <input
+                   type="text"
+                   placeholder="Search by patient name, MRN or record ID..."
+                   value={patientSearchTerm}
+                   onChange={(e) => setPatientSearchTerm(e.target.value)}
+                   className="w-full pl-9 pr-3 py-2.5 text-sm bg-white border border-sage/30 rounded-xl text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-forest/40 focus:border-forest/40"
+                 />
+               </div>
+             </div>
+
+             {/* Patient list */}
+             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-2">
+               {loadingPatients ? (
+                 <div className="text-center py-12">
+                   <div className="animate-spin rounded-full h-9 w-9 border-b-2 border-forest mx-auto"></div>
+                   <p className="mt-3 text-sm text-ink/60">Loading patients...</p>
+                 </div>
+               ) : filteredPatients.length === 0 ? (
+                 <div className="text-center py-14">
+                   <div className="flex items-center justify-center h-14 w-14 rounded-full bg-sage/15 mx-auto mb-3">
+                     <User className="h-7 w-7 text-ink/40" />
+                   </div>
+                   <p className="text-sm font-semibold text-ink/70">
+                     {allPatientsWithVitals.length === 0
+                       ? 'No patients with vital signs records found.'
+                       : 'No patients match your search.'}
+                   </p>
+                   <p className="text-xs text-ink/50 mt-1">
+                     {allPatientsWithVitals.length === 0
+                       ? 'Record vitals first to generate an eating plan.'
+                       : 'Try a different name or MRN.'}
+                   </p>
+                 </div>
+               ) : (
+                 filteredPatients.map((patient) => {
+                   const name = String(patient?.patientName || 'Unknown Patient');
+                   const mrn = patient?.mrn ? String(patient.mrn) : '';
+                   const cls = classifyBP(Number(patient?.systolic), Number(patient?.diastolic));
+                   const meta = classMeta(cls);
+                   const hasBP = !!(patient?.systolic && patient?.diastolic);
+                   const measurementDate = patient?.measurementDate || patient?.createdAt;
+                   return (
+                     <button
+                       key={patient._id || patient.id}
+                       type="button"
+                       onClick={() => {
+                         handleGenerateEatingPlan(String(patient.patientId), name);
+                         setShowPatientSelectionModal(false);
+                         setPatientSearchTerm('');
+                       }}
+                       className="w-full text-left flex items-center gap-3 p-3 rounded-xl border border-sage/20 bg-white hover:border-forest/40 hover:bg-sage/5 transition-all duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest/40"
+                     >
+                       <div className="flex items-center justify-center h-11 w-11 rounded-full bg-forest/10 text-forest text-sm font-bold shrink-0">
+                         {initialsOf(name)}
+                       </div>
+                       <div className="min-w-0 flex-1">
+                         <p className="font-semibold text-sm text-ink truncate">{name}</p>
+                         <div className="flex items-center gap-2 mt-0.5">
+                           <span className="text-[11px] font-mono text-ink/55 truncate">
+                             MRN: {mrn || '—'}
+                           </span>
+                           {meta && (
+                             <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded-full border', meta.badge)}>
+                               <span className={cn('h-1.5 w-1.5 rounded-full', meta.solid)} />
+                               {meta.short}
+                             </span>
+                           )}
+                         </div>
+                       </div>
+                       <div className="text-right shrink-0">
+                         {hasBP ? (
+                           <p className={cn('text-sm font-bold tabular-nums', meta?.text || 'text-ink')}>
+                             {patient.systolic}/{patient.diastolic}
+                             <span className="text-[10px] font-medium text-ink/50 ml-0.5">mmHg</span>
+                           </p>
+                         ) : (
+                           <p className="text-xs font-semibold text-amber-600">Pending</p>
+                         )}
+                         <p className="text-[10px] text-ink/50">
+                           {measurementDate ? new Date(measurementDate).toLocaleDateString() : '—'}
+                         </p>
+                       </div>
+                       <ChevronRight className="h-4 w-4 text-ink/30 shrink-0" />
+                     </button>
+                   );
+                 })
                )}
              </div>
-             
-             <div className="flex justify-end mt-4">
+
+             {/* Footer */}
+             <div className="px-6 py-4 border-t border-sage/20 bg-white/60 flex items-center justify-between shrink-0">
+               <span className="text-xs text-ink/55 font-medium">
+                 {filteredPatients.length} patient{filteredPatients.length === 1 ? '' : 's'}
+                 {term ? ' found' : ' available'}
+               </span>
                <button
                  onClick={() => {
                    setShowPatientSelectionModal(false);
                    setPatientSearchTerm('');
                  }}
-                 className="px-4 py-2 border border-border/40 rounded-md text-muted-foreground hover:bg-muted/10 transition-colors"
+                 className="px-5 py-2 border border-sage/30 rounded-full text-forest font-semibold text-sm hover:bg-sage/10 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest"
                >
                  Cancel
                </button>
              </div>
            </div>
          </div>
-       )}
+         );
+       })()}
 
        {/* Eating Plan Modal */}
        {showEatingPlanModal && selectedPatientForEatingPlan && (
