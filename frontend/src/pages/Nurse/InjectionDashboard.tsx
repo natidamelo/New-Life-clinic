@@ -14,7 +14,12 @@ import {
   User,
   Calendar,
   FileText,
-  Globe
+  Globe,
+  Wallet,
+  X,
+  Inbox,
+  ListChecks,
+  Timer
 } from 'lucide-react';
 import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
@@ -59,6 +64,7 @@ const InjectionDashboard: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
+  const [paymentFilter, setPaymentFilter] = useState<string>('all');
 
   // Fetch injection tasks
   const fetchInjectionTasks = async () => {
@@ -169,12 +175,58 @@ const InjectionDashboard: React.FC = () => {
     fetchInjectionTasks();
   }, [statusFilter]);
 
-  // Filter tasks based on search term
-  const filteredTasks = tasks.filter(task =>
-    task.patientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    task.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    task.serviceName?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filter tasks based on search term + status + priority + payment
+  const PAID_STATES = ['paid', 'fully_paid', 'complete'];
+  const PARTIAL_STATES = ['partial', 'partially_paid'];
+  const filteredTasks = tasks.filter(task => {
+    const term = searchTerm.toLowerCase();
+    const matchesSearch =
+      !term ||
+      task.patientName?.toLowerCase().includes(term) ||
+      task.description?.toLowerCase().includes(term) ||
+      task.serviceName?.toLowerCase().includes(term);
+
+    const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter;
+
+    const pay = (task.paymentStatus || '').toLowerCase();
+    const matchesPayment =
+      paymentFilter === 'all' ||
+      (paymentFilter === 'paid' && PAID_STATES.includes(pay)) ||
+      (paymentFilter === 'partial' && PARTIAL_STATES.includes(pay)) ||
+      (paymentFilter === 'unpaid' && !PAID_STATES.includes(pay) && !PARTIAL_STATES.includes(pay));
+
+    return matchesSearch && matchesPriority && matchesPayment;
+  });
+
+  const isPaidStatus = (s?: string) => PAID_STATES.includes((s || '').toLowerCase());
+  const isPartialStatus = (s?: string) => PARTIAL_STATES.includes((s || '').toLowerCase());
+
+  const hasActiveFilters =
+    searchTerm !== '' || statusFilter !== 'all' || priorityFilter !== 'all' || paymentFilter !== 'all';
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setPriorityFilter('all');
+    setPaymentFilter('all');
+  };
+
+  // Clicking a stat card applies that filter
+  const applyStatFilter = (key: string) => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setPriorityFilter('all');
+    setPaymentFilter('all');
+    if (['PENDING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].includes(key)) {
+      setStatusFilter(key);
+    } else if (key === 'URGENT') {
+      setPriorityFilter('URGENT');
+    } else if (key === 'PAID') {
+      setPaymentFilter('paid');
+    } else if (key === 'UNPAID') {
+      setPaymentFilter('unpaid');
+    }
+  };
 
   // Calculate statistics
   const stats = {
@@ -189,41 +241,35 @@ const InjectionDashboard: React.FC = () => {
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'URGENT': return 'bg-destructive/20 text-destructive border-destructive/30';
-      case 'HIGH': return 'bg-accent/20 text-accent-foreground border-orange-200';
-      case 'MEDIUM': return 'bg-accent/20 text-accent-foreground border-yellow-200';
-      case 'LOW': return 'bg-primary/20 text-primary border-primary/30';
-      default: return 'bg-muted/20 text-muted-foreground border-border/30';
+      case 'URGENT': return 'bg-red-600 text-white border-red-700';
+      case 'HIGH': return 'bg-orange-500 text-white border-orange-600';
+      case 'MEDIUM': return 'bg-amber-400 text-amber-950 border-amber-500';
+      case 'LOW': return 'bg-blue-100 text-blue-800 border-blue-300';
+      default: return 'bg-slate-100 text-slate-700 border-slate-300';
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'PENDING': return 'bg-primary/20 text-primary border-primary/30';
-      case 'IN_PROGRESS': return 'bg-secondary/20 text-secondary-foreground border-secondary/30';
-      case 'COMPLETED': return 'bg-primary/20 text-primary border-primary/30';
-      case 'CANCELLED': return 'bg-muted/20 text-muted-foreground border-border/30';
-      default: return 'bg-muted/20 text-muted-foreground border-border/30';
+      case 'PENDING': return 'bg-amber-100 text-amber-900 border-amber-300';
+      case 'IN_PROGRESS': return 'bg-blue-100 text-blue-800 border-blue-300';
+      case 'COMPLETED': return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+      case 'CANCELLED': return 'bg-slate-200 text-slate-700 border-slate-300';
+      default: return 'bg-slate-100 text-slate-700 border-slate-300';
     }
   };
 
   const getPaymentStatusColor = (paymentStatus?: string) => {
-    // Debug logging to help identify payment status values
-    if (paymentStatus) {
-      console.log('Payment status received:', paymentStatus);
-    }
-    
-    // Handle all possible payment status values (normalized and legacy)
-    switch (paymentStatus) {
+    switch ((paymentStatus || '').toLowerCase()) {
       case 'paid':
-      case 'fully_paid': 
-      case 'complete': return 'bg-primary/20 text-primary border-primary/30';
+      case 'fully_paid':
+      case 'complete': return 'bg-emerald-100 text-emerald-800 border-emerald-300';
       case 'partial':
-      case 'partially_paid': return 'bg-accent/20 text-accent-foreground border-yellow-200';
+      case 'partially_paid': return 'bg-amber-100 text-amber-900 border-amber-300';
       case 'unpaid':
       case 'pending':
-      case 'payment_required': return 'bg-destructive/20 text-destructive border-destructive/30';
-      default: return 'bg-muted/20 text-muted-foreground border-border/30';
+      case 'payment_required': return 'bg-red-100 text-red-800 border-red-300';
+      default: return 'bg-slate-100 text-slate-700 border-slate-300';
     }
   };
 
@@ -485,144 +531,110 @@ const InjectionDashboard: React.FC = () => {
     }
   };
 
+  // Left accent border per priority for quick scanning
+  const priorityBorder = (p: string) =>
+    p === 'URGENT' ? 'border-l-red-500' :
+    p === 'HIGH' ? 'border-l-orange-400' :
+    p === 'MEDIUM' ? 'border-l-amber-400' :
+    p === 'LOW' ? 'border-l-blue-400' : 'border-l-slate-300';
+
+  // Stat card definitions (click a card to filter the list below)
+  const statCards: { key: string; label: string; value: number; icon: any; tone: string; ring: string }[] = [
+    { key: 'all', label: 'Total Tasks', value: stats.total, icon: Syringe, tone: 'bg-slate-100 text-slate-700', ring: 'ring-slate-400' },
+    { key: 'PENDING', label: 'Pending', value: stats.pending, icon: Clock, tone: 'bg-amber-100 text-amber-700', ring: 'ring-amber-400' },
+    { key: 'IN_PROGRESS', label: 'In Progress', value: stats.inProgress, icon: Timer, tone: 'bg-blue-100 text-blue-700', ring: 'ring-blue-400' },
+    { key: 'COMPLETED', label: 'Completed', value: stats.completed, icon: CheckCircle2, tone: 'bg-emerald-100 text-emerald-700', ring: 'ring-emerald-400' },
+    { key: 'URGENT', label: 'Urgent', value: stats.urgent, icon: AlertTriangle, tone: 'bg-red-100 text-red-700', ring: 'ring-red-400' },
+    { key: 'PAID', label: 'Paid', value: stats.paid, icon: Wallet, tone: 'bg-teal-100 text-teal-700', ring: 'ring-teal-400' },
+    { key: 'UNPAID', label: 'Unpaid', value: stats.unpaid, icon: AlertTriangle, tone: 'bg-rose-100 text-rose-700', ring: 'ring-rose-400' },
+  ];
+
+  const isCardActive = (key: string) =>
+    (key === 'all' && !hasActiveFilters) ||
+    key === statusFilter ||
+    (key === 'URGENT' && priorityFilter === 'URGENT') ||
+    (key === 'PAID' && paymentFilter === 'paid') ||
+    (key === 'UNPAID' && paymentFilter === 'unpaid');
+
   return (
     <div className="p-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-3 mb-2">
+      <div className="mb-6 flex items-start gap-4">
+        <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl">
           <Syringe className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold text-muted-foreground">Service Injection Administration</h1>
         </div>
-        <p className="text-muted-foreground">Manage and administer service-sent injection medications for patients</p>
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">Service Injection Administration</h1>
+          <p className="text-sm font-medium text-muted-foreground mt-1">Manage and administer service-sent injection medications for patients</p>
+        </div>
       </div>
 
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-7 gap-4 mb-6">
-        <Card className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/20 rounded-lg">
-              <Syringe className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-muted-foreground">{stats.total}</p>
-              <p className="text-sm text-muted-foreground">Total Tasks</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-accent/20 rounded-lg">
-              <Clock className="h-5 w-5 text-accent-foreground" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-muted-foreground">{stats.pending}</p>
-              <p className="text-sm text-muted-foreground">Pending</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-secondary/20 rounded-lg">
-              <RefreshCw className="h-5 w-5 text-secondary-foreground" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-muted-foreground">{stats.inProgress}</p>
-              <p className="text-sm text-muted-foreground">In Progress</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/20 rounded-lg">
-              <CheckCircle2 className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-muted-foreground">{stats.completed}</p>
-              <p className="text-sm text-muted-foreground">Completed</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-destructive/20 rounded-lg">
-              <AlertTriangle className="h-5 w-5 text-destructive" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-muted-foreground">{stats.urgent}</p>
-              <p className="text-sm text-muted-foreground">Urgent</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/20 rounded-lg">
-              <CheckCircle2 className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-muted-foreground">{stats.paid}</p>
-              <p className="text-sm text-muted-foreground">Paid</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-destructive/20 rounded-lg">
-              <AlertTriangle className="h-5 w-5 text-destructive" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-muted-foreground">{stats.unpaid}</p>
-              <p className="text-sm text-muted-foreground">Unpaid</p>
-            </div>
-          </div>
-        </Card>
+      {/* Statistics Cards — click a card to filter */}
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-6">
+        {statCards.map((stat) => {
+          const Icon = stat.icon;
+          const active = isCardActive(stat.key);
+          return (
+            <Card
+              key={stat.key}
+              onClick={() => applyStatFilter(stat.key)}
+              className={`p-4 cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5 ring-1 ${active ? `ring-2 ${stat.ring}` : 'ring-transparent'}`}
+            >
+              <div className="flex items-center gap-3">
+                <div className={`p-2 rounded-lg ${stat.tone}`}>
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-3xl font-bold text-foreground leading-none">{stat.value}</p>
+                  <p className="text-xs font-semibold text-muted-foreground mt-1 truncate">{stat.label}</p>
+                </div>
+              </div>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Depo Injection Schedules Section */}
       {depoSchedules.length > 0 && (
         <Card className="mb-6 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <Globe className="h-6 w-6 text-primary" />
-            <h2 className="text-xl font-semibold text-muted-foreground">Depo Injection Schedules</h2>
-            <Badge variant="secondary" className="bg-primary/20 text-primary">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Globe className="h-6 w-6 text-primary" />
+            </div>
+            <h2 className="text-xl font-semibold text-foreground">Depo Injection Schedules</h2>
+            <Badge className="bg-primary/10 text-primary border border-primary/20">
               {depoSchedules.length} Active
             </Badge>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {depoSchedules.slice(0, 6).map((schedule) => (
-              <div key={schedule._id} className="border border-border/30 rounded-lg p-4 hover:shadow-md transition-shadow">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <h3 className="font-semibold text-muted-foreground">{schedule.patientName}</h3>
+            {depoSchedules.slice(0, 6).map((schedule) => {
+              const st = schedule.injectionStatus.status;
+              const badgeClass =
+                st === 'overdue' ? 'bg-red-100 text-red-700 border border-red-300' :
+                st === 'due' ? 'bg-amber-100 text-amber-800 border border-amber-300' :
+                st === 'due_soon' ? 'bg-yellow-100 text-yellow-800 border border-yellow-300' :
+                'bg-emerald-100 text-emerald-700 border border-emerald-300';
+              return (
+              <div key={schedule._id} className="border border-border/50 rounded-lg p-4 hover:shadow-md transition-shadow">
+                <div className="flex items-start justify-between mb-3 gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-foreground truncate">{schedule.patientName}</h3>
                     <p className="text-sm text-muted-foreground">ID: {schedule.patientId}</p>
                   </div>
-                  <Badge 
-                    variant={schedule.injectionStatus.status === 'overdue' ? 'destructive' : 
-                           schedule.injectionStatus.status === 'due' ? 'default' : 'secondary'}
-                    className={
-                      schedule.injectionStatus.status === 'overdue' ? 'bg-destructive/20 text-destructive' :
-                      schedule.injectionStatus.status === 'due' ? 'bg-accent/20 text-accent-foreground' :
-                      'bg-primary/20 text-primary'
-                    }
-                  >
-                    {schedule.injectionStatus.status === 'overdue' ? '⚠️ Overdue' :
-                     schedule.injectionStatus.status === 'due' ? '🔴 Due' :
-                     schedule.injectionStatus.status === 'due_soon' ? '🟡 Due Soon' :
-                     '🟢 Upcoming'}
+                  <Badge className={badgeClass}>
+                    {st === 'overdue' ? 'Overdue' :
+                     st === 'due' ? 'Due' :
+                     st === 'due_soon' ? 'Due Soon' :
+                     'Upcoming'}
                   </Badge>
                 </div>
                 
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-primary" />
+                    <Calendar className="h-4 w-4 text-primary shrink-0" />
                     <div className="text-sm">
-                      <p className="font-medium text-muted-foreground">
+                      <p className="font-semibold text-foreground">
                         {schedule.nextInjectionEthiopianDate.formatted}
                       </p>
                       <p className="text-muted-foreground">Ethiopian Calendar</p>
@@ -630,9 +642,9 @@ const InjectionDashboard: React.FC = () => {
                   </div>
                   
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                    <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
                     <div className="text-sm">
-                      <p className="font-medium text-muted-foreground">
+                      <p className="font-semibold text-foreground">
                         {new Date(schedule.nextInjectionDate).toLocaleDateString('en-US', {
                           weekday: 'long',
                           year: 'numeric',
@@ -645,17 +657,17 @@ const InjectionDashboard: React.FC = () => {
                   </div>
                   
                   <div className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-muted-foreground" />
+                    <Clock className="h-4 w-4 text-muted-foreground shrink-0" />
                     <p className="text-sm text-muted-foreground">
                       {schedule.injectionStatus.message}
                     </p>
                   </div>
                 </div>
                 
-                <div className="mt-3 pt-3 border-t border-border/20">
+                <div className="mt-3 pt-3 border-t border-border/40">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">
-                      Total injections: {schedule.totalInjections}
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Total injections: <span className="text-foreground font-semibold">{schedule.totalInjections}</span>
                     </span>
                     <Button 
                       size="sm" 
@@ -668,7 +680,8 @@ const InjectionDashboard: React.FC = () => {
                   </div>
                 </div>
               </div>
-            ))}
+            );
+            })}
           </div>
           
           {depoSchedules.length > 6 && (
@@ -686,10 +699,14 @@ const InjectionDashboard: React.FC = () => {
 
       {/* Search and Filters */}
       <Card className="p-4 mb-6">
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex items-center gap-2 mb-3">
+          <Filter className="h-4 w-4 text-primary" />
+          <span className="text-sm font-semibold text-foreground">Search &amp; Filter</span>
+        </div>
+        <div className="flex flex-col lg:flex-row gap-3">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search patients or injection types..."
                 value={searchTerm}
@@ -699,11 +716,11 @@ const InjectionDashboard: React.FC = () => {
             </div>
           </div>
           
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-2 text-sm font-medium text-foreground bg-background border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="all">All Status</option>
               <option value="PENDING">Pending</option>
@@ -715,7 +732,7 @@ const InjectionDashboard: React.FC = () => {
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="px-3 py-2 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-2 text-sm font-medium text-foreground bg-background border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="all">All Priorities</option>
               <option value="URGENT">Urgent</option>
@@ -724,10 +741,18 @@ const InjectionDashboard: React.FC = () => {
               <option value="LOW">Low</option>
             </select>
 
-            <Button onClick={() => {
-              console.log('🔄 Manual refresh triggered');
-              fetchInjectionTasks();
-            }} variant="outline" size="sm">
+            <select
+              value={paymentFilter}
+              onChange={(e) => setPaymentFilter(e.target.value)}
+              className="px-3 py-2 text-sm font-medium text-foreground bg-background border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+            >
+              <option value="all">All Payments</option>
+              <option value="paid">Paid</option>
+              <option value="partial">Partial</option>
+              <option value="unpaid">Unpaid</option>
+            </select>
+
+            <Button onClick={() => fetchInjectionTasks()} variant="outline" size="sm">
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
@@ -736,61 +761,83 @@ const InjectionDashboard: React.FC = () => {
               <RefreshCw className="h-4 w-4 mr-2" />
               Sync Payments
             </Button>
+
+            {hasActiveFilters && (
+              <Button onClick={clearFilters} variant="ghost" size="sm">
+                <X className="h-4 w-4 mr-2" />
+                Clear
+              </Button>
+            )}
           </div>
         </div>
       </Card>
 
+      {/* Results header */}
+      <div className="flex items-center gap-2 mb-3">
+        <ListChecks className="h-5 w-5 text-primary" />
+        <h2 className="text-lg font-semibold text-foreground">Injection Tasks</h2>
+        <Badge className="bg-muted text-foreground border border-border">{filteredTasks.length}</Badge>
+      </div>
+
       {/* Tasks List */}
       <div className="space-y-4">
         {loading ? (
-          <Card className="p-8 text-center">
+          <Card className="p-10 text-center">
             <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
-            <p className="text-muted-foreground">Loading injection tasks...</p>
+            <p className="text-sm font-medium text-muted-foreground">Loading injection tasks...</p>
           </Card>
         ) : filteredTasks.length === 0 ? (
-          <Card className="p-8 text-center">
-            <Syringe className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-            <h3 className="text-lg font-medium text-muted-foreground mb-2">No Injection Tasks Found</h3>
-            <p className="text-muted-foreground">
-              {searchTerm ? 'No tasks match your search criteria.' : 'No injection tasks are currently assigned.'}
+          <Card className="p-12 text-center">
+            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+              <Inbox className="h-8 w-8 text-primary" />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-1">No Injection Tasks Found</h3>
+            <p className="text-sm text-muted-foreground">
+              {hasActiveFilters ? 'No tasks match your current filters.' : 'No injection tasks are currently assigned.'}
             </p>
+            {hasActiveFilters && (
+              <Button onClick={clearFilters} variant="outline" size="sm" className="mt-4">
+                <X className="h-4 w-4 mr-2" />
+                Clear filters
+              </Button>
+            )}
           </Card>
         ) : (
           filteredTasks.map((task) => (
-            <Card key={task._id} className="p-6">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-semibold text-muted-foreground">
+            <Card key={task._id} className={`p-5 border-l-4 ${priorityBorder(task.priority)}`}>
+              <div className="flex items-start justify-between gap-4 flex-wrap">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap mb-3">
+                    <h3 className="text-lg font-semibold text-foreground">
                       {task.serviceName || 'Injection Service'}
                     </h3>
                     <Badge className={getPriorityColor(task.priority)}>
                       {task.priority}
                     </Badge>
                     <Badge className={getStatusColor(task.status)}>
-                      {task.status}
+                      {task.status.replace('_', ' ')}
                     </Badge>
                     {task.paymentStatus && (
                       <Badge className={getPaymentStatusColor(task.paymentStatus)}>
-                        {task.paymentStatus}
+                        {isPaidStatus(task.paymentStatus) ? 'PAID' : isPartialStatus(task.paymentStatus) ? 'PARTIAL' : 'UNPAID'}
                       </Badge>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <User className="h-4 w-4" />
-                      <span className="font-medium">Patient:</span>
-                      <span>{task.patientName}</span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
+                    <div className="flex items-center gap-2 text-sm">
+                      <User className="h-4 w-4 text-primary shrink-0" />
+                      <span className="text-muted-foreground">Patient:</span>
+                      <span className="font-semibold text-foreground truncate">{task.patientName}</span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Calendar className="h-4 w-4" />
-                      <span className="font-medium">Due:</span>
-                      <span>{new Date(task.dueDate).toLocaleDateString()}</span>
-                      {task.description.toLowerCase().includes('depo') && (
-                        <span className="ml-2 text-xs bg-primary/20 text-primary px-2 py-1 rounded">
-                          💉 Depo - Next: {(() => {
+                    <div className="flex items-center gap-2 text-sm flex-wrap">
+                      <Calendar className="h-4 w-4 text-primary shrink-0" />
+                      <span className="text-muted-foreground">Due:</span>
+                      <span className="font-semibold text-foreground">{new Date(task.dueDate).toLocaleDateString()}</span>
+                      {task.description?.toLowerCase().includes('depo') && (
+                        <span className="ml-1 text-xs bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded">
+                          💉 Depo · next {(() => {
                             const nextDate = new Date(new Date(task.dueDate).getTime() + (84 * 24 * 60 * 60 * 1000));
                             return nextDate.toLocaleDateString();
                           })()}
@@ -798,44 +845,40 @@ const InjectionDashboard: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <FileText className="h-4 w-4" />
-                      <span className="font-medium">Description:</span>
-                      <span>{task.description}</span>
+                    <div className="flex items-start gap-2 text-sm md:col-span-2">
+                      <FileText className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                      <span className="text-muted-foreground">Description:</span>
+                      <span className="font-medium text-foreground">{task.description}</span>
                     </div>
 
                     {task.assignedToName && (
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <User className="h-4 w-4" />
-                        <span className="font-medium">Assigned to:</span>
-                        <span>{task.assignedToName}</span>
+                      <div className="flex items-center gap-2 text-sm">
+                        <User className="h-4 w-4 text-primary shrink-0" />
+                        <span className="text-muted-foreground">Assigned to:</span>
+                        <span className="font-semibold text-foreground">{task.assignedToName}</span>
                       </div>
                     )}
                   </div>
 
                   {task.paidAt && (
-                    <div className="text-sm text-primary mb-2">
-                      ✅ Payment completed on {new Date(task.paidAt).toLocaleDateString()}
+                    <div className="text-sm font-medium text-emerald-700 mt-3 flex items-center gap-1.5">
+                      <CheckCircle2 className="h-4 w-4" />
+                      Payment completed on {new Date(task.paidAt).toLocaleDateString()}
                     </div>
                   )}
                 </div>
 
-                <div className="flex gap-2 ml-4">
+                <div className="flex flex-col sm:flex-row gap-2">
                   {(() => {
-                    // Handle all possible payment status values (normalized and legacy)
-                    const isPaid = task.paymentStatus === 'paid' || 
-                                  task.paymentStatus === 'fully_paid' || 
-                                  task.paymentStatus === 'complete';
-                    const isPartial = task.paymentStatus === 'partial' || 
-                                     task.paymentStatus === 'partially_paid';
+                    const isPaid = isPaidStatus(task.paymentStatus);
+                    const isPartial = isPartialStatus(task.paymentStatus);
                     const isReady = task.status === 'PENDING' || task.status === 'READY';
-                    console.log(`Button logic for ${task.patientName}: isPaid=${isPaid}, isPartial=${isPartial}, isReady=${isReady}, status="${task.status}", paymentStatus="${task.paymentStatus}"`);
                     
                     if (isReady && (isPaid || isPartial)) {
                       return (
                         <Button
                           onClick={() => handleCompleteTask(task._id)}
-                          className="bg-primary hover:bg-primary"
+                          className="bg-primary hover:bg-primary/90"
                         >
                           <Syringe className="h-4 w-4 mr-2" />
                           Administer
@@ -863,7 +906,7 @@ const InjectionDashboard: React.FC = () => {
                   )}
 
                   {/* Sync Payment button for tasks that might have payment sync issues */}
-                  {task.paymentStatus === 'unpaid' && (
+                  {!isPaidStatus(task.paymentStatus) && (
                     <Button 
                       variant="outline" 
                       size="sm"
