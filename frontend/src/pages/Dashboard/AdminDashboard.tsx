@@ -88,7 +88,7 @@ const ModuleCard: React.FC<ModuleCardProps> = ({ id, icon, title, to, descriptio
       type="button"
       onClick={() => navigate(to)}
       aria-label={`Navigate to ${title}`}
-      className={`group relative w-full overflow-hidden rounded-2xl border p-5 text-left backdrop-blur-xl bg-card/70 transition-all duration-200 hover:bg-card/95 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${colors.border}`}
+      className={`group relative w-full overflow-hidden rounded-2xl border p-4 text-left backdrop-blur-xl bg-card/70 transition-all duration-200 hover:bg-card/95 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${colors.border}`}
       style={{
         boxShadow: `0 3px 14px -4px ${colors.glow}`,
       }}
@@ -99,24 +99,21 @@ const ModuleCard: React.FC<ModuleCardProps> = ({ id, icon, title, to, descriptio
         style={{ backgroundColor: colors.glow }}
       />
 
-      <div className="flex items-start justify-between gap-3">
-        <div className={`p-3.5 rounded-xl ${colors.bg} ${colors.icon} group-hover:scale-110 transition-transform duration-300`}>
+      <div className="relative flex items-center gap-3.5">
+        <div className={`shrink-0 rounded-xl p-3 ${colors.bg} ${colors.icon} transition-transform duration-200 group-hover:scale-105`}>
           {moduleIconMap[id] ?? icon}
         </div>
-      </div>
-
-      <div className="mt-4">
-        <div className="flex items-center justify-between">
-          <h3 className="font-bold text-foreground text-base tracking-tight group-hover:text-primary transition-colors">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-bold text-foreground text-sm sm:text-base tracking-tight group-hover:text-primary transition-colors">
             {title}
           </h3>
-          <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+          {description && (
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground line-clamp-2">
+              {description}
+            </p>
+          )}
         </div>
-        {description && (
-          <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-            {description}
-          </p>
-        )}
+        <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
       </div>
     </button>
   );
@@ -137,7 +134,7 @@ const QuickAction: React.FC<QuickActionProps> = ({ icon, label, to, glowColor, b
     <button
       type="button"
       onClick={() => navigate(to)}
-      className="group relative flex min-h-[92px] min-w-0 flex-col items-center justify-center rounded-2xl border border-border/60 bg-card/50 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-card/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="group relative flex min-h-[84px] min-w-0 flex-col items-center justify-center rounded-2xl border border-border/60 bg-card/50 p-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-card/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       style={{
         boxShadow: `0 2px 10px -2px ${glowColor}25`,
       }}
@@ -147,10 +144,10 @@ const QuickAction: React.FC<QuickActionProps> = ({ icon, label, to, glowColor, b
           {badge}
         </span>
       )}
-      <div className="rounded-xl bg-primary/10 p-2.5 transition-transform duration-200 group-hover:scale-105">
+      <div className="rounded-xl bg-primary/10 p-2 transition-transform duration-200 group-hover:scale-105">
         {icon}
       </div>
-      <span className="mt-2 text-center text-xs font-semibold leading-tight tracking-tight text-foreground/90 group-hover:text-primary">
+      <span className="mt-1.5 text-center text-[11px] font-semibold leading-tight tracking-tight text-foreground/90 group-hover:text-primary sm:text-xs">
         {label}
       </span>
     </button>
