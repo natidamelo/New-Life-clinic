@@ -161,8 +161,8 @@ import { API_BASE_URL as CONFIG_API_BASE_URL } from '../../../config';
 // Styled Components for Enhanced UI
 const GradientCard = styled(Card)(({ theme }) => ({
   background: theme.palette.background.paper,
-  borderRadius: 8,
-  boxShadow: 'none',
+  borderRadius: 16,
+  boxShadow: '0 8px 24px rgba(15, 23, 42, 0.045)',
   border: `1px solid ${theme.palette.divider}`,
 }));
 
@@ -4278,15 +4278,16 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
     <Box
       sx={{
         mb: 2.5,
-        p: 2,
-        borderRadius: 2,
+        p: { xs: 1.5, sm: 2.25 },
+        borderRadius: 3,
         border: '1px solid',
         borderColor: 'divider',
         bgcolor: 'background.paper',
         display: 'flex',
         alignItems: { xs: 'flex-start', sm: 'center' },
         flexDirection: { xs: 'column', sm: 'row' },
-        gap: 2,
+        gap: 2.25,
+        boxShadow: '0 6px 22px rgba(15, 23, 42, 0.04)',
       }}
     >
       {/* Avatar + name row on mobile */}
@@ -4295,12 +4296,13 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
         <Avatar
           src={patientData.avatar}
           sx={{
-            width: 44,
-            height: 44,
+            width: 50,
+            height: 50,
             bgcolor: 'primary.main',
-            fontSize: '1rem',
+            fontSize: '1.05rem',
             fontWeight: 700,
             flexShrink: 0,
+            boxShadow: '0 0 0 4px rgba(37, 99, 235, 0.08)',
           }}
         >
           {(patientData.firstName || 'U')[0]}{(patientData.lastName || 'P')[0]}
@@ -4308,7 +4310,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
 
         {/* Name + meta */}
         <Box flex={1} minWidth={0}>
-          <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.3, fontSize: { xs: '0.9rem', sm: '1.05rem' }, wordBreak: 'break-word' }}>
+          <Typography variant="h6" fontWeight={750} sx={{ lineHeight: 1.25, letterSpacing: '-0.02em', fontSize: { xs: '0.98rem', sm: '1.15rem' }, wordBreak: 'break-word' }}>
             {patientData.firstName || 'Unknown'} {patientData.lastName || 'Patient'}
           </Typography>
           <Box display="flex" gap={1} mt={0.5} flexWrap="wrap" alignItems="center">
@@ -4583,10 +4585,11 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
           mb: 2,
           px: 2,
           py: 1.5,
-          borderRadius: 2,
+          borderRadius: 3,
           border: '1px solid',
           borderColor: hasCritical ? 'error.light' : abnormalCount > 0 ? 'warning.light' : 'divider',
-          bgcolor: hasCritical ? alpha('#ef4444', 0.03) : 'background.paper',
+          bgcolor: hasCritical ? alpha('#ef4444', 0.035) : 'background.paper',
+          boxShadow: '0 5px 18px rgba(15, 23, 42, 0.035)',
         }}
       >
         <Box
@@ -4695,10 +4698,10 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                   sx={{
                     px: 1.25,
                     py: 0.85,
-                    borderRadius: 1.5,
+                    borderRadius: 2,
                     border: '1px solid',
                     borderColor: isCritical ? '#fca5a5' : isWarning ? '#fcd34d' : 'divider',
-                    bgcolor: isCritical ? '#fef2f2' : isWarning ? '#fffbeb' : '#f8fafc',
+                    bgcolor: isCritical ? '#fef2f2' : isWarning ? '#fffbeb' : 'background.default',
                     minWidth: 0,
                   }}
                 >
@@ -4822,12 +4825,13 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
       sx={{
         height: 'fit-content',
         position: 'sticky',
-        top: 16,
+        top: 20,
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: 2,
+        borderRadius: 3,
         bgcolor: 'background.paper',
         overflow: 'hidden',
+        boxShadow: '0 8px 24px rgba(15, 23, 42, 0.04)',
       }}
     >
       {steps.map((step, index) => {
@@ -4836,38 +4840,53 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
         const specColors = specialtyColors[(formData.specialty || 'general') as keyof typeof specialtyColors] || specialtyColors.general;
         return (
           <Box
+            component="button"
+            type="button"
             key={step.label}
             onClick={() => handleStepClick(index)}
+            aria-current={isActive ? 'step' : undefined}
             sx={{
               display: 'flex',
               alignItems: 'center',
+              font: 'inherit',
+              color: 'text.primary',
+              textAlign: 'left',
+              width: '100%',
               gap: 1.5,
-              px: 2,
-              py: 1.5,
+              px: 1.75,
+              py: 1.6,
               cursor: 'pointer',
-              bgcolor: isActive ? specColors.bg : 'transparent',
+              bgcolor: isActive ? alpha(specColors.border, 0.08) : 'transparent',
+              border: 0,
               borderLeft: isActive ? `4px solid ${specColors.border}` : '4px solid transparent',
               borderBottom: index < steps.length - 1 ? '1px solid' : 'none',
-              borderColor: 'divider',
-              transition: 'all 0.15s',
+              borderBottomColor: 'divider',
+              transition: 'background-color 0.18s ease, border-color 0.18s ease',
+              '&:focus-visible': {
+                outline: '3px solid',
+                outlineColor: alpha(specColors.border, 0.35),
+                outlineOffset: -3,
+              },
               '&:hover': {
-                bgcolor: isActive ? specColors.bg : 'action.hover',
+                bgcolor: isActive ? alpha(specColors.border, 0.11) : 'action.hover',
               },
             }}
           >
             <Box
               sx={{
-                width: 28,
-                height: 28,
-                borderRadius: '50%',
+                width: 34,
+                height: 34,
+                borderRadius: 2.5,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
-                bgcolor: isActive ? specColors.border : isCompleted ? 'success.main' : 'grey.200',
+                bgcolor: isActive ? specColors.border : isCompleted ? 'success.main' : 'action.hover',
                 color: isActive || isCompleted ? 'white' : 'text.secondary',
-                fontSize: '0.85rem',
-                fontWeight: 700,
+                border: '1px solid',
+                borderColor: isActive ? specColors.border : isCompleted ? 'success.main' : 'divider',
+                fontSize: '0.82rem',
+                fontWeight: 800,
               }}
             >
               {isCompleted ? <CheckCircleIcon sx={{ fontSize: 16 }} /> : index + 1}
@@ -4876,15 +4895,13 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
               <Typography
                 variant="body2"
                 fontWeight={isActive ? 700 : 500}
-                noWrap
-                sx={{ color: isActive ? specColors.text : 'text.primary', fontSize: '0.92rem' }}
+                sx={{ color: isActive ? specColors.text : 'text.primary', fontSize: '0.88rem', lineHeight: 1.25 }}
               >
                 {step.label}
               </Typography>
               <Typography
                 variant="caption"
-                noWrap
-                sx={{ color: isActive ? specColors.text : 'text.secondary', opacity: isActive ? 0.8 : 1, fontSize: '0.78rem' }}
+                sx={{ color: isActive ? specColors.text : 'text.secondary', opacity: isActive ? 0.9 : 1, fontSize: '0.72rem', lineHeight: 1.35, mt: 0.35 }}
               >
                 {step.description}
               </Typography>
@@ -5560,7 +5577,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     fontSize: '0.82rem',
-                    bgcolor: currentValue ? alpha('#0d9488', 0.03) : '#fafbfc',
+                    bgcolor: currentValue ? alpha('#0d9488', 0.03) : 'background.default',
                     borderRadius: '8px',
                     '& fieldset': {
                       borderColor: currentValue ? '#0d9488' : '#e2e8f0',
@@ -5663,7 +5680,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                     sx={{
                       '& .MuiOutlinedInput-root': {
                         fontSize: '0.8rem',
-                        bgcolor: currentValue ? alpha('#0d9488', 0.03) : '#fafbfc',
+                        bgcolor: currentValue ? alpha('#0d9488', 0.03) : 'background.default',
                         borderRadius: '8px',
                         '& fieldset': {
                           borderColor: currentValue ? '#0d9488' : '#e2e8f0',
@@ -5687,8 +5704,10 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             {/* Chief Complaint card */}
             <GradientCard>
-              <Box sx={{ px: 2.5, pt: 2, pb: 0.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <AssignmentIcon sx={{ fontSize: '1.25rem', color: '#0d9488' }} />
+              <Box sx={{ px: 2.5, py: 1.75, borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha('#0d9488', 0.035), display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <Box sx={{ width: 38, height: 38, borderRadius: 2.25, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#0d9488', bgcolor: alpha('#0d9488', 0.1), border: '1px solid', borderColor: alpha('#0d9488', 0.16) }}>
+                  <AssignmentIcon sx={{ fontSize: '1.25rem' }} />
+                </Box>
                 <Box>
                   <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.3 }}>Patient & History</Typography>
                   <Typography variant="body2" color="text.secondary">Step 1: Document Chief Complaint and HPI details</Typography>
@@ -5722,16 +5741,16 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                   {/* Main Grid: Left is Form Builder & HPI, Right is Validation Sidebar */}
                   <Grid container spacing={3}>
                     {/* Left Column: Form Builder & HPI */}
-                    <Grid size={{ xs: 12, md: 8.5 }}>
+                    <Grid size={{ xs: 12, lg: 8.5 }}>
                       <Stack spacing={3}>
                         {/* OLDCARTS Builder Accordion/Card */}
                         <Box sx={{ 
                           border: '1px solid', 
                           borderColor: 'divider', 
-                          borderRadius: 2.5, 
-                          p: 2.5, 
-                          bgcolor: alpha('#0d9488', 0.015),
-                          boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
+                          borderRadius: 3, 
+                          p: { xs: 1.5, sm: 2.25 }, 
+                          bgcolor: alpha('#0d9488', 0.025),
+                          boxShadow: '0 4px 16px rgba(15, 23, 42, 0.025)'
                         }}>
                           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.5, flexWrap: 'wrap', gap: 1 }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -5795,10 +5814,10 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                         <Box sx={{ 
                           border: '1px solid', 
                           borderColor: 'divider', 
-                          borderRadius: 2.5, 
-                          p: 2.5, 
+                          borderRadius: 3, 
+                          p: { xs: 1.5, sm: 2.25 }, 
                           bgcolor: 'background.paper',
-                          boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
+                          boxShadow: '0 4px 16px rgba(15, 23, 42, 0.025)'
                         }}>
                           {/* Top Header & Actions Bar */}
                           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5, flexWrap: 'wrap', gap: 1.5 }}>
@@ -6068,7 +6087,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                                   fontSize: '0.88rem',
                                   lineHeight: 1.65,
                                   letterSpacing: '0.01em',
-                                  bgcolor: '#fafbfc',
+                                  bgcolor: 'background.default',
                                   borderRadius: '10px',
                                   '& fieldset': {
                                     borderColor: (formData as any).historyOfPresentIllness?.trim() ? '#0d9488' : '#e2e8f0',
@@ -6406,8 +6425,8 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                     </Grid>
 
                     {/* Right Column: OLDCARTS Validation summary panel (Sidebar) */}
-                    <Grid size={{ xs: 12, md: 3.5 }}>
-                      <Paper sx={{ p: 2.5, height: '100%', border: '1px solid', borderColor: 'divider', borderRadius: 2.5, bgcolor: 'background.paper', boxShadow: 'none' }}>
+                    <Grid size={{ xs: 12, lg: 3.5 }}>
+                      <Paper sx={{ p: 2.25, height: '100%', border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.025)' }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
                           <Typography variant="body2" fontWeight={700} color="text.primary" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             📋 OLDCARTS Validation
@@ -6680,12 +6699,12 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
         return (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <GradientCard>
-              <Box sx={{ px: 2.5, py: 1.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5 }}>
+              <Box sx={{ px: 2.5, py: 1.75, borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha(theme.palette.secondary.main, 0.035), display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <Box sx={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 2,
+                    width: 40,
+                    height: 40,
+                    borderRadius: 2.5,
                     bgcolor: 'secondary.50',
                     display: 'flex',
                     alignItems: 'center',
@@ -7450,8 +7469,10 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
       case 2:
         return (
           <GradientCard>
-            <Box sx={{ px: 2.5, pt: 2, pb: 0.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <AssessmentIcon sx={{ fontSize: '1.25rem', color: 'success.main' }} />
+            <Box sx={{ px: 2.5, py: 1.75, borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha(theme.palette.success.main, 0.035), display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Box sx={{ width: 38, height: 38, borderRadius: 2.25, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'success.dark', bgcolor: alpha(theme.palette.success.main, 0.1), border: '1px solid', borderColor: alpha(theme.palette.success.main, 0.18) }}>
+                <AssessmentIcon sx={{ fontSize: '1.25rem' }} />
+              </Box>
               <Box sx={{ flex: 1 }}>
                 <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.3 }}>Assessment & Plan</Typography>
                 <Typography variant="body2" color="text.secondary">Diagnosis and treatment recommendations</Typography>
@@ -7473,10 +7494,11 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                             p: 2,
                             border: '2px solid',
                             borderColor: formData.assessment.primaryDiagnosis ? 'success.main' : 'primary.light',
-                            borderRadius: 2,
+                            borderRadius: 2.5,
                             bgcolor: formData.assessment.primaryDiagnosis
                               ? alpha(theme.palette.success.main, 0.04)
                               : alpha(theme.palette.primary.main, 0.02),
+                            boxShadow: '0 4px 16px rgba(15, 23, 42, 0.025)',
                             transition: 'all 0.2s ease'
                           }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
@@ -7975,18 +7997,20 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
       case 3:
         return (
           <GradientCard>
-            <Box sx={{ px: 2.5, pt: 2, pb: 0.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <HealingIcon sx={{ fontSize: '1.25rem', color: 'info.main' }} />
+            <Box sx={{ px: 2.5, py: 1.75, borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha(theme.palette.info.main, 0.035), display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Box sx={{ width: 38, height: 38, borderRadius: 2.25, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'info.dark', bgcolor: alpha(theme.palette.info.main, 0.1), border: '1px solid', borderColor: alpha(theme.palette.info.main, 0.18) }}>
+                <HealingIcon sx={{ fontSize: '1.25rem' }} />
+              </Box>
               <Box>
                 <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.3 }}>Care Coordination</Typography>
                 <Typography variant="body2" color="text.secondary">Referrals and coordination of care</Typography>
               </Box>
             </Box>
             <CardContent>
-                      <Typography variant="body1" paragraph>
+                      <Typography variant="body2" paragraph sx={{ color: 'text.secondary', mb: 2 }}>
                         Configure referrals, specialist consultations, and care coordination.
                       </Typography>
-                      <Box display="flex" gap={2} flexWrap="wrap">
+                      <Box display="flex" gap={1.25} flexWrap="wrap" sx={{ p: { xs: 1.25, sm: 1.75 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.default', '& .MuiButton-root': { borderRadius: 2, textTransform: 'none', fontWeight: 650, px: 1.75, py: 0.9 } }}>
                         <Button 
                           variant="outlined" 
                           startIcon={<MedicationIcon />}
@@ -8175,15 +8199,17 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
       case 4:
         return (
           <GradientCard>
-            <Box sx={{ px: 2.5, pt: 2, pb: 0.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <HealthIcon sx={{ fontSize: '1.25rem', color: 'warning.main' }} />
+            <Box sx={{ px: 2.5, py: 1.75, borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha(theme.palette.warning.main, 0.035), display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Box sx={{ width: 38, height: 38, borderRadius: 2.25, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'warning.dark', bgcolor: alpha(theme.palette.warning.main, 0.12), border: '1px solid', borderColor: alpha(theme.palette.warning.main, 0.2) }}>
+                <HealthIcon sx={{ fontSize: '1.25rem' }} />
+              </Box>
               <Box>
                 <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.3 }}>Quality & Compliance</Typography>
                 <Typography variant="body2" color="text.secondary">Review and finalize the medical record</Typography>
               </Box>
             </Box>
             <CardContent>
-              <Box mb={2}>
+              <Box sx={{ mb: 2.5, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.default' }}>
                 <Box display="flex" alignItems="center" justifyContent="space-between" mb={0.5}>
                   <Typography variant="body2" fontWeight={600}>Quality Score</Typography>
                   <Typography variant="body2" fontWeight={700} color={qualityScore >= 80 ? 'success.main' : qualityScore >= 60 ? 'warning.main' : 'error.main'}>
@@ -8205,7 +8231,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                 />
               </Box>
               
-              <Box display="flex" flexDirection="column" gap={1.5}>
+              <Box display="flex" flexDirection="column" gap={1}>
                         <FormControlLabel
                           control={
                             <Switch
@@ -8229,6 +8255,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                             />
                           }
                           label="Documentation is complete and accurate"
+                          sx={{ m: 0, p: 1.25, border: '1px solid', borderColor: 'divider', borderRadius: 2.5, bgcolor: 'background.paper', transition: 'all 0.16s ease', '&:hover': { borderColor: 'primary.light', bgcolor: 'action.hover' } }}
                         />
                         <FormControlLabel
                           control={
@@ -8253,6 +8280,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                             />
                           }
                           label="Reviewed and approved for finalization"
+                          sx={{ m: 0, p: 1.25, border: '1px solid', borderColor: 'divider', borderRadius: 2.5, bgcolor: 'background.paper', transition: 'all 0.16s ease', '&:hover': { borderColor: 'primary.light', bgcolor: 'action.hover' } }}
                         />
                         <FormControlLabel
                           control={
@@ -8277,6 +8305,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                             />
                           }
                           label="Peer reviewed (if required)"
+                          sx={{ m: 0, p: 1.25, border: '1px solid', borderColor: 'divider', borderRadius: 2.5, bgcolor: 'background.paper', transition: 'all 0.16s ease', '&:hover': { borderColor: 'primary.light', bgcolor: 'action.hover' } }}
                         />
                       </Box>
             </CardContent>
@@ -8360,25 +8389,25 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
         className={mode === 'view' ? 'view-mode-form' : ''}
         sx={{
           minHeight: '100vh',
-          background: '#f8f9fa',
+          bgcolor: 'background.default',
           ...viewModeStyles,
         }}
       >
-        <Box sx={{ p: { xs: 1, sm: 2.5 } }}>
+        <Box sx={{ p: { xs: 1, sm: 2, lg: 2.5 }, maxWidth: 1920, mx: 'auto' }}>
           {/* Clinic Branding Top Bar */}
           <Box
             sx={{
               mb: 1.5,
-              px: 2,
-              py: 1,
-              borderRadius: 2,
+              px: { xs: 1.5, sm: 2.25 },
+              py: 1.25,
+              borderRadius: 3,
               bgcolor: 'background.paper',
               border: '1px solid',
               borderColor: 'divider',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.04)',
+              boxShadow: '0 4px 16px rgba(15, 23, 42, 0.035)',
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -8426,30 +8455,42 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
           {renderFrontVitalSignsBanner()}
 
           {/* Mobile: horizontal scrollable step tabs */}
-          <Box sx={{ display: { xs: 'flex', md: 'none' }, overflowX: 'auto', mb: 2, gap: 0, border: '1px solid', borderColor: 'divider', borderRadius: 2, bgcolor: 'background.paper' }}>
+          <Box sx={{ display: { xs: 'flex', md: 'none' }, overflowX: 'auto', mb: 2, gap: 0.25, border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 0.5, boxShadow: '0 4px 16px rgba(15, 23, 42, 0.035)' }}>
             {steps.map((step, index) => {
               const isActive = index === activeStep;
+              const isCompleted = index < activeStep;
               return (
                 <Box
+                  component="button"
+                  type="button"
                   key={step.label}
                   onClick={() => handleStepClick(index)}
+                  aria-current={isActive ? 'step' : undefined}
                   sx={{
                     display: 'flex',
-                    flexDirection: 'column',
                     alignItems: 'center',
-                    gap: 0.5,
-                    px: 2,
-                    py: 1.5,
+                    font: 'inherit',
+                    color: 'text.primary',
+                    gap: 0.8,
+                    px: 1.5,
+                    py: 1.1,
                     cursor: 'pointer',
                     flexShrink: 0,
+                    border: 0,
                     borderBottom: isActive ? '3px solid' : '3px solid transparent',
                     borderBottomColor: isActive ? 'primary.main' : 'transparent',
-                    bgcolor: isActive ? 'primary.50' : 'transparent',
-                    transition: 'all 0.15s',
+                    borderRadius: '10px 10px 4px 4px',
+                    bgcolor: isActive ? alpha(theme.palette.primary.main, 0.07) : 'transparent',
+                    transition: 'all 0.18s ease',
+                    '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.06) },
+                    '&:focus-visible': { outline: '3px solid', outlineColor: alpha(theme.palette.primary.main, 0.25), outlineOffset: -3 },
                   }}
                 >
-                  <Typography variant="caption" fontWeight={isActive ? 700 : 500} sx={{ fontSize: '0.75rem', color: isActive ? 'primary.main' : 'text.secondary', whiteSpace: 'nowrap' }}>
-                    {index + 1}. {step.label}
+                  <Box sx={{ width: 22, height: 22, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: isActive ? 'primary.main' : isCompleted ? 'success.main' : 'action.hover', color: isActive || isCompleted ? 'common.white' : 'text.secondary', fontSize: '0.7rem', fontWeight: 800, flexShrink: 0 }}>
+                    {isCompleted ? <CheckCircleIcon sx={{ fontSize: 14 }} /> : index + 1}
+                  </Box>
+                  <Typography variant="caption" fontWeight={isActive ? 700 : 600} sx={{ fontSize: '0.74rem', color: isActive ? 'primary.main' : 'text.secondary', whiteSpace: 'nowrap' }}>
+                    {step.label}
                   </Typography>
                 </Box>
               );
@@ -8457,9 +8498,9 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
           </Box>
 
           {/* Desktop: Two Column Layout: Sidebar + Content */}
-          <Box sx={{ display: 'flex', gap: 2.5, alignItems: 'flex-start' }}>
+          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2.5, alignItems: 'flex-start' }}>
             {/* Sidebar — desktop only */}
-            <Box sx={{ width: 240, flexShrink: 0, display: { xs: 'none', md: 'block' } }}>
+            <Box sx={{ width: { md: 280, lg: 300 }, flexShrink: 0, display: { xs: 'none', md: 'block' } }}>
               {renderSidebar()}
             </Box>
 
@@ -8481,6 +8522,12 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
+              gap: 1.5,
+              px: 1.5,
+              py: 1.25,
+              borderRadius: 3,
+              bgcolor: 'background.paper',
+              boxShadow: '0 4px 16px rgba(15, 23, 42, 0.035)',
             }}
           >
             <Button
