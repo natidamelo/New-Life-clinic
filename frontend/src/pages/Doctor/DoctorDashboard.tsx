@@ -3852,45 +3852,42 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
   const todayLabel = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
+    <div className="min-h-screen bg-slate-50/80 dark:bg-background">
       <Toaster position="top-right" />
 
       {/* ── Upgraded Page Header ── */}
-      <div className="mb-6">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 dark:bg-none dark:bg-[var(--color-surface-raised)] dark:border dark:border-[var(--color-border)] shadow-xl">
-          {/* decorative circles */}
-          <div className="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-white/5 dark:hidden" />
-          <div className="absolute -bottom-8 -left-8 w-36 h-36 rounded-full bg-white/5 dark:hidden" />
-          <div className="absolute top-4 right-40 w-20 h-20 rounded-full bg-white/5 dark:hidden" />
+      <div className="mb-5">
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-border dark:bg-card">
+          <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-sky-500 to-blue-700" />
 
-          <div className="relative px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="relative flex flex-col justify-between gap-4 px-5 py-5 sm:flex-row sm:items-center sm:px-7">
             {/* Left: greeting + subtitle */}
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-white/15 dark:bg-muted/30 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/20 dark:border-[var(--color-border)]">
-                <LucideStethoscope className="w-7 h-7 text-white dark:text-[var(--color-accent)]" />
+              <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 text-blue-700 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-300">
+                <LucideStethoscope className="h-7 w-7" />
               </div>
               <div>
-                <p className="text-white/95 dark:text-[var(--color-text-muted)] text-sm font-medium">{timeGreeting}, Dr. {doctorName}</p>
-                <h1 className="text-2xl font-bold text-white dark:text-[var(--color-text-primary)] leading-tight">Doctor Dashboard</h1>
-                <p className="text-white/90 dark:text-[var(--color-text-muted)] text-xs mt-0.5">{todayLabel}</p>
+                <p className="text-sm font-medium text-slate-500 dark:text-muted-foreground">{timeGreeting}, Dr. {doctorName}</p>
+                <h1 className="text-2xl font-bold leading-tight tracking-tight text-slate-950 dark:text-foreground">Doctor Dashboard</h1>
+                <p className="mt-1 text-xs text-slate-500 dark:text-muted-foreground">{todayLabel}</p>
               </div>
             </div>
 
             {/* Right: search + refresh */}
-            <div className="flex items-center gap-2 sm:gap-3 flex-wrap w-full sm:w-auto">
-              <div className="relative flex-1 min-w-0 sm:flex-none">
-                <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/80 dark:text-[var(--color-text-muted)]" />
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap sm:gap-3">
+              <div className="relative min-w-0 flex-1 sm:flex-none">
+                <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-muted-foreground" />
                 <input
                   type="text"
                   placeholder="Search patients..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="doctor-dashboard-search pl-9 pr-4 py-2 text-sm rounded-xl bg-blue-900/50 border border-white/25 text-white placeholder-white/70 caret-white focus:outline-none focus:ring-2 focus:ring-white/40 dark:bg-muted/50 dark:border-[var(--color-border)] dark:text-[var(--color-text-primary)] dark:placeholder-[var(--color-text-muted)]/60 dark:focus:ring-primary/40 w-full sm:w-56"
+                  className="doctor-dashboard-search w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 caret-blue-700 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-border dark:bg-muted/50 dark:text-foreground dark:placeholder:text-muted-foreground/70 dark:focus:border-blue-400/50 sm:w-64"
                 />
               </div>
               <button
                 onClick={handleManualRefresh}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-white/15 border border-white/20 text-white hover:bg-white/25 dark:bg-muted/50 dark:border-[var(--color-border)] dark:text-[var(--color-text-primary)] dark:hover:bg-muted/75 transition-colors"
+                className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 dark:bg-blue-600 dark:hover:bg-blue-500"
               >
                 <RefreshCw className="h-4 w-4" />
                 Refresh
@@ -3904,14 +3901,14 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
       <div className="px-0 sm:px-6">
         {/* ── Upgraded Stats Cards ── */}
         {dashboardStats && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+          <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               title="Patients with Vitals"
               value={dashboardStats.patientsToday}
               subtext="Active today"
               icon={<UserIcon className="w-6 h-6" />}
               color="blue"
-              progress={dashboardStats.patientsToday * 5}
+              className="border-slate-200 p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md dark:border-border"
             />
             <StatCard
               title="Completed Appts"
@@ -3919,7 +3916,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
               subtext="Finished sessions"
               icon={<CheckCircleIcon className="w-6 h-6" />}
               color="green"
-              progress={dashboardStats.completedAppointments * 10}
+              className="border-slate-200 p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md dark:border-border"
             />
             <StatCard
               title="Pending Reports"
@@ -3927,7 +3924,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
               subtext="Awaiting review"
               icon={<DocumentTextIcon className="w-6 h-6" />}
               color="yellow"
-              progress={dashboardStats.pendingReports * 20}
+              className="border-slate-200 p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-md dark:border-border"
             />
             <StatCard
               title="Lab Results"
@@ -3935,32 +3932,32 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
               subtext="Results available"
               icon={<ScienceIcon className="w-6 h-6" />}
               color="purple"
-              progress={dashboardStats.labResults * 10}
+              className="border-slate-200 p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md dark:border-border"
             />
           </div>
         )}
 
         {/* ── Upgraded Tabs ── */}
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="mb-6">
-          <TabsList className="w-full justify-start flex h-auto p-1 bg-white dark:bg-muted border border-gray-200 dark:border-border rounded-xl shadow-sm gap-0.5 overflow-x-auto flex-nowrap">
+          <TabsList className="doctor-dashboard-tabs flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-border dark:bg-card">
             {[
-              { value: 'patients', label: 'My Patients', icon: '👥', dot: '#3B82F6', bg: '#EFF6FF' },
-              { value: 'my-appointments', label: 'My Appointments', icon: '📅', dot: '#8B5CF6', bg: '#F5F3FF' },
-              { value: 'lab-results', label: 'Lab Results', icon: '🔬', dot: '#10B981', bg: '#ECFDF5' },
-              { value: 'imaging-results', label: 'Imaging Results', icon: '🩻', dot: '#F97316', bg: '#FFF7ED' },
-              { value: 'prescriptions', label: 'Prescriptions', icon: '💊', dot: '#22C55E', bg: '#F0FDF4' },
-              { value: 'Medical Records', label: 'Medical Records', icon: '📋', dot: '#6366F1', bg: '#EEF2FF' },
-              { value: 'completed-patients', label: 'Completed Patients', icon: '✅', dot: '#14B8A6', bg: '#F0FDFA' },
-              { value: 'patient-messages', label: 'Patient Messages', icon: '✉️', dot: '#F43F5E', bg: '#FFF1F2' },
-              { value: 'schedule-settings', label: 'My Schedule', icon: '⏰', dot: '#F59E0B', bg: '#FFFBEB' },
+              { value: 'patients', label: 'My Patients', icon: UserIcon },
+              { value: 'my-appointments', label: 'My Appointments', icon: CalendarIcon },
+              { value: 'lab-results', label: 'Lab Results', icon: ScienceIcon },
+              { value: 'imaging-results', label: 'Imaging Results', icon: CameraIcon },
+              { value: 'prescriptions', label: 'Prescriptions', icon: Pill },
+              { value: 'Medical Records', label: 'Medical Records', icon: AssignmentIcon },
+              { value: 'completed-patients', label: 'Completed Patients', icon: CheckCircleIcon },
+              { value: 'patient-messages', label: 'Patient Messages', icon: Mail },
+              { value: 'schedule-settings', label: 'My Schedule', icon: ClockIcon },
             ].map(tab => (
               <TabsTrigger
                 key={tab.value}
                 value={tab.value}
-                className="shrink-0 sm:flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 whitespace-nowrap transition-all"
+                className="group flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 transition-all hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-blue-500/30 sm:flex-1 dark:hover:bg-muted/70"
               >
-                <span className="text-[13px]">{tab.icon}</span>
-                <span className="text-[13px] font-medium">{tab.label}</span>
+                <tab.icon className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-data-[state=active]:text-blue-700 dark:text-muted-foreground dark:group-data-[state=active]:text-blue-300" />
+                <span className="text-xs font-semibold sm:text-[13px]">{tab.label}</span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -3974,16 +3971,16 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                   <span className="text-sm text-gray-500">Loading patients...</span>
                 </div>
               ) : (
-                <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-sm overflow-hidden">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-border dark:bg-card">
                   {/* Table Header */}
-                  <div className="px-4 sm:px-5 py-3 bg-gradient-to-r from-gray-50 to-blue-50/30 dark:from-[var(--color-surface-raised)] dark:to-[var(--color-surface-raised)]/90 border-b border-gray-200 dark:border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+                  <div className="flex flex-col justify-between gap-3 border-b border-slate-200 bg-slate-50/80 px-4 py-4 dark:border-border dark:bg-muted/25 sm:flex-row sm:items-center sm:px-5">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
-                        <UserIcon className="w-4 h-4 text-white" />
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-700 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-300">
+                        <UserIcon className="h-4 w-4" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-gray-800">Active Patients</h3>
-                        <p className="text-xs text-gray-400">{filteredPatients.length} patient{filteredPatients.length !== 1 ? 's' : ''} ready for consultation</p>
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-foreground">Active Patients</h3>
+                        <p className="text-xs text-slate-500 dark:text-muted-foreground">{filteredPatients.length} patient{filteredPatients.length !== 1 ? 's' : ''} ready for consultation</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap justify-end">
@@ -4005,8 +4002,8 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                             }}
                             className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
                               active
-                                ? 'bg-blue-600 text-white border-blue-600'
-                                : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                                ? 'border-blue-700 bg-blue-700 text-white shadow-sm hover:bg-blue-800'
+                                : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50/60 dark:border-border dark:bg-background dark:text-muted-foreground dark:hover:bg-muted'
                             }`}
                             aria-pressed={active}
                           >
@@ -4019,7 +4016,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[760px]">
                       <thead>
-                        <tr className="border-b border-gray-100 dark:border-border bg-gray-50/60 dark:bg-muted/40">
+                        <tr className="border-b border-slate-200 bg-slate-50/80 dark:border-border dark:bg-muted/40">
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Patient</th>
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">ID</th>
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Status</th>
@@ -4029,7 +4026,7 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                           <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-50">
+                      <tbody className="divide-y divide-slate-100 dark:divide-border">
                         {filteredPatients.length === 0 ? (
                           <tr>
                             <td colSpan={7} className="text-center py-16">
@@ -4189,18 +4186,18 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
                                   <td className="px-4 py-3">
                                     <div className="flex items-center justify-end gap-1">
                                       {[
-                                        { icon: '📄', title: 'Medical Record', color: 'bg-blue-500 hover:bg-blue-600', disabled: isLoadingMedicalRecord, action: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); handleOpenMedicalRecord(patient); } },
-                                        { icon: '📝', title: 'History Taking', color: 'bg-teal-500 hover:bg-teal-600', disabled: isLoadingHistoryTaking, action: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); handleOpenHistoryTaking(patient); } },
-                                        { icon: '💊', title: 'Prescription', color: 'bg-emerald-500 hover:bg-emerald-600', disabled: isLoadingPrescription, action: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); handleOpenCreatePrescription(patient); } },
-                                        { icon: '🔬', title: 'Lab Test', color: 'bg-purple-500 hover:bg-purple-600', disabled: isLoadingLab, action: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); handleOpenOrderLabTest(patient); } },
-                                        { icon: '🩻', title: 'Imaging', color: 'bg-orange-500 hover:bg-orange-600', disabled: isLoadingImaging, action: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); handleOpenRequestImaging(patient); } },
+                                        { icon: <DocumentTextIcon className="h-4 w-4" />, title: 'Medical Record', color: 'bg-blue-50 text-blue-700 hover:bg-blue-100 ring-1 ring-blue-200 dark:bg-blue-400/10 dark:text-blue-300 dark:hover:bg-blue-400/20 dark:ring-blue-400/20', disabled: isLoadingMedicalRecord, action: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); handleOpenMedicalRecord(patient); } },
+                                        { icon: <AssignmentIcon className="h-4 w-4" />, title: 'History Taking', color: 'bg-teal-50 text-teal-700 hover:bg-teal-100 ring-1 ring-teal-200 dark:bg-teal-400/10 dark:text-teal-300 dark:hover:bg-teal-400/20 dark:ring-teal-400/20', disabled: isLoadingHistoryTaking, action: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); handleOpenHistoryTaking(patient); } },
+                                        { icon: <Pill className="h-4 w-4" />, title: 'Prescription', color: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 ring-1 ring-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-300 dark:hover:bg-emerald-400/20 dark:ring-emerald-400/20', disabled: isLoadingPrescription, action: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); handleOpenCreatePrescription(patient); } },
+                                        { icon: <FlaskConical className="h-4 w-4" />, title: 'Lab Test', color: 'bg-violet-50 text-violet-700 hover:bg-violet-100 ring-1 ring-violet-200 dark:bg-violet-400/10 dark:text-violet-300 dark:hover:bg-violet-400/20 dark:ring-violet-400/20', disabled: isLoadingLab, action: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); handleOpenOrderLabTest(patient); } },
+                                        { icon: <CameraIcon className="h-4 w-4" />, title: 'Imaging', color: 'bg-orange-50 text-orange-700 hover:bg-orange-100 ring-1 ring-orange-200 dark:bg-orange-400/10 dark:text-orange-300 dark:hover:bg-orange-400/20 dark:ring-orange-400/20', disabled: isLoadingImaging, action: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); handleOpenRequestImaging(patient); } },
                                       ].map(btn => (
                                         <button
                                           key={btn.title}
                                           onClick={btn.action}
                                           disabled={btn.disabled}
                                           title={btn.title}
-                                          className={`w-8 h-8 rounded-lg ${btn.color} text-white flex items-center justify-center text-sm shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all hover:scale-105 active:scale-95`}
+                                          type="button" aria-label={btn.title} className={`flex h-9 w-9 items-center justify-center rounded-xl ${btn.color} shadow-sm transition-all hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-40`}
                                         >
                                           {btn.icon}
                                         </button>
@@ -4218,8 +4215,8 @@ const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ initialTab = 'patient
               )}
               {/* Pagination */}
               {!isLoadingPatients && (
-                <div className="flex items-center justify-between px-5 py-3 bg-white border border-gray-200 rounded-b-2xl border-t-0 mt-0">
-                  <p className="text-xs text-gray-500">Page {currentPage} of {totalPages}</p>
+                <div className="mt-0 flex items-center justify-between rounded-b-2xl border border-slate-200 border-t-0 bg-white px-5 py-3 dark:border-border dark:bg-card">
+                  <p className="text-xs text-slate-500 dark:text-muted-foreground">Page {currentPage} of {totalPages}</p>
                   <div className="flex gap-2">
                     <Button type="button" variant="outline" size="sm" disabled={currentPage <= 1} onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}>Previous</Button>
                     <Button type="button" variant="outline" size="sm" disabled={currentPage >= totalPages} onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}>Next</Button>

@@ -11,6 +11,7 @@ interface StatCardProps {
   progress?: number;
   trend?: number; // e.g. +12 or -5
   to?: string;
+  className?: string;
 }
 
 const StatCard: React.FC<StatCardProps> = ({
@@ -21,7 +22,8 @@ const StatCard: React.FC<StatCardProps> = ({
   color = 'brand',
   progress,
   trend,
-  to
+  to,
+  className = ''
 }) => {
   const colorMaps = {
     blue: {
@@ -101,7 +103,7 @@ const StatCard: React.FC<StatCardProps> = ({
     </>
   );
 
-  const containerClasses = "relative overflow-hidden rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm hover:shadow-md transition-shadow duration-300 p-5 block h-full";
+  const containerClasses = `relative overflow-hidden rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm hover:shadow-md transition-shadow duration-300 p-5 block h-full ${className}`;
 
   if (to) {
     return (
