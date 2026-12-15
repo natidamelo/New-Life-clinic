@@ -46,6 +46,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -177,6 +178,68 @@ const mchMenuItems = [
   { path: '/app/theme-settings', icon: CogIcon, label: 'Appearance' },
   { path: '/app/leave-request', icon: Calendar, label: 'Request Leave' },
 ];
+
+type SidebarRouteItem = (typeof adminMenuItems)[number];
+
+const buildMenuSections = (menuItems: SidebarRouteItem[], role?: string) => {
+  const normalizedRole = role?.toLowerCase();
+  const isAdmin = normalizedRole === 'admin' || normalizedRole === 'super_admin';
+
+  if (isAdmin) {
+    const groups = [
+      { label: 'Overview', matches: (item: SidebarRouteItem) => item.path === '/app/dashboard' },
+      {
+        label: 'Clinic management',
+        matches: (item: SidebarRouteItem) => [
+          '/app/packages', '/app/clinics', '/app/home-content', '/app/patient-services',
+          '/app/staff-management', '/app/pharmacy', '/app/services',
+          '/app/patient-card-settings', '/app/cctv',
+        ].includes(item.path),
+      },
+      {
+        label: 'Finance & insights',
+        matches: (item: SidebarRouteItem) => item.path.startsWith('/app/billing') ||
+          item.path.startsWith('/app/reports') || item.path === '/app/weekly-diseases-report',
+      },
+      {
+        label: 'Workspace',
+        matches: (item: SidebarRouteItem) => ['/app/profile', '/app/settings', '/app/theme-settings'].includes(item.path),
+      },
+    ];
+
+    return groups
+      .map(({ label, matches }) => ({ label, items: menuItems.filter(matches) }))
+      .filter((group) => group.items.length > 0);
+  }
+
+  const overviewPaths = new Set(menuItems.slice(0, 1).map((item) => item.path));
+  const workspacePaths = new Set(['/app/profile', '/app/theme-settings', '/app/leave-request']);
+  const isReportPath = (path: string) => path.startsWith('/app/reports') || path === '/app/weekly-diseases-report';
+  const isFinancePath = (path: string) => path.startsWith('/app/billing');
+  const operationsLabel = ['doctor', 'nurse', 'mch', 'lab', 'imaging'].includes(normalizedRole || '')
+    ? 'Care & diagnostics'
+    : normalizedRole === 'reception'
+      ? 'Patient operations'
+      : ['finance', 'accountant', 'billing', 'cashier'].includes(normalizedRole || '')
+        ? 'Finance tools'
+        : 'Operations';
+
+  const groups = new Map<string, SidebarRouteItem[]>();
+  menuItems.forEach((item) => {
+    const label = overviewPaths.has(item.path)
+      ? 'Overview'
+      : workspacePaths.has(item.path)
+        ? 'Your workspace'
+        : isReportPath(item.path)
+          ? 'Reports & insights'
+          : isFinancePath(item.path)
+            ? 'Finance'
+            : operationsLabel;
+    groups.set(label, [...(groups.get(label) || []), item]);
+  });
+
+  return Array.from(groups, ([label, items]) => ({ label, items }));
+};
 
 interface ShadcnSidebarProps {
   children: React.ReactNode;
@@ -543,6 +606,13 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
 
   // Clicking the clinic logo returns to the role's main page (first menu item)
   const homePath = (currentMenuItems && currentMenuItems[0]?.path) || '/app/dashboard';
+  const menuSections = buildMenuSections(currentMenuItems, user?.role);
+  const activeMenuItem = currentMenuItems
+    .filter((item) => location.pathname === item.path || location.pathname.startsWith(`${item.path}/`))
+    .sort((a, b) => b.path.length - a.path.length)[0];
+  const activeSystemMenuItem = systemControlsMenuItems
+    .filter((item) => location.pathname === item.path || location.pathname.startsWith(`${item.path}/`))
+    .sort((a, b) => b.path.length - a.path.length)[0];
 
   // Show loading state while auth is initializing
   if (authLoading) {
@@ -563,17 +633,17 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
           <NurseTaskAlerts />
           <Sidebar variant="inset" className="no-print">
             {/* Header with Logo */}
-            <SidebarHeader className="border-b border-sidebar-border pb-3">
-              <Link to={homePath} className="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors cursor-pointer hover:bg-sidebar-accent/60" aria-label="Go to main page">
+            <SidebarHeader className="border-b border-sidebar-border px-2 pb-4 pt-3">
+              <Link to={homePath} className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors cursor-pointer hover:bg-sidebar-accent/60" aria-label="Go to main page">
                 <div className="relative flex-shrink-0">
-                  <div className="h-11 min-w-[42px] max-w-[130px] rounded-lg bg-white/95 dark:bg-white/10 p-1 flex items-center justify-center shadow-sm ring-1 ring-sidebar-border">
+                  <div className="h-11 min-w-[42px] max-w-[130px] rounded-xl bg-white/95 dark:bg-white/10 p-1 flex items-center justify-center shadow-sm ring-1 ring-sidebar-border">
                     <img
                       src={clinic?.logo || "/assets/images/logo.jpg"}
                       alt={`${clinic?.name || "New Life Clinic"} logo`}
                       className="h-full w-auto max-w-full object-contain"
                     />
                   </div>
-                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-sidebar" />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-sidebar" aria-label="Clinic workspace" />
                 </div>
                 <div className="flex flex-col overflow-hidden">
                   <span className="truncate font-bold text-sidebar-foreground text-sm leading-tight">
@@ -590,14 +660,16 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
 
             {/* Main Navigation Content */}
             <SidebarContent>
-              <SidebarGroup>
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    {currentMenuItems && currentMenuItems.length > 0 ? (
-                      currentMenuItems.map((item) => {
+              {menuSections.length > 0 ? menuSections.map((section) => (
+                <SidebarGroup key={section.label} className="px-2 py-2">
+                  <SidebarGroupLabel className="px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-sidebar-foreground/50">
+                    {section.label}
+                  </SidebarGroupLabel>
+                  <SidebarGroupContent>
+                    <SidebarMenu>
+                      {section.items.map((item) => {
                         const Icon = item.icon;
-                        const isActive = location.pathname === item.path;
-                        // Determine if a child route is active for Doctor Dashboard
+                        const isActive = activeMenuItem?.path === item.path;
                         const isChildActive = item.path === '/app/doctor' &&
                           (location.pathname === '/app/doctor/patients' || location.pathname === '/app/doctor/appointments');
                         const uniqueKey = `${item.path}-${item.label.replace(/\\s+/g, '-').toLowerCase()}`;
@@ -607,11 +679,12 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
                             <SidebarMenuButton
                               asChild
                               isActive={isActive}
-                              className="w-full relative"
+                              className={`relative h-10 w-full rounded-xl px-3 transition-all duration-150 ${isActive ? 'font-semibold shadow-sm' : 'text-sidebar-foreground/80'}`}
                             >
                               <Link
                                 to={item.path}
-                                className="flex items-center gap-3 w-full"
+                                aria-current={isActive ? 'page' : undefined}
+                                className="relative flex min-h-10 w-full items-center gap-3"
                                 onClick={() => {
                                   analyticsService.trackRouteUsage({
                                     action: 'click',
@@ -623,40 +696,37 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
                                   });
                                 }}
                               >
-                                <Icon className="h-5 w-5 flex-shrink-0" />
+                                {isActive && <span className="absolute -left-1 h-5 w-1 rounded-full bg-current" aria-hidden="true" />}
+                                <Icon className="h-[18px] w-[18px] flex-shrink-0" />
                                 <span className="flex-1 text-left text-sm font-medium">{item.label}</span>
                                 {isChildActive && (
-                                  <div className="absolute right-3 w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_6px_rgba(59,130,246,0.6)]" title="Active section" />
+                                  <span className="absolute right-3 h-2 w-2 rounded-full bg-current opacity-70" title="Active section" />
                                 )}
                               </Link>
                             </SidebarMenuButton>
                           </SidebarMenuItem>
                         );
-                      })
-                    ) : (
-                      <div className="flex items-center justify-center py-8">
-                        <p className="text-sm text-muted-foreground">
-                          Loading menu...
-                        </p>
-                      </div>
-                    )}
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
+                      })}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              )) : (
+                <div className="flex items-center justify-center py-8">
+                  <p className="text-sm text-muted-foreground">Loading menu...</p>
+                </div>
+              )}
 
               {/* System Controls section - only for admin users */}
               {(user?.role === 'admin' || user?.role === 'super_admin') && (
                 <SidebarGroup>
-                  <div className="px-3 py-2">
-                    <h3 className="text-xs font-semibold text-sidebar-foreground/60 uppercase tracking-wider">
-                      System Controls
-                    </h3>
-                  </div>
+                  <SidebarGroupLabel className="px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-sidebar-foreground/50">
+                    System controls
+                  </SidebarGroupLabel>
                   <SidebarGroupContent>
                     <SidebarMenu>
                       {systemControlsMenuItems.map((item) => {
                         const Icon = item.icon;
-                        const isActive = location.pathname === item.path;
+                        const isActive = location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
                         const uniqueKey = `system-${item.path}-${item.label.replace(/\s+/g, '-').toLowerCase()}`;
 
                         return (
@@ -664,11 +734,12 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
                             <SidebarMenuButton
                               asChild
                               isActive={isActive}
-                              className="w-full"
+                              className={`relative h-10 w-full rounded-xl px-3 transition-all duration-150 ${isActive ? 'font-semibold shadow-sm' : 'text-sidebar-foreground/80'}`}
                             >
                               <Link
                                 to={item.path}
-                                className="flex items-center gap-3 w-full"
+                                aria-current={isActive ? 'page' : undefined}
+                                className="relative flex min-h-10 w-full items-center gap-3"
                                 onClick={() => {
                                   analyticsService.trackRouteUsage({
                                     action: 'click',
@@ -680,7 +751,8 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
                                   });
                                 }}
                               >
-                                <Icon className="h-5 w-5 flex-shrink-0" />
+                                {isActive && <span className="absolute -left-1 h-5 w-1 rounded-full bg-current" aria-hidden="true" />}
+                                <Icon className="h-[18px] w-[18px] flex-shrink-0" />
                                 <span className="flex-1 text-left text-sm font-medium">{item.label}</span>
                               </Link>
                             </SidebarMenuButton>
@@ -694,7 +766,7 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
             </SidebarContent>
 
             {/* Footer with User Info & Logout */}
-            <SidebarFooter className="border-t border-sidebar-border pt-2">
+            <SidebarFooter className="border-t border-sidebar-border bg-sidebar/95 px-2 pb-3 pt-3">
               <SidebarMenu>
                 {/* Collaboration Sidebar Toggle */}
                 <SidebarMenuItem>
@@ -705,7 +777,7 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
                   <SidebarMenuButton
                     onClick={() => setIsQRModalOpen(true)}
                     disabled={attendanceStatus?.status === 'overtime_completed' || attendanceStatus?.isOvertimeCompleted}
-                    className={`w-full border-0 font-medium rounded-lg transition-all duration-200 ${
+                    className={`h-11 w-full border font-semibold rounded-xl px-3 transition-all duration-200 ${
                       (attendanceStatus?.status === 'overtime_completed' || attendanceStatus?.isOvertimeCompleted)
                         ? 'bg-gray-400/80 hover:bg-gray-400/80 cursor-not-allowed text-white dark:bg-muted/40 dark:text-muted-foreground dark:border dark:border-border/30'
                         : attendanceStatus?.isOvertimeActive
@@ -731,16 +803,16 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
                 </SidebarMenuItem>
 
                 <SidebarMenuItem>
-                  <div className="flex items-center gap-3 px-3 py-2 text-sm">
+                  <div className="mx-1 flex items-center gap-3 rounded-xl border border-sidebar-border/70 bg-sidebar-accent/30 px-3 py-2.5 text-sm">
                     {user?.photo ? (
                       <img
                         src={user.photo}
                         alt={`${user.firstName} ${user.lastName}`}
-                        className="h-8 w-8 rounded-full object-cover ring-2 ring-sidebar-border flex-shrink-0"
+                        className="h-9 w-9 rounded-full object-cover ring-2 ring-sidebar-border flex-shrink-0"
                       />
                     ) : (
-                      <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 ring-2 ring-sidebar-border">
-                        <span className="text-xs font-semibold text-primary">
+                      <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 ring-2 ring-sidebar-border">
+                        <span className="text-sm font-semibold text-primary">
                           {user ? (user.firstName || user.name || 'U')[0].toUpperCase() : 'U'}
                         </span>
                       </div>
@@ -749,14 +821,14 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
                       <span className="truncate font-medium text-sidebar-foreground text-sm">
                         {user ? `${user.firstName || user.name || 'User'} ${user.lastName || ''}`.trim() : 'Loading...'}
                       </span>
-                      <span className="truncate text-xs text-sidebar-foreground/60 capitalize">
+                      <span className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/55">
                         {user?.role || 'Loading role...'}
                       </span>
                     </div>
                   </div>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton onClick={handleLogout} className="w-full text-destructive hover:text-destructive hover:bg-destructive/10 transition-colors duration-150">
+                  <SidebarMenuButton onClick={handleLogout} className="h-10 w-full rounded-xl px-3 text-destructive hover:text-destructive hover:bg-destructive/10 transition-colors duration-150">
                     <ArrowRightOnRectangleIcon className="h-4 w-4" />
                     <span className="text-sm font-medium">Sign Out</span>
                   </SidebarMenuButton>
@@ -803,8 +875,7 @@ const ShadcnSidebarLayout: React.FC<ShadcnSidebarProps> = ({ children }) => {
               {/* Breadcrumb */}
               <div className="flex items-center gap-1.5 text-sm text-muted-foreground overflow-hidden">
                 <span className="hidden sm:block truncate max-w-xs font-medium text-foreground">
-                  {currentMenuItems.find(item => location.pathname === item.path)?.label ||
-                    currentMenuItems.find(item => location.pathname.startsWith(item.path) && item.path !== '/app')?.label ||
+                  {activeMenuItem?.label || activeSystemMenuItem?.label ||
                     'Dashboard'}
                 </span>
               </div>
