@@ -101,6 +101,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   const currentSlide = HERO_SHOWCASE_SLIDES[activeSlide];
 
+  // Trust numbers are derived from the configured stats only — never invented here.
+  const patientCount = stats.find((stat) => /patients?\s+served/i.test(stat.label))?.value || '25k+';
+  const doctorCount = stats.find((stat) => /doctors?|specialists?|physicians?|licensed/i.test(stat.label))?.value || '30+';
+  const satisfactionRate = stats.find((stat) => /satisfaction/i.test(stat.label))?.value || '';
+
   return (
     <section
       onMouseMove={onMouseMove}
@@ -173,7 +178,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </p>
 
           {/* Primary Actions */}
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-1">
             <button
               onClick={() =>
                 onNavigateTab('appointment', {
@@ -181,10 +186,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   timeSlot: selectedQuickSlot,
                 })
               }
-              className="inline-flex items-center gap-2.5 px-7 h-12 rounded-2xl text-sm font-bold text-white bg-[#0F4C45] hover:bg-[#0B3B35] shadow-lg shadow-[#0F4C45]/20 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 h-11 sm:h-12 rounded-2xl text-xs sm:text-sm font-bold text-white bg-[#0F4C45] hover:bg-[#0B3B35] shadow-lg shadow-[#0F4C45]/20 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
             >
               <Calendar className="h-4 w-4" />
-              Book Appointment Now
+              Book Appointment
               <ArrowRight className="h-4 w-4" />
             </button>
 
@@ -192,18 +197,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onClick={() => {
                 document.getElementById('doctors-section')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="inline-flex items-center gap-2 px-5 h-12 rounded-2xl text-sm font-bold text-[#142A27] bg-white/95 border border-[#D8D1C2] hover:border-[#0F4C45]/50 hover:bg-[#FAF8F3] shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 h-11 sm:h-12 rounded-2xl text-xs sm:text-sm font-bold text-[#142A27] bg-white/95 border border-[#D8D1C2] hover:border-[#0F4C45]/50 hover:bg-[#FAF8F3] shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
             >
               <Stethoscope className="h-4 w-4 text-[#0D9488]" />
-              Meet Our Doctors
+              Our Doctors
             </button>
 
             <button
               onClick={() => onNavigateTab('card')}
-              className="inline-flex items-center gap-2 px-5 h-12 rounded-2xl text-sm font-bold text-[#0F4C45] bg-[#E8F3EE] border border-[#C6E2D6] hover:bg-[#D9ECE4] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 h-11 sm:h-12 rounded-2xl text-xs sm:text-sm font-bold text-[#0F4C45] bg-[#E8F3EE] border border-[#C6E2D6] hover:bg-[#D9ECE4] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
             >
               <QrCode className="h-4 w-4 text-[#0F4C45]" />
-              Patient Card
+              Get Patient Card
             </button>
           </div>
 
@@ -219,32 +224,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             ))}
           </div>
 
-          {/* Family Trust & Social Proof */}
-          <div className="flex flex-wrap items-center gap-4 pt-1">
-            <div className="flex -space-x-2.5">
-              {[
-                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
-                'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80',
-                'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80',
-                'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80',
-              ].map((src, i) => (
-                <img
-                  key={i}
-                  src={src}
-                  alt="Smiling patient"
-                  className="h-9 w-9 rounded-full object-cover border-2 border-[#FCFBF7] shadow-sm"
-                />
-              ))}
-            </div>
-            <div className="text-xs leading-snug">
-              <div className="flex items-center gap-1 font-bold text-amber-500">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                ))}
-                <span className="ml-1 text-[#142A27] font-extrabold">4.9 / 5</span>
-              </div>
-              <span className="text-[#5B6B66]">Trusted by 30,000+ families &amp; patients</span>
-            </div>
+          {/* Config-driven trust strip (real content only — no invented ratings) */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/95 border border-[#E5DFD2] shadow-sm text-xs font-bold text-[#142A27]">
+              <Users className="h-3.5 w-3.5 text-[#0D9488]" />
+              Trusted by {patientCount} families &amp; patients
+            </span>
+            {satisfactionRate && (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#E8F3EE] border border-[#C6E2D6] shadow-sm text-xs font-bold text-[#0F4C45]">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                {satisfactionRate} Satisfaction Rate
+              </span>
+            )}
           </div>
         </motion.div>
 
@@ -265,7 +256,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div
               onMouseEnter={() => setIsSlidePaused(true)}
               onMouseLeave={() => setIsSlidePaused(false)}
-              className="hidden sm:block sm:col-span-7 relative rounded-t-[140px] rounded-b-[28px] overflow-hidden bg-[#E9F1EC] shadow-[0_24px_55px_-18px_rgba(15,76,69,0.22)] sm:min-h-[430px]"
+              className="relative col-span-1 h-56 sm:h-auto rounded-[28px] sm:rounded-t-[140px] sm:rounded-b-[28px] sm:col-span-7 overflow-hidden bg-[#E9F1EC] shadow-[0_24px_55px_-18px_rgba(15,76,69,0.22)] sm:min-h-[430px]"
             >
               <AnimatePresence initial={false}>
                 <motion.img
@@ -344,10 +335,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <Clock className="h-3 w-3" /> Same-Day Desk
                 </span>
                 <h2 className="text-lg font-black leading-snug text-[#FCFBF7]">
-                  Book Your Visit in Seconds
+                  Grab Today&apos;s Next Slot
                 </h2>
                 <p className="text-[11px] text-emerald-100/80 leading-relaxed">
-                  Choose a specialty &amp; time slot with zero queue waiting.
+                  A same-day walk-in desk for today only — pick a specialty and reserve the earliest opening in seconds.
                 </p>
               </div>
 
@@ -423,8 +414,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </button>
 
                 <div className="flex items-center justify-between text-[10px] font-semibold text-emerald-100/80 pt-2 border-t border-white/15">
-                  <span>30+ Specialists</span>
-                  <span>No Upfront Fee</span>
+                  <span>{doctorCount} Doctors</span>
+                  <span>Today&apos;s Openings</span>
                 </div>
               </div>
             </div>
@@ -482,7 +473,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Search Bar */}
           <div className="rounded-xl bg-[#FCFBF7] border border-[#DED8C8] focus-within:border-[#0F4C45] flex items-center gap-2.5 p-1.5 transition-colors">
             <div className="h-10 w-10 shrink-0 rounded-lg flex items-center justify-center bg-[#E8F3EE]">
-              <Search className="h-4.5 w-4.5 text-[#0F4C45]" />
+              <Search className="h-5 w-5 text-[#0F4C45]" />
             </div>
             <input
               type="text"

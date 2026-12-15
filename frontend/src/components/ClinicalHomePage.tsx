@@ -115,14 +115,14 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
   const heroSubtitle = hc?.heroSubtitle || 'Experience compassionate care, advanced diagnostics, and expert medical professionals — all in one trusted clinic. Empower your health journey with our modern patient portal.';
   const heroBadge = hc?.heroBadge || 'Accredited Private Clinic in Addis Ababa';
   const trustBadges = hc?.trustBadges?.length ? hc.trustBadges : [
-    'Advanced Laboratory', 'Digital Health Card', 'Same-Day Checkups', 'Certified Specialists'
+    'Licensed Specialists', 'Advanced Laboratory', 'Digital Health Card', 'Same-Day Checkups'
   ];
   const stats = hc?.stats?.length ? hc.stats : [
     { label: 'Licensed Doctors', value: '30+' },
     { label: 'Clinical Services', value: '250+' },
-    { label: 'Patients Served', value: '30,000+' },
+    { label: 'Patients Served', value: '25k+' },
     { label: 'Satisfaction Rate', value: '99%' },
-    { label: 'Clinic Experience', value: '15+ Yrs' }
+    { label: 'Clinic Experience', value: '15 Yrs' }
   ];
   const contactAddress = hc?.contactAddress || 'Bole Sub-City, Woreda 03, Addis Ababa, Ethiopia';
   const contactPhone = hc?.contactPhone || '+251 925 959 219';
@@ -252,7 +252,7 @@ export const ClinicalHomePage: React.FC<ClinicalHomePageProps> = ({
                 </span>
               </div>
               <h2 className="text-base sm:text-xl font-black text-[#142A27] tracking-tight mt-0.5">
-                Pick a specialty and a time
+                Plan ahead — reserve a priority slot
               </h2>
             </div>
             <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#E8F3EE] text-[#0F4C45] border border-[#C6E2D6] flex items-center gap-1">
