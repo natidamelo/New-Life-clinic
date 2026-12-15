@@ -20,25 +20,17 @@ import {
   BarChart3,
   FlaskConical,
   UserCog,
-  ChevronRight,
   RefreshCw,
-  AlertCircle,
-  ArrowUpRight,
   ClipboardList,
-  Shield,
   Zap,
-  FileText,
   UserPlus,
   CalendarPlus,
   Package,
   Bed,
   Clock,
   Sparkles,
-  CheckCircle,
-  AlertTriangle,
-  Video,
   ArrowRight,
-  Cpu
+  MapPin
 } from 'lucide-react';
 
 import { adminDashboardModules } from '../../config/dashboardModules.tsx';
@@ -79,10 +71,9 @@ interface ModuleCardProps {
   title: string;
   to: string;
   description?: string;
-  badge?: string;
 }
 
-const ModuleCard: React.FC<ModuleCardProps> = ({ id, icon, title, to, description, badge }) => {
+const ModuleCard: React.FC<ModuleCardProps> = ({ id, icon, title, to, description }) => {
   const navigate = useNavigate();
   const colors = moduleColorMap[id] ?? {
     bg: 'bg-blue-500/10 dark:bg-blue-500/15',
@@ -93,15 +84,13 @@ const ModuleCard: React.FC<ModuleCardProps> = ({ id, icon, title, to, descriptio
   };
 
   return (
-    <div
+    <button
+      type="button"
       onClick={() => navigate(to)}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(to); } }}
-      tabIndex={0}
-      role="button"
       aria-label={`Navigate to ${title}`}
-      className={`group relative overflow-hidden rounded-2xl border transition-all duration-300 cursor-pointer p-5 backdrop-blur-xl bg-card/70 hover:bg-card/95 hover:-translate-y-1 hover:shadow-xl ${colors.border}`}
+      className={`group relative w-full overflow-hidden rounded-2xl border p-5 text-left backdrop-blur-xl bg-card/70 transition-all duration-200 hover:bg-card/95 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${colors.border}`}
       style={{
-        boxShadow: `0 4px 20px -2px ${colors.glow}`,
+        boxShadow: `0 3px 14px -4px ${colors.glow}`,
       }}
     >
       {/* Subtle background glow hover effect */}
@@ -114,11 +103,6 @@ const ModuleCard: React.FC<ModuleCardProps> = ({ id, icon, title, to, descriptio
         <div className={`p-3.5 rounded-xl ${colors.bg} ${colors.icon} group-hover:scale-110 transition-transform duration-300`}>
           {moduleIconMap[id] ?? icon}
         </div>
-        {badge && (
-          <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-            {badge}
-          </span>
-        )}
       </div>
 
       <div className="mt-4">
@@ -134,7 +118,7 @@ const ModuleCard: React.FC<ModuleCardProps> = ({ id, icon, title, to, descriptio
           </p>
         )}
       </div>
-    </div>
+    </button>
   );
 };
 
@@ -151,8 +135,9 @@ const QuickAction: React.FC<QuickActionProps> = ({ icon, label, to, glowColor, b
   const navigate = useNavigate();
   return (
     <button
+      type="button"
       onClick={() => navigate(to)}
-      className="group relative flex flex-col items-center justify-center p-3.5 rounded-2xl border border-border/60 bg-card/50 hover:bg-card/90 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+      className="group relative flex min-h-[92px] min-w-0 flex-col items-center justify-center rounded-2xl border border-border/60 bg-card/50 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-card/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       style={{
         boxShadow: `0 2px 10px -2px ${glowColor}25`,
       }}
@@ -162,10 +147,10 @@ const QuickAction: React.FC<QuickActionProps> = ({ icon, label, to, glowColor, b
           {badge}
         </span>
       )}
-      <div className="p-2.5 rounded-xl bg-primary/10 group-hover:scale-110 transition-transform duration-300">
+      <div className="rounded-xl bg-primary/10 p-2.5 transition-transform duration-200 group-hover:scale-105">
         {icon}
       </div>
-      <span className="text-xs font-semibold text-foreground/90 group-hover:text-primary mt-2 text-center tracking-tight">
+      <span className="mt-2 text-center text-xs font-semibold leading-tight tracking-tight text-foreground/90 group-hover:text-primary">
         {label}
       </span>
     </button>
@@ -180,8 +165,8 @@ const LiveClock: React.FC = () => {
     return () => clearInterval(id);
   }, []);
   return (
-    <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-violet-300 bg-indigo-950/50 border border-indigo-700/40 px-3 py-1.5 rounded-full shadow-inner">
-      <Clock className="h-3.5 w-3.5 text-violet-400 animate-spin-slow" />
+    <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 font-mono text-xs font-bold text-white shadow-inner">
+      <Clock className="h-3.5 w-3.5 text-emerald-200" />
       <span>{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
     </div>
   );
@@ -191,7 +176,6 @@ const LiveClock: React.FC = () => {
 const AdminDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [diagnosticsRunning, setDiagnosticsRunning] = useState(false);
 
   const [stats, setStats] = useState<AdminDashboardStats>({
     totalPatients: 0,
@@ -250,25 +234,17 @@ const AdminDashboard: React.FC = () => {
     await fetchStats();
     setTimeout(() => {
       setRefreshing(false);
-      toast.success('Clinical Command Center Synchronized', {
-        icon: '⚡',
+      toast.success('Dashboard refresh finished', {
+        icon: '✓',
         style: {
           borderRadius: '12px',
-          background: '#120b2e',
-          color: '#a78bfa',
-          border: '1px solid #6366f1',
+          background: '#0b292c',
+          color: '#a7f3d0',
+          border: '1px solid #0f766e',
         }
       });
     }, 600);
   }, [fetchStats]);
-
-  const runDiagnostics = () => {
-    setDiagnosticsRunning(true);
-    setTimeout(() => {
-      setDiagnosticsRunning(false);
-      toast.success('All systems nominal. Diagnostics complete.');
-    }, 1000);
-  };
 
   const accessibleModules = useMemo(() => {
     const role = user?.role === 'super_admin' ? 'admin' : (user?.role ?? 'admin');
@@ -283,6 +259,11 @@ const AdminDashboard: React.FC = () => {
       day: 'numeric'
     });
   }, []);
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  }, []);
+  const clinicName = clinic?.name?.trim() || 'Clinic workspace';
 
   if (loading) {
     return (
@@ -308,21 +289,20 @@ const AdminDashboard: React.FC = () => {
       }}
       onRefresh={handleRefresh}
     >
-      <div className="space-y-7 pb-10">
+      <div className="space-y-6 pb-10">
 
         {/* ═══════════════════════════════════════════════════════════════════════
             1. HIGH-TECH COMMAND CENTER HERO BANNER
         ═══════════════════════════════════════════════════════════════════════ */}
-        <div className="relative overflow-hidden rounded-3xl p-6 md:p-8 text-white shadow-2xl transition-all duration-300 border border-indigo-400/40"
+        <div className="relative overflow-hidden rounded-3xl border border-emerald-200/15 p-5 text-white shadow-xl transition-all duration-300 sm:p-6 xl:p-8"
           style={{
-            background: 'linear-gradient(135deg, #32205f 0%, #43298a 30%, #264a92 60%, #21406b 100%)',
-            boxShadow: '0 25px 60px -15px rgba(129,140,248,0.35), inset 0 1px 0 rgba(255,255,255,0.14)'
+            background: 'linear-gradient(135deg, #0b1f33 0%, #123a4c 54%, #0f4c45 100%)',
+            boxShadow: '0 22px 55px -28px rgba(15,76,69,0.75), inset 0 1px 0 rgba(255,255,255,0.12)'
           }}
         >
           {/* Neon background blur orbs */}
-          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-violet-500/20 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-indigo-600/20 blur-3xl pointer-events-none" />
-          <div className="absolute top-1/2 left-1/3 h-40 w-40 rounded-full bg-fuchsia-500/10 blur-2xl pointer-events-none" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-teal-300/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-emerald-400/10 blur-3xl" />
 
           {/* SVG Animated ECG Rhythm Line in background */}
           <div className="absolute inset-x-0 bottom-0 h-16 opacity-20 pointer-events-none overflow-hidden">
@@ -330,9 +310,9 @@ const AdminDashboard: React.FC = () => {
               <path
                 d="M0,30 L200,30 L210,10 L220,50 L230,20 L240,35 L250,30 L500,30 L510,5 L520,55 L530,15 L540,40 L550,30 L800,30 L810,12 L820,52 L830,18 L840,36 L850,30 L1200,30"
                 fill="none"
-                stroke="#818cf8"
+                stroke="#5eead4"
                 strokeWidth="2"
-                strokeDasharray="8 4"
+                strokeDasharray="10 8"
               />
             </svg>
           </div>
@@ -340,79 +320,53 @@ const AdminDashboard: React.FC = () => {
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 backdrop-blur-md">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-                  Live Clinical Ops
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-100">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                  Clinic Operations
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-violet-200 border border-white/10">
-                  <Sparkles className="h-3 w-3 text-violet-300" />
-                  Natan Clinic Central Hub
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-[11px] font-medium text-white/85">
+                  <Sparkles className="h-3 w-3 text-emerald-200" />
+                  {clinicName}
                 </span>
               </div>
 
-              <h1
-                className="text-2xl md:text-4xl font-extrabold tracking-tight text-white !text-white flex items-center gap-3"
-                style={{ color: '#ffffff' }}
-              >
-                Healthcare Command Center
-                <span className="hidden sm:inline-block text-violet-400 font-light text-2xl">•</span>
-                <span className="text-indigo-300 text-xl md:text-2xl font-medium">
-                  {user?.firstName || 'Admin'}
-                </span>
+              <h1 className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-2xl font-bold tracking-tight text-white sm:text-3xl xl:text-4xl">
+                {greeting}, {user?.firstName || 'Admin'}
               </h1>
 
-              <p className="text-indigo-100/80 text-xs md:text-sm max-w-2xl leading-relaxed">
-                Real-time clinical telemetry, triage queues, physician availability, and departmental workload.
+              <p className="max-w-2xl text-sm leading-relaxed text-slate-200/85">
+                A clear overview of patient activity, appointments, laboratory work, and your clinic team.
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-3 shrink-0">
+            <div className="flex shrink-0 flex-col items-start gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-end">
               <div className="flex items-center gap-2.5">
                 <LiveClock />
-                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  99.9% Uptime
-                </span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  onClick={handleRefresh}
-                  disabled={refreshing}
-                  className="rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 backdrop-blur-md text-xs font-semibold shadow-sm transition-all"
-                >
-                  <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${refreshing ? 'animate-spin text-indigo-300' : ''}`} />
-                  {refreshing ? 'Synchronizing…' : 'Sync Live Data'}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={runDiagnostics}
-                  disabled={diagnosticsRunning}
-                  className="rounded-xl bg-white/5 hover:bg-white/10 text-white border-white/20 backdrop-blur-md text-xs font-semibold"
-                >
-                  <Cpu className={`h-3.5 w-3.5 mr-1.5 ${diagnosticsRunning ? 'animate-pulse text-amber-400' : ''}`} />
-                  Diagnostics
-                </Button>
-              </div>
+              <Button
+                size="sm"
+                onClick={handleRefresh}
+                disabled={refreshing}
+                className="rounded-xl border border-white/20 bg-white/10 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-colors hover:bg-white/20"
+              >
+                <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                {refreshing ? 'Refreshing...' : 'Refresh data'}
+              </Button>
             </div>
           </div>
 
-          {/* Quick Date & Shift Strip */}
-          <div className="relative z-10 mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between text-xs text-indigo-100/80 gap-3">
+          <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 text-xs text-white/75">
             <div className="flex items-center gap-2">
-              <Calendar className="h-3.5 w-3.5 text-violet-400" />
+              <Calendar className="h-3.5 w-3.5 text-emerald-200" />
               <span>{todayStr}</span>
             </div>
-            <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-violet-400 animate-pulse" />
-                Shift: Day Operations (08:00 – 20:00)
-              </span>
-              <span className="hidden sm:inline text-white/30">•</span>
-              <span className="hidden sm:inline">Addis Ababa, Ethiopia</span>
-            </div>
+            {clinic?.address && (
+              <div className="flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 text-emerald-200" />
+                <span>{clinic.address}</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -493,16 +447,16 @@ const AdminDashboard: React.FC = () => {
         {/* ═══════════════════════════════════════════════════════════════════════
             4. QUICK COMMAND LAUNCHER (DIRECT SHORTCUTS)
         ═══════════════════════════════════════════════════════════════════════ */}
-        <div className="rounded-3xl border border-border/80 bg-card/50 backdrop-blur-xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
+        <div className="rounded-3xl border border-border/70 bg-card/60 p-4 shadow-sm backdrop-blur-xl sm:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-bold tracking-tight text-foreground">
               <Zap className="h-4 w-4 text-violet-500" />
-              Fast Command Launcher
+              Quick actions
             </h2>
-            <span className="text-xs text-muted-foreground font-medium">Quick One-Click Access</span>
+            <span className="text-xs font-medium text-muted-foreground">Common tasks, one click away</span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 2xl:grid-cols-8">
             {[
               { icon: <UserPlus className="h-5 w-5 text-blue-500" />, label: 'Register Patient', to: '/app/patient-services', glow: '#3b82f6' },
               { icon: <CalendarPlus className="h-5 w-5 text-violet-500" />, label: 'Appointment', to: '/app/appointments', glow: '#8b5cf6' },
@@ -522,12 +476,12 @@ const AdminDashboard: React.FC = () => {
             5. DEPARTMENT STATIONS GRID (UPGRADED MANAGEMENT MODULES)
         ═══════════════════════════════════════════════════════════════════════ */}
         <div>
-          <div className="flex items-center justify-between mb-4 px-1">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1">
+            <h2 className="flex items-center gap-2 text-base font-bold tracking-tight text-foreground">
               <ClipboardList className="h-4 w-4 text-blue-500" />
-              Clinical Department Stations ({accessibleModules.length})
+              Departments <span className="text-sm font-medium text-muted-foreground">{accessibleModules.length}</span>
             </h2>
-            <span className="text-xs text-muted-foreground">Select department to view live station</span>
+            <span className="text-xs text-muted-foreground">Choose a department to open its workspace</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -539,7 +493,6 @@ const AdminDashboard: React.FC = () => {
                 title={mod.title}
                 description={mod.description}
                 to={mod.path}
-                badge="Station Active"
               />
             ))}
           </div>
