@@ -20,6 +20,7 @@ import { ClinicalServicesPage } from '../components/ClinicalServicesPage';
 import { ClinicalHomePage } from '../components/ClinicalHomePage';
 import homeContentService, { HomeContent, DEFAULT_HOME_CONTENT } from '../services/homeContentService';
 import { formatDateTimeLocal, parseLocalDateTimeToISO } from '../utils/formatters';
+import AvailabilityNotice from '../components/AvailabilityNotice';
 
 const LoginSchema = Yup.object().shape({
   email: Yup.string().required('Username or email is required'),
@@ -792,6 +793,7 @@ const Login: React.FC = () => {
   const [existingAppointment, setExistingAppointment] = useState<any>(null);
   const [staffAvailability, setStaffAvailability] = useState<Record<string, any>>({});
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityNotice, setAvailabilityNotice] = useState<{ title?: string; message?: string; detail?: string } | null>(null);
 
   // Patient Card wizard states
   const [cardStep, setCardStep] = useState(1);
@@ -1237,6 +1239,20 @@ const Login: React.FC = () => {
       toast.error('Please enter a valid appointment date and time.');
       return;
     }
+
+    // Proactive check: if we already know the selected doctor is off on this date,
+    // show the centered availability popup instead of hitting the API.
+    const selectedAvailability = staffAvailability[String(bookingDetails.doctorId)];
+    if (selectedAvailability && selectedAvailability.status === 'off') {
+      const staffName = selectedAvailability.name || 'The selected doctor';
+      const dayLabel = (bookingDetails.appointmentDateTime || '').slice(0, 10);
+      setAvailabilityNotice({
+        message: `${staffName} is unavailable (Off/Holiday) on ${dayLabel}.`,
+        detail: 'Please choose another date or select a different specialist.'
+      });
+      return;
+    }
+
     setBookingLoading(true);
     try {
       const payload = {
@@ -1265,7 +1281,16 @@ const Login: React.FC = () => {
         setBookingStep(4);
       }
     } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Booking appointment failed.');
+      const msg = err.response?.data?.message || 'Booking appointment failed.';
+      // Availability / scheduling conflicts are surfaced as a centered popup
+      if (/unavailable|not available|not scheduled|only available|already booked|off\/holiday|outside|too short notice/i.test(msg)) {
+        setAvailabilityNotice({
+          message: msg,
+          detail: 'Please choose another date/time or a different specialist.'
+        });
+      } else {
+        toast.error(msg);
+      }
     } finally {
       setBookingLoading(false);
     }
@@ -3021,6 +3046,14 @@ const Login: React.FC = () => {
           </div>
         </div>
       </footer>
+      <AvailabilityNotice
+        open={!!availabilityNotice}
+        title="Doctor Unavailable"
+        message={availabilityNotice?.message}
+        detail={availabilityNotice?.detail}
+        onClose={() => setAvailabilityNotice(null)}
+        onAction={() => setAvailabilityNotice(null)}
+      />
       <Toaster position="top-right" />
     </div>
   );

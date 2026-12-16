@@ -11,6 +11,7 @@ import { MagnifyingGlassIcon, UserPlusIcon } from '@heroicons/react/24/outline';
 import api from '../services/api';
 import patientService from '../services/patientService';
 import userService, { StaffAvailability } from '../services/userService';
+import AvailabilityNotice from './AvailabilityNotice';
 
 function formatTime12(t?: string | null): string {
   if (!t || !t.includes(':')) return '';
@@ -77,6 +78,7 @@ const SharedAppointmentForm: React.FC<SharedAppointmentFormProps> = ({
   const [isLoadingDoctorsForSelect, setIsLoadingDoctorsForSelect] = useState(false);
   const [availability, setAvailability] = useState<Record<string, StaffAvailability>>({});
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityNotice, setAvailabilityNotice] = useState<string | null>(null);
   
   // Patient search state
   const [filteredPatientsForSelect, setFilteredPatientsForSelect] = useState<Patient[]>([]);
@@ -168,7 +170,12 @@ const SharedAppointmentForm: React.FC<SharedAppointmentFormProps> = ({
       } catch (error: any) {
         console.error('Error scheduling appointment:', error);
         const errorMessage = error.response?.data?.message || error.message || 'Failed to schedule appointment.';
-        toast.error(`Scheduling failed: ${errorMessage}`);
+        // Availability conflicts surface as a centered popup instead of a corner toast
+        if (/unavailable|not available|not scheduled|only available|already booked|off\/holiday|outside|too short notice/i.test(errorMessage)) {
+          setAvailabilityNotice(errorMessage);
+        } else {
+          toast.error(`Scheduling failed: ${errorMessage}`);
+        }
       } finally {
         setSubmitting(false);
       }
@@ -254,6 +261,7 @@ const SharedAppointmentForm: React.FC<SharedAppointmentFormProps> = ({
   }, [isOpen]);
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
@@ -521,6 +529,15 @@ const SharedAppointmentForm: React.FC<SharedAppointmentFormProps> = ({
         </form>
       </DialogContent>
     </Dialog>
+    <AvailabilityNotice
+      open={!!availabilityNotice}
+      title="Doctor Unavailable"
+      message={availabilityNotice}
+      detail="Please choose another date/time or a different doctor."
+      onClose={() => setAvailabilityNotice(null)}
+      onAction={() => setAvailabilityNotice(null)}
+    />
+    </>
   );
 };
 
