@@ -43,6 +43,7 @@ import attendanceService, { AttendanceData, AttendanceSummary } from '../../serv
 import staffService, { StaffMember, DepartmentStats, StaffOverview } from '../../services/staffService';
 import apiService from '../../services/apiService';
 import EthiopianTimeDisplay from '../../components/EthiopianTimeDisplay';
+import { gregorianToEthiopian } from '../../utils/ethiopianCalendar';
 
 // Lazy load heavy components for better initial performance
 const TimesheetDashboard = lazy(() => import('../../components/Timesheet/TimesheetDashboard'));
@@ -445,13 +446,31 @@ const StaffControlCenter: React.FC = () => {
     const esc = (v: any) => String(v ?? '').replace(/[&<>"']/g, c =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
 
-    // Header row: weekday letter + day number for every day of the month
-    let headCells = '';
-    for (let d = 1; d <= daysInMonth; d++) {
-      const date = new Date(year, month, d);
-      const isSunday = date.getDay() === 0;
-      headCells += `<th class="day ${isSunday ? 'sun' : ''}"><span class="wd">${date.toLocaleDateString('en-US', { weekday: 'narrow' })}</span><span class="dn">${d}</span></th>`;
-    }
+    // Day header cells for both calendars (Gregorian / Habesha)
+    const buildDayHead = (useEth: boolean) => {
+      let out = '';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(year, month, d);
+        const isSunday = date.getDay() === 0;
+        let top = date.toLocaleDateString('en-US', { weekday: 'narrow' });
+        let bottom = String(d);
+        if (useEth) {
+          const eth = gregorianToEthiopian(date);
+          const prev = d > 1 ? gregorianToEthiopian(new Date(year, month, d - 1)) : null;
+          // mark the Ethiopian month boundary using a 3-letter month label
+          if (!prev || prev.month !== eth.month) top = eth.monthName.slice(0, 3);
+          bottom = String(eth.day);
+        }
+        out += `<th class="day ${isSunday ? 'sun' : ''}"><span class="wd">${top}</span><span class="dn">${bottom}</span></th>`;
+      }
+      return out;
+    };
+
+    const ethFirstDay = gregorianToEthiopian(new Date(year, month, 1));
+    const ethLastDay = gregorianToEthiopian(new Date(year, month, daysInMonth));
+    const ethRangeLabel = ethFirstDay.month === ethLastDay.month
+      ? `${ethFirstDay.monthName} ${ethFirstDay.year} ዓ.ም.`
+      : `${ethFirstDay.monthName} – ${ethLastDay.monthName} ${ethLastDay.year} ዓ.ም.`;
 
     let rows = '';
     filtered.forEach((staff, idx) => {
@@ -535,17 +554,30 @@ const StaffControlCenter: React.FC = () => {
   .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; font-size: 7px; color: #334155; align-items: center; }
   .legend span.box { display: inline-block; width: 11px; height: 11px; border: .5px solid #94a3b8; margin-right: 3px; vertical-align: -1px; text-align: center; font-size: 6.5px; font-weight: 700; line-height: 11px; }
   .foot { margin-top: 4px; border-top: .5px solid #cbd5e1; padding-top: 2px; display: flex; justify-content: space-between; font-size: 6.5px; color: #64748b; }
+  .calbar { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; font-size: 9px; }
+  .calbar-lbl { color: #475569; font-weight: 600; }
+  .calbtn { font: inherit; font-size: 9px; padding: 2px 9px; border: .5px solid #94a3b8; background: #fff; border-radius: 11px; cursor: pointer; color: #334155; }
+  .calbtn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  .calbtn.print { margin-left: auto; background: #15803d; color: #fff; border-color: #15803d; }
+  thead th.grp { background: #dbeafe; color: #1e3a8a; font-size: 8px; font-weight: 800; letter-spacing: .3px; }
+  @media print { .no-print { display: none !important; } }
 </style>
 </head>
 <body>
+  <div class="calbar no-print">
+    <span class="calbar-lbl">Calendar:</span>
+    <button type="button" class="calbtn active" id="calGreg" onclick="__setCal('greg')">Gregorian</button>
+    <button type="button" class="calbtn" id="calEth" onclick="__setCal('eth')">Habesha (ዓ.ም.)</button>
+    <button type="button" class="calbtn print" onclick="window.print()">🖨 Print</button>
+  </div>
   <div class="head">
     <div>
       <div class="clinic">${esc(clinicName)}</div>
       <div class="sub">Staff Attendance Report &nbsp;·&nbsp; ${esc(deptLabel)}</div>
     </div>
     <div class="meta">
-      <div class="title">Monthly Attendance — ${esc(monthLabel)}</div>
-      <div>Staff: ${totalStaff} &nbsp;·&nbsp; Generated: ${now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })} ${now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>
+      <div class="title" id="repTitle">Monthly Attendance — ${esc(monthLabel)}</div>
+      <div>Staff: ${totalStaff} &nbsp;·&nbsp; Generated: ${now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })} ${now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} &nbsp;·&nbsp; <span id="calRange">${esc(ethRangeLabel)}</span></div>
     </div>
   </div>
 
@@ -560,12 +592,15 @@ const StaffControlCenter: React.FC = () => {
     </colgroup>
     <thead>
       <tr>
-        <th>#</th>
-        <th style="text-align:left;padding-left:3px">Staff Name</th>
-        <th>Role</th>
-        <th>Department</th>
-        ${headCells}
-        <th>P</th><th>A</th><th>L</th><th>OT</th><th>Rate</th>
+        <th rowspan="2">#</th>
+        <th rowspan="2" style="text-align:left;padding-left:3px">Staff Name</th>
+        <th rowspan="2">Role</th>
+        <th rowspan="2">Department</th>
+        <th id="grpLabel" colspan="${daysInMonth}" class="grp">${monthLabel}</th>
+        <th rowspan="2">P</th><th rowspan="2">A</th><th rowspan="2">L</th><th rowspan="2">OT</th><th rowspan="2">Rate</th>
+      </tr>
+      <tr id="dayHead">
+        ${buildDayHead(false)}
       </tr>
     </thead>
     <tbody>
@@ -587,6 +622,30 @@ const StaffControlCenter: React.FC = () => {
     <span>P = Present days · A = Absent days · L = Late days · OT = Overtime days · Rate = Attendance % (Present ÷ working days with data)</span>
     <span>${esc(clinicName)} — Confidential</span>
   </div>
+
+  <script>
+    (function () {
+      var heads = {
+        greg: ${JSON.stringify(buildDayHead(false))},
+        eth: ${JSON.stringify(buildDayHead(true))}
+      };
+      var labels = {
+        greg: ${JSON.stringify(monthLabel)},
+        eth: ${JSON.stringify(ethRangeLabel)}
+      };
+      var titles = {
+        greg: ${JSON.stringify('Monthly Attendance — ' + monthLabel)},
+        eth: ${JSON.stringify('Monthly Attendance — ' + ethRangeLabel)}
+      };
+      window.__setCal = function (m) {
+        document.getElementById('dayHead').innerHTML = heads[m];
+        document.getElementById('grpLabel').textContent = labels[m];
+        document.getElementById('repTitle').textContent = titles[m];
+        document.getElementById('calGreg').className = 'calbtn' + (m === 'greg' ? ' active' : '');
+        document.getElementById('calEth').className = 'calbtn' + (m === 'eth' ? ' active' : '');
+      };
+    })();
+  </script>
 </body>
 </html>`;
 
