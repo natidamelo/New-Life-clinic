@@ -2161,8 +2161,11 @@ export const ModernMedicalRecordForm: React.FC<ModernMedicalRecordFormProps> = (
     console.log('ModernMedicalRecordForm mounted with props:', { patientId, recordId, mode });
     
     const fetchPatientData = async () => {
-      // Skip fetching if we already have patient data from props AND it has department information
-      if (propPatientData && propPatientData.department !== undefined) {
+      // Skip fetching only when the props are complete enough to render demographics.
+      // If the caller's patient object has no resolvable age (and no date of birth), fall through
+      // to fetching the full patient record so age can be derived instead of printing "N/A".
+      const hasResolvableAge = Boolean(propPatientData?.age) || Boolean(propPatientData?.dateOfBirth);
+      if (propPatientData && propPatientData.department !== undefined && hasResolvableAge) {
         console.log('🔍 [ModernMedicalRecordForm] Using patient data from props:', propPatientData);
         
         // Calculate age from date of birth if not provided

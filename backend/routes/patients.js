@@ -832,7 +832,7 @@ router.get('/quick-load', auth, async (req, res) => {
     
     const patients = await Patient.find(query)
       .populate('cardType', 'name price validityMonths description')
-      .select('firstName lastName patientId age gender contactNumber status department priority createdAt lastUpdated registrationDate cardType cardIssueDate cardExpiryDate cardStatus vitals assignedNurseId assignedDoctorId registrationInvoiceId')
+      .select('firstName lastName patientId age dateOfBirth gender contactNumber status department priority createdAt lastUpdated registrationDate cardType cardIssueDate cardExpiryDate cardStatus vitals assignedNurseId assignedDoctorId registrationInvoiceId')
       .sort({ createdAt: -1 })
       .limit(limit)
       .lean();
