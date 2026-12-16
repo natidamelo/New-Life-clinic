@@ -117,6 +117,7 @@ const HealthPackages = lazy(() => import('./pages/Packages/HealthPackages'));
 const PatientRecord = lazy(() => import('./pages/Doctor/PatientRecord'));
 const FinancialAdvisor = lazy(() => import('./pages/Finance/FinancialAdvisor'));
 const CCTVDashboard = lazy(() => import('./pages/CCTV/CCTVDashboard'));
+const DoctorSchedule = lazy(() => import('./pages/Doctor/DoctorSchedule'));
 
 // Patient Portal lazy loaded pages
 const PatientSignup = lazy(() => import('./pages/PatientSignup'));
@@ -370,6 +371,10 @@ const router = createBrowserRouter([
       {
         path: 'doctor/dashboard',
         element: <ProtectedRoute allowedRoles={['admin', 'doctor']}><LazyWrapper><DoctorDashboard /></LazyWrapper></ProtectedRoute>
+      },
+      {
+        path: 'doctor/schedule',
+        element: <ProtectedRoute allowedRoles={['admin', 'doctor']}><LazyWrapper><DoctorSchedule /></LazyWrapper></ProtectedRoute>
       },
       {
         path: 'doctor/patients',

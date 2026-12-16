@@ -10,6 +10,7 @@ import {
   ClipboardDocumentListIcon as PatientsIcon,
   CalendarDaysIcon as AppointmentsIcon,
   CalendarDaysIcon as Calendar,
+  ClockIcon,
   UserPlusIcon,
   CurrencyDollarIcon,
   BeakerIcon,
@@ -86,6 +87,7 @@ const systemControlsMenuItems = [
 
 const doctorMenuItems = [
   { path: '/app/doctor', icon: DashboardIcon, label: 'Doctor Dashboard' },
+  { path: '/app/doctor/schedule', icon: ClockIcon, label: 'My Schedule' },
   { path: '/app/mch', icon: DashboardIcon, label: 'MCH Dashboard' },
   { path: '/app/packages', icon: HeartIcon, label: 'Health Packages' },
   { path: '/app/ward/ipd', icon: PatientsIcon, label: 'IPD Management' },
