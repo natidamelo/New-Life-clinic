@@ -27,6 +27,23 @@ const LoginSchema = Yup.object().shape({
   clinicId: Yup.string().trim(),
 });
 
+function fmtTime12(t?: string | null): string {
+  if (!t || !t.includes(':')) return '';
+  const [hStr, m] = t.split(':');
+  let h = parseInt(hStr, 10);
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m} ${suffix}`;
+}
+
+function availabilityLabel(a?: any): string {
+  if (!a) return '';
+  if (a.status === 'off') return 'Off';
+  if (a.status === 'custom') return `Custom ${fmtTime12(a.startTime)}–${fmtTime12(a.endTime)}`;
+  if (a.status === 'work') return `Available ${fmtTime12(a.startTime)}–${fmtTime12(a.endTime)}`;
+  return '';
+}
+
 
 
 // ─── Real clinic information ───────────────────────────────────────
@@ -773,6 +790,8 @@ const Login: React.FC = () => {
   const [bookingLoading, setBookingLoading] = useState(false);
   const [rescheduleAppointmentId, setRescheduleAppointmentId] = useState<string | null>(null);
   const [existingAppointment, setExistingAppointment] = useState<any>(null);
+  const [staffAvailability, setStaffAvailability] = useState<Record<string, any>>({});
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
 
   // Patient Card wizard states
   const [cardStep, setCardStep] = useState(1);
@@ -807,6 +826,38 @@ const Login: React.FC = () => {
     fetchCardTypes();
     fetchHomeContent();
   }, [clinic?.slug]);
+
+  // Fetch staff availability for the chosen appointment date so the patient can
+  // see who is off before submitting the booking.
+  useEffect(() => {
+    const date = (bookingDetails.appointmentDateTime || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      setStaffAvailability({});
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      setAvailabilityLoading(true);
+      try {
+        const activeTenant = clinic?.slug || getClinicTenantId();
+        const res = await api.get('/api/doctor/availability', {
+          params: {
+            date,
+            ...(activeTenant && activeTenant !== 'default' ? { clinicId: activeTenant } : {})
+          }
+        });
+        if (cancelled) return;
+        const map: Record<string, any> = {};
+        (res.data?.doctors || []).forEach((s: any) => { map[String(s.id)] = s; });
+        setStaffAvailability(map);
+      } catch {
+        if (!cancelled) setStaffAvailability({});
+      } finally {
+        if (!cancelled) setAvailabilityLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [bookingDetails.appointmentDateTime, clinic?.slug]);
 
   const fetchHomeContent = async () => {
     try {
@@ -2026,9 +2077,10 @@ const Login: React.FC = () => {
                                   const prefix = member.role === 'doctor' ? 'Dr. ' : '';
                                   const nameDisplay = `${prefix}${member.firstName} ${member.lastName}`;
                                   const specDisplay = member.specialization || (member.role === 'nurse' ? 'Nurse' : member.role === 'lab' ? 'Lab Technician' : 'Specialist');
+                                  const availLabel = availabilityLabel(staffAvailability[String(member.id)]);
                                   return (
                                     <option key={member.id} value={member.id}>
-                                      {nameDisplay} ({specDisplay})
+                                      {nameDisplay} ({specDisplay}){availLabel ? ` — ${availLabel}` : ''}
                                     </option>
                                   );
                                 })}
@@ -2036,6 +2088,28 @@ const Login: React.FC = () => {
                             );
                           })()}
                         </select>
+                        {availabilityLoading && (
+                          <p className="text-[11px] text-slate-400 mt-1">Checking availability…</p>
+                        )}
+                        {(() => {
+                          const selected = staffAvailability[String(bookingDetails.doctorId)];
+                          if (!selected || availabilityLoading) return null;
+                          if (selected.status === 'off') {
+                            return (
+                              <p className="text-[11px] font-semibold text-red-500 mt-1">
+                                Not working on the selected date — please pick another date or specialist.
+                              </p>
+                            );
+                          }
+                          if (selected.status === 'work' || selected.status === 'custom') {
+                            return (
+                              <p className="text-[11px] text-slate-400 mt-1">
+                                Working hours: {fmtTime12(selected.startTime)} – {fmtTime12(selected.endTime)}
+                              </p>
+                            );
+                          }
+                          return null;
+                        })()}
                       </div>
 
                       <div className="space-y-1">

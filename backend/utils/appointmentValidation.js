@@ -212,4 +212,47 @@ async function checkDoctorAvailability(doctorId, appointmentDateTime, durationMi
   return { available: true };
 }
 
-module.exports = { checkDoctorAvailability, parseClinicDateTime, CLINIC_TIMEZONE };
+/**
+ * Computes a staff member's availability for a whole calendar day (in the clinic
+ * timezone). Used to display availability proactively (before a booking is
+ * attempted) while staying consistent with checkDoctorAvailability().
+ * @param {object} doctor - lean User doc containing `workingHours`
+ * @param {string} dateKey - 'YYYY-MM-DD'
+ * @returns {{status:'work'|'custom'|'off'|'open', startTime:string|null, endTime:string|null, reason?:string}}
+ */
+function getDoctorDayAvailability(doctor, dateKey) {
+  const wh = doctor && doctor.workingHours ? doctor.workingHours : null;
+  if (!wh) {
+    return { status: 'open', startTime: null, endTime: null };
+  }
+
+  const parsed = parseClinicDateTime(`${dateKey}T12:00:00`);
+  const weekday = isNaN(parsed.getTime()) ? null : getClinicDateParts(parsed).weekday;
+
+  // Date-specific overrides always win
+  const override = (wh.specialDates || []).find((o) => o && o.date === dateKey);
+  if (override) {
+    if (!override.enabled) {
+      return { status: 'off', reason: 'override', startTime: null, endTime: null };
+    }
+    return {
+      status: 'custom',
+      startTime: override.startTime || wh.startTime || null,
+      endTime: override.endTime || wh.endTime || null
+    };
+  }
+
+  // Weekly defaults only apply when restrictions are enabled
+  if (wh.enabled) {
+    const days = wh.days || [];
+    if (!weekday || !days.includes(weekday)) {
+      return { status: 'off', reason: 'not-scheduled', startTime: null, endTime: null };
+    }
+    return { status: 'work', startTime: wh.startTime || null, endTime: wh.endTime || null };
+  }
+
+  // No restrictions configured → unrestricted
+  return { status: 'open', startTime: null, endTime: null };
+}
+
+module.exports = { checkDoctorAvailability, getDoctorDayAvailability, parseClinicDateTime, CLINIC_TIMEZONE };

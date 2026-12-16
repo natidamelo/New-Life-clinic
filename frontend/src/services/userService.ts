@@ -12,6 +12,20 @@ interface Doctor {
   // Add other fields if needed
 }
 
+// Day availability for a staff member (see backend getDoctorDayAvailability)
+export interface StaffAvailability {
+  id: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+  specialization: string;
+  name: string;
+  status: 'work' | 'custom' | 'off' | 'open';
+  startTime: string | null;
+  endTime: string | null;
+  reason?: string;
+}
+
 // Define Patient interface
 export interface PatientData {
   firstName: string;
@@ -77,6 +91,22 @@ class UserService {
       return response.data;
     } catch (error) {
       console.error('Error fetching doctors:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get day availability for all active staff (doctors/nurses/lab/imaging)
+   * for a given calendar date (YYYY-MM-DD). Used to show who is off before booking.
+   */
+  async getStaffAvailability(date: string): Promise<StaffAvailability[]> {
+    try {
+      const response = await api.get<{ success: boolean; doctors: StaffAvailability[] }>(
+        `/api/doctor/availability?date=${date}`
+      );
+      return response.data?.doctors || [];
+    } catch (error) {
+      console.error('Error fetching staff availability:', error);
       return [];
     }
   }

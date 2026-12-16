@@ -10,7 +10,24 @@ import { Textarea } from './ui/textarea';
 import { MagnifyingGlassIcon, UserPlusIcon } from '@heroicons/react/24/outline';
 import api from '../services/api';
 import patientService from '../services/patientService';
-import userService from '../services/userService';
+import userService, { StaffAvailability } from '../services/userService';
+
+function formatTime12(t?: string | null): string {
+  if (!t || !t.includes(':')) return '';
+  const [hStr, m] = t.split(':');
+  let h = parseInt(hStr, 10);
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m} ${suffix}`;
+}
+
+function availabilityLabel(a?: StaffAvailability): string {
+  if (!a) return '';
+  if (a.status === 'off') return 'Off';
+  if (a.status === 'custom') return `Custom ${formatTime12(a.startTime)}–${formatTime12(a.endTime)}`;
+  if (a.status === 'work') return `Available ${formatTime12(a.startTime)}–${formatTime12(a.endTime)}`;
+  return '';
+}
 
 interface Patient {
   _id?: string;
@@ -58,6 +75,8 @@ const SharedAppointmentForm: React.FC<SharedAppointmentFormProps> = ({
   const [doctorsForSelect, setDoctorsForSelect] = useState<Doctor[]>([]);
   const [isLoadingPatientsForSelect, setIsLoadingPatientsForSelect] = useState(false);
   const [isLoadingDoctorsForSelect, setIsLoadingDoctorsForSelect] = useState(false);
+  const [availability, setAvailability] = useState<Record<string, StaffAvailability>>({});
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
   
   // Patient search state
   const [filteredPatientsForSelect, setFilteredPatientsForSelect] = useState<Patient[]>([]);
@@ -196,6 +215,26 @@ const SharedAppointmentForm: React.FC<SharedAppointmentFormProps> = ({
     }
   }, [isOpen, initialPatientId]);
 
+  // Fetch staff availability for the selected date so reception can see who is off
+  useEffect(() => {
+    const date = formik.values.appointmentDate;
+    if (!isOpen || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      setAvailability({});
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      setAvailabilityLoading(true);
+      const list = await userService.getStaffAvailability(date);
+      if (cancelled) return;
+      const map: Record<string, StaffAvailability> = {};
+      list.forEach((s) => { map[String(s.id)] = s; });
+      setAvailability(map);
+      setAvailabilityLoading(false);
+    })();
+    return () => { cancelled = true; };
+  }, [isOpen, formik.values.appointmentDate]);
+
   // Handle click outside to close dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -331,12 +370,39 @@ const SharedAppointmentForm: React.FC<SharedAppointmentFormProps> = ({
                 disabled={isLoadingDoctorsForSelect}
               >
                 <option value="">{isLoadingDoctorsForSelect ? 'Loading...' : '-- Select Doctor --'}</option>
-                {doctorsForSelect.map((doctor, index) => (
-                  <option key={doctor._id || doctor.id || `doctor-select-${index}`} value={doctor._id || doctor.id}>
-                    Dr. {doctor.firstName} {doctor.lastName}
-                  </option>
-                ))}
+                {doctorsForSelect.map((doctor, index) => {
+                  const id = doctor._id || doctor.id || '';
+                  const label = availabilityLabel(availability[String(id)]);
+                  return (
+                    <option key={id || `doctor-select-${index}`} value={id}>
+                      Dr. {doctor.firstName} {doctor.lastName}{label ? ` — ${label}` : ''}
+                    </option>
+                  );
+                })}
               </select>
+              {availabilityLoading && (
+                <p className="mt-1 text-xs text-muted-foreground">Checking availability…</p>
+              )}
+              {(() => {
+                const selected = availability[String(formik.values.doctorId)];
+                if (!selected || availabilityLoading) return null;
+                if (selected.status === 'off') {
+                  return (
+                    <p className="mt-1 text-xs font-semibold text-destructive">
+                      This doctor is not working on the selected date. Booking will be rejected — pick another doctor or date.
+                    </p>
+                  );
+                }
+                if (selected.status === 'work' || selected.status === 'custom') {
+                  return (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Working hours: {formatTime12(selected.startTime)} – {formatTime12(selected.endTime)}
+                      {selected.status === 'custom' ? ' (custom hours)' : ''}
+                    </p>
+                  );
+                }
+                return null;
+              })()}
               {formik.touched.doctorId && formik.errors.doctorId && (
                 <p className="mt-1 text-xs text-destructive">{String(formik.errors.doctorId)}</p>
               )}
