@@ -4540,235 +4540,6 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
     return 'normal';
   };
 
-  const renderFrontVitalSignsBanner = () => {
-    const formVitals = formData.physicalExam?.vitals || ({} as Record<string, string>);
-    const nurse = nurseVitalSigns || {};
-
-    const merged = {
-      bloodPressure: formVitals.bloodPressure || nurse.bloodPressure || '',
-      heartRate: formVitals.heartRate || nurse.heartRate || '',
-      temperature: formVitals.temperature || nurse.temperature || '',
-      spo2: formVitals.spo2 || nurse.spo2 || '',
-      respiratoryRate: formVitals.respiratoryRate || nurse.respiratoryRate || '',
-      weight: formVitals.weight || nurse.weight || '',
-      height: formVitals.height || nurse.height || '',
-      bmi: formVitals.bmi || nurse.bmi || '',
-      bloodSugar: nurse.bloodSugar || '',
-      pain: nurse.pain || '',
-    };
-
-    const vitalDefs = [
-      { key: 'bloodPressure', label: 'BP', unit: 'mmHg', value: merged.bloodPressure },
-      { key: 'heartRate', label: 'Pulse / HR', unit: 'bpm', value: merged.heartRate },
-      { key: 'temperature', label: 'Temp', unit: '°C', value: merged.temperature },
-      { key: 'spo2', label: 'SpO₂', unit: '%', value: merged.spo2 },
-      { key: 'respiratoryRate', label: 'Resp. Rate', unit: '/min', value: merged.respiratoryRate },
-      { key: 'weight', label: 'Weight', unit: 'kg', value: merged.weight },
-      { key: 'height', label: 'Height', unit: 'cm', value: merged.height },
-      { key: 'bmi', label: 'BMI', unit: 'kg/m²', value: merged.bmi },
-      { key: 'bloodSugar', label: 'Blood Sugar', unit: 'mg/dL', value: merged.bloodSugar },
-      { key: 'pain', label: 'Pain', unit: '/10', value: merged.pain },
-    ].filter((item) => Boolean(item.value && String(item.value).trim() !== ''));
-
-    const evaluatedVitals = vitalDefs.map((item) => ({
-      ...item,
-      severity: getVitalSeverity(item.key, String(item.value)),
-    }));
-
-    const abnormalCount = evaluatedVitals.filter((v) => v.severity !== 'normal').length;
-    const hasCritical = evaluatedVitals.some((v) => v.severity === 'critical');
-    const recordedTimeLabel = nurse.recordedAt ? formatDateTime(nurse.recordedAt) : '';
-
-    return (
-      <Box
-        sx={{
-          mb: 2,
-          px: 2,
-          py: 1.5,
-          borderRadius: 3,
-          border: '1px solid',
-          borderColor: hasCritical ? 'error.light' : abnormalCount > 0 ? 'warning.light' : 'divider',
-          bgcolor: hasCritical ? alpha('#ef4444', 0.035) : 'background.paper',
-          boxShadow: '0 5px 18px rgba(15, 23, 42, 0.035)',
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 1,
-            mb: evaluatedVitals.length > 0 ? 1.25 : 0,
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-            <HeartRateIcon
-              sx={{
-                fontSize: '1.1rem',
-                color: hasCritical ? 'error.main' : abnormalCount > 0 ? 'warning.main' : '#0d9488',
-              }}
-            />
-            <Typography variant="subtitle2" fontWeight={700} sx={{ fontSize: '0.86rem', color: 'text.primary' }}>
-              Vital Signs
-            </Typography>
-            {evaluatedVitals.length > 0 && (
-              <Chip
-                size="small"
-                label={nurse.measuredByName ? `Nurse: ${nurse.measuredByName}` : 'From Nurse'}
-                sx={{
-                  height: 20,
-                  fontSize: '0.7rem',
-                  fontWeight: 600,
-                  bgcolor: alpha('#0d9488', 0.1),
-                  color: '#0f766e',
-                }}
-              />
-            )}
-            {recordedTimeLabel && recordedTimeLabel !== 'N/A' && recordedTimeLabel !== 'Invalid Date/Time' && (
-              <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.74rem' }}>
-                Recorded {recordedTimeLabel}
-              </Typography>
-            )}
-            {abnormalCount > 0 && (
-              <Chip
-                size="small"
-                color={hasCritical ? 'error' : 'warning'}
-                label={`${abnormalCount} Abnormal`}
-                sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
-              />
-            )}
-            {loadingVitalSigns && evaluatedVitals.length === 0 && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                <CircularProgress size={13} />
-                <Typography variant="caption" color="text.secondary">
-                  Loading vital signs from nurse…
-                </Typography>
-              </Box>
-            )}
-            {!loadingVitalSigns && evaluatedVitals.length === 0 && (
-              <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.76rem' }}>
-                {vitalSignsError || 'No vital signs sent from nurse yet'}
-              </Typography>
-            )}
-          </Box>
-
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Button
-              size="small"
-              variant="text"
-              startIcon={<RefreshIcon sx={{ fontSize: '0.9rem !important' }} />}
-              onClick={() => fetchNurseVitalSigns(true)}
-              disabled={loadingVitalSigns}
-              sx={{ textTransform: 'none', fontSize: '0.74rem', py: 0.25, px: 1, minHeight: 26 }}
-            >
-              {loadingVitalSigns ? 'Refreshing…' : 'Refresh'}
-            </Button>
-            {mode !== 'view' && activeStep !== 1 && (
-              <Button
-                size="small"
-                variant="outlined"
-                onClick={() => handleStepClick(1)}
-                sx={{ textTransform: 'none', fontSize: '0.74rem', py: 0.25, px: 1.1, minHeight: 26 }}
-              >
-                Edit Vitals
-              </Button>
-            )}
-          </Box>
-        </Box>
-
-        {evaluatedVitals.length > 0 && (
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: 'repeat(2, minmax(0, 1fr))',
-                sm: 'repeat(4, minmax(0, 1fr))',
-                md: `repeat(${Math.min(Math.max(evaluatedVitals.length, 4), 8)}, minmax(0, 1fr))`,
-              },
-              gap: 1,
-            }}
-          >
-            {evaluatedVitals.map((v) => {
-              const isCritical = v.severity === 'critical';
-              const isWarning = v.severity === 'warning';
-              return (
-                <Box
-                  key={v.key}
-                  sx={{
-                    px: 1.25,
-                    py: 0.85,
-                    borderRadius: 2,
-                    border: '1px solid',
-                    borderColor: isCritical ? '#fca5a5' : isWarning ? '#fcd34d' : 'divider',
-                    bgcolor: isCritical ? '#fef2f2' : isWarning ? '#fffbeb' : 'background.default',
-                    minWidth: 0,
-                  }}
-                >
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      display: 'block',
-                      fontSize: '0.68rem',
-                      fontWeight: 600,
-                      color: isCritical ? '#991b1b' : isWarning ? '#92400e' : 'text.secondary',
-                      lineHeight: 1.2,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {v.label}
-                  </Typography>
-                  <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.4, mt: 0.25 }}>
-                    <Typography
-                      variant="body2"
-                      fontWeight={700}
-                      sx={{
-                        fontSize: '0.9rem',
-                        color: isCritical ? '#b91c1c' : isWarning ? '#b45309' : 'text.primary',
-                        lineHeight: 1.2,
-                      }}
-                    >
-                      {v.value}
-                    </Typography>
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        fontSize: '0.68rem',
-                        color: isCritical ? '#b91c1c' : isWarning ? '#b45309' : 'text.secondary',
-                      }}
-                    >
-                      {v.unit}
-                    </Typography>
-                  </Box>
-                </Box>
-              );
-            })}
-          </Box>
-        )}
-
-        {nurse.notes && (
-          <Typography
-            variant="caption"
-            sx={{
-              display: 'block',
-              mt: 1,
-              px: 1.25,
-              py: 0.5,
-              borderRadius: 1,
-              bgcolor: alpha('#0d9488', 0.06),
-              color: 'text.primary',
-              fontSize: '0.75rem',
-            }}
-          >
-            <strong>Nurse Note:</strong> {nurse.notes}
-          </Typography>
-        )}
-      </Box>
-    );
-  };
-
   const renderModernStepper = () => (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -5020,9 +4791,6 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
       return updated;
     });
 
-    if (nextStatus === 'abnormal') {
-      setExpandedSystems(prev => ({ ...prev, [systemKey]: true }));
-    }
   };
 
   const handleSetAllNormal = () => {
@@ -5433,6 +5201,41 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
     return ['Denies fever, chills, or weight loss', 'Denies shortness of breath or chest pain', 'Denies nausea or vomiting', 'No prior similar episodes'];
   }, [formData.chiefComplaint.description]);
 
+        const vitalsConfig = [
+          { key: "bloodPressure",    label: "Blood pressure",  unit: "mmHg",        placeholder: "120/80" },
+          { key: "heartRate",        label: "Heart rate",       unit: "bpm",         placeholder: "72" },
+          { key: "temperature",      label: "Temperature",      unit: "°C",          placeholder: "36.8" },
+          { key: "spo2",             label: "SpO₂",             unit: "%",           placeholder: "98" },
+          { key: "respiratoryRate",  label: "Resp. rate",       unit: "breaths/min", placeholder: "16" },
+          { key: "weight",           label: "Weight",           unit: "kg",          placeholder: "70" },
+          { key: "height",           label: "Height",           unit: "cm",          placeholder: "170" },
+          { key: "bmi",              label: "BMI",              unit: "kg/m²",       placeholder: "24.2", disabled: true }
+        ];
+
+        const pedExtraVitals = [
+          { key: "headCircumference", label: "Head circ.", unit: "cm", placeholder: "35" },
+          { key: "muac",              label: "MUAC",       unit: "cm", placeholder: "12.5" },
+          { key: "weightForAge",      label: "Weight/Age", unit: "%tile", placeholder: "50" },
+          { key: "heightForAge",      label: "Height/Age", unit: "%tile", placeholder: "50" }
+        ];
+
+        const gynExtraVitals = [
+          { key: "fundalHeight",   label: "Fundal height", unit: "cm", placeholder: "20" },
+          { key: "fetalHeartRate", label: "Fetal HR",      unit: "bpm", placeholder: "140" },
+          { key: "gestationalAge", label: "Gest. age",     unit: "weeks", placeholder: "20" }
+        ];
+
+        const getVitalsToDisplay = () => {
+          const list = [...vitalsConfig];
+          if (formData.specialty === 'pediatrics') {
+            list.push(...pedExtraVitals);
+          } else if (formData.specialty === 'gynecology') {
+            list.push(...gynExtraVitals);
+          }
+          return list;
+        };
+
+
   const renderStepContent = () => {
     // Debug: Log current formData values
     console.log('🔍 [RENDER] Current formData:', {
@@ -5700,6 +5503,92 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
 
         return (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <GradientCard>
+              <CardContent sx={{ p: 2.25 }}>
+                <Box>
+                  <Box display="flex" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1} mb={1.5}>
+                    <Box>
+                      <Typography variant="body2" fontWeight={700} color="text.primary">
+                        Patient Vitals
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {nurseVitalSigns?.measuredByName ? `Recorded by ${nurseVitalSigns.measuredByName}` : 'Enter or refresh the latest readings'}
+                        {nurseVitalSigns?.recordedAt ? ` · ${formatDateTime(nurseVitalSigns.recordedAt)}` : ''}
+                      </Typography>
+                    </Box>
+                    {getVitalsToDisplay().some((item) => {
+                      const value = formData.physicalExam.vitals[item.key as keyof typeof formData.physicalExam.vitals] || '';
+                      return value && getVitalSeverity(item.key, String(value)) !== 'normal';
+                    }) && <Chip size="small" color="warning" label="Review flagged readings" sx={{ height: 22, fontWeight: 700 }} />}
+                    <Button
+                      startIcon={<RefreshIcon />}
+                      onClick={() => fetchNurseVitalSigns(true)}
+                      disabled={loadingVitalSigns}
+                      size="small"
+                      variant="outlined"
+                      sx={{ textTransform: 'none', fontSize: '0.75rem' }}
+                    >
+                      {loadingVitalSigns ? 'Loading…' : 'Refresh from Nurse'}
+                    </Button>
+                  </Box>
+
+                  {loadingVitalSigns ? (
+                    <Box display="flex" alignItems="center" gap={1.5} py={2}>
+                      <CircularProgress size={16} />
+                      <Typography variant="body2" color="text.secondary">Loading vital signs…</Typography>
+                    </Box>
+                  ) : vitalSignsError ? (
+                    <Alert severity="warning" sx={{ py: 0.5, mb: 2 }}>
+                      <Typography variant="body2">{vitalSignsError || 'Error loading vital signs'}</Typography>
+                    </Alert>
+                  ) : null}
+
+                  <Box sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
+                    gap: 1.25
+                  }}>
+                    {getVitalsToDisplay().map((item) => (
+                      <Box key={item.key} sx={{
+                        p: 1.5,
+                        borderRadius: 2,
+                        bgcolor: 'hsl(var(--secondary))',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 0.5,
+                        transition: 'all 0.2s',
+                        '&:hover': {
+                          borderColor: 'primary.light',
+                          boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
+                        }
+                      }}>
+                        <Typography variant="caption" color="text.secondary" fontWeight={600}>{item.label}</Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5 }}>
+                          <InputBase
+                            value={formData.physicalExam.vitals[item.key as keyof typeof formData.physicalExam.vitals] || ''}
+                            placeholder={item.placeholder}
+                            disabled={item.disabled || mode === 'view'}
+                            onChange={(e) => handleVitalChange(item.key, e.target.value)}
+                            inputProps={{ style: { fontWeight: 700, fontSize: '0.9rem', padding: 0 } }}
+                            sx={{ flexGrow: 1 }}
+                          />
+                          <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>{item.unit}</Typography>
+                        </Box>
+                      </Box>
+                    ))}
+                  </Box>
+                  {(nurseVitalSigns?.bloodSugar || nurseVitalSigns?.pain || nurseVitalSigns?.notes) && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mt: 1.25 }}>
+                      {nurseVitalSigns?.bloodSugar && <Chip size="small" variant="outlined" label={`Blood sugar: ${nurseVitalSigns.bloodSugar} mg/dL`} />}
+                      {nurseVitalSigns?.pain && <Chip size="small" variant="outlined" label={`Pain: ${nurseVitalSigns.pain}/10`} />}
+                      {nurseVitalSigns?.notes && <Typography variant="caption" color="text.secondary">Nurse note: {nurseVitalSigns.notes}</Typography>}
+                    </Box>
+                  )}
+                </Box>
+              </CardContent>
+            </GradientCard>
             {/* Chief Complaint card */}
             <GradientCard>
               <Box sx={{ px: 2.5, py: 1.75, borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha('#0d9488', 0.035), display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -6555,40 +6444,6 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
       }
 
       case 1: {
-        const vitalsConfig = [
-          { key: "bloodPressure",    label: "Blood pressure",  unit: "mmHg",        placeholder: "120/80" },
-          { key: "heartRate",        label: "Heart rate",       unit: "bpm",         placeholder: "72" },
-          { key: "temperature",      label: "Temperature",      unit: "°C",          placeholder: "36.8" },
-          { key: "spo2",             label: "SpO₂",             unit: "%",           placeholder: "98" },
-          { key: "respiratoryRate",  label: "Resp. rate",       unit: "breaths/min", placeholder: "16" },
-          { key: "weight",           label: "Weight",           unit: "kg",          placeholder: "70" },
-          { key: "height",           label: "Height",           unit: "cm",          placeholder: "170" },
-          { key: "bmi",              label: "BMI",              unit: "kg/m²",       placeholder: "24.2", disabled: true }
-        ];
-
-        const pedExtraVitals = [
-          { key: "headCircumference", label: "Head circ.", unit: "cm", placeholder: "35" },
-          { key: "muac",              label: "MUAC",       unit: "cm", placeholder: "12.5" },
-          { key: "weightForAge",      label: "Weight/Age", unit: "%tile", placeholder: "50" },
-          { key: "heightForAge",      label: "Height/Age", unit: "%tile", placeholder: "50" }
-        ];
-
-        const gynExtraVitals = [
-          { key: "fundalHeight",   label: "Fundal height", unit: "cm", placeholder: "20" },
-          { key: "fetalHeartRate", label: "Fetal HR",      unit: "bpm", placeholder: "140" },
-          { key: "gestationalAge", label: "Gest. age",     unit: "weeks", placeholder: "20" }
-        ];
-
-        const getVitalsToDisplay = () => {
-          const list = [...vitalsConfig];
-          if (formData.specialty === 'pediatrics') {
-            list.push(...pedExtraVitals);
-          } else if (formData.specialty === 'gynecology') {
-            list.push(...gynExtraVitals);
-          }
-          return list;
-        };
-
         const systemConfig = [
           { key: 'generalAppearance', displayName: 'General Appearance', icon: PersonIcon },
           { key: 'head', displayName: 'Head', icon: EmojiEmotionsIcon },
@@ -6731,7 +6586,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                         />
                       )}
                     </Box>
-                    <Typography variant="caption" color="text.secondary">Comprehensive 14-system systematic clinical evaluation</Typography>
+                    <Typography variant="caption" color="text.secondary">Review each system and record relevant findings</Typography>
                   </Box>
                 </Box>
                 {mode !== 'view' && (
@@ -6830,77 +6685,8 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                   </Box>
                 )}
               </Box>
-              <CardContent sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <CardContent sx={{ p: { xs: 1.25, sm: 2 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 
-                {/* Vitals Grid Section */}
-                <Box>
-                  <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-                    <Typography variant="body2" fontWeight={700} color="text.primary">
-                      Patient Vitals
-                    </Typography>
-                    <Button
-                      startIcon={<RefreshIcon />}
-                      onClick={() => fetchNurseVitalSigns(true)}
-                      disabled={loadingVitalSigns}
-                      size="small"
-                      variant="outlined"
-                      sx={{ textTransform: 'none', fontSize: '0.75rem' }}
-                    >
-                      {loadingVitalSigns ? 'Loading…' : 'Refresh from Nurse'}
-                    </Button>
-                  </Box>
-
-                  {loadingVitalSigns ? (
-                    <Box display="flex" alignItems="center" gap={1.5} py={2}>
-                      <CircularProgress size={16} />
-                      <Typography variant="body2" color="text.secondary">Loading vital signs…</Typography>
-                    </Box>
-                  ) : vitalSignsError ? (
-                    <Alert severity="warning" sx={{ py: 0.5, mb: 2 }}>
-                      <Typography variant="body2">{vitalSignsError || 'Error loading vital signs'}</Typography>
-                    </Alert>
-                  ) : null}
-
-                  <Box sx={{
-                    display: 'grid',
-                    gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-                    gap: 1.5
-                  }}>
-                    {getVitalsToDisplay().map((item) => (
-                      <Box key={item.key} sx={{
-                        p: 1.5,
-                        borderRadius: 2,
-                        bgcolor: 'hsl(var(--secondary))',
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 0.5,
-                        transition: 'all 0.2s',
-                        '&:hover': {
-                          borderColor: 'primary.light',
-                          boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-                        }
-                      }}>
-                        <Typography variant="caption" color="text.secondary" fontWeight={500}>{item.label}</Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5 }}>
-                          <InputBase
-                            value={formData.physicalExam.vitals[item.key as keyof typeof formData.physicalExam.vitals] || ''}
-                            placeholder={item.placeholder}
-                            disabled={item.disabled || mode === 'view'}
-                            onChange={(e) => handleVitalChange(item.key, e.target.value)}
-                            inputProps={{ style: { fontWeight: 700, fontSize: '0.9rem', padding: 0 } }}
-                            sx={{ flexGrow: 1 }}
-                          />
-                          <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>{item.unit}</Typography>
-                        </Box>
-                      </Box>
-                    ))}
-                  </Box>
-                </Box>
-
-                <Divider />
-
                 {/* Filter Tabs Section */}
                 <Box>
                   <Typography variant="body2" fontWeight={700} color="text.primary" mb={1.5}>
@@ -7057,10 +6843,11 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                           {/* Main Row */}
                           <Box sx={{
                             display: 'flex',
+                            flexWrap: 'wrap',
                             alignItems: 'center',
-                            gap: 1.5,
-                            py: 1.25,
-                            px: 2,
+                            gap: 1,
+                            py: 1,
+                            px: { xs: 1, sm: 1.5 },
                             bgcolor: rowBg,
                             transition: 'all 0.2s',
                             '&:hover': {
@@ -7091,7 +6878,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
 
                             {/* Fixed Width Label */}
                             <Typography sx={{
-                              width: { xs: 85, sm: 120 },
+                              width: { xs: 86, sm: 124 },
                               flexShrink: 0,
                               fontWeight: status !== 'none' ? 600 : 500,
                               fontSize: '0.85rem',
@@ -7107,7 +6894,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                             <InputBase
                               fullWidth
                               value={findingsValue}
-                              placeholder={`Enter ${system.displayName.toLowerCase()} findings or select quick chips below...`}
+                              placeholder={`Add ${system.displayName.toLowerCase()} findings...`}
                               disabled={mode === 'view'}
                               onChange={(e) => handleSystemFindingsChange(system.key, e.target.value)}
                               inputProps={{ 
@@ -7118,6 +6905,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                               }}
                               sx={{
                                 flexGrow: 1,
+                                minWidth: { xs: '100%', md: 220 },
                                 bgcolor: (theme: any) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
                                 borderRadius: 1.5,
                                 border: '1px solid',
@@ -7135,7 +6923,7 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
                             />
 
                             {/* Controls Area (Right) */}
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexShrink: 0 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'flex-end', md: 'initial' }, flexWrap: 'wrap', gap: 0.5, flexShrink: 0 }}>
                               {mode !== 'view' && (
                                 <>
                                   {/* Segmented Status Pill */}
@@ -8449,8 +8237,6 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
           {/* Patient Header */}
           {renderPatientHeader()}
 
-          {/* Front Nurse Vital Signs Banner (immediately visible on Step 1 & across all steps) */}
-          {renderFrontVitalSignsBanner()}
           {renderStepNavigation()}
 
           <Box sx={{ width: '100%', minWidth: 0 }}>
