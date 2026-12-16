@@ -4820,95 +4820,93 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
     </motion.div>
   );
 
-  const renderSidebar = () => (
+  const renderStepNavigation = () => (
     <Box
+      component="nav"
+      aria-label="Medical record steps"
       sx={{
-        height: 'fit-content',
-        position: 'sticky',
-        top: 20,
+        mb: 2.25,
+        p: 1.25,
         border: '1px solid',
         borderColor: 'divider',
         borderRadius: 3,
         bgcolor: 'background.paper',
-        overflow: 'hidden',
         boxShadow: '0 8px 24px rgba(15, 23, 42, 0.04)',
+        overflowX: 'auto',
       }}
     >
-      {steps.map((step, index) => {
-        const isActive = index === activeStep;
-        const isCompleted = index < activeStep;
-        const specColors = specialtyColors[(formData.specialty || 'general') as keyof typeof specialtyColors] || specialtyColors.general;
-        return (
-          <Box
-            component="button"
-            type="button"
-            key={step.label}
-            onClick={() => handleStepClick(index)}
-            aria-current={isActive ? 'step' : undefined}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              font: 'inherit',
-              color: 'text.primary',
-              textAlign: 'left',
-              width: '100%',
-              gap: 1.5,
-              px: 1.75,
-              py: 1.6,
-              cursor: 'pointer',
-              bgcolor: isActive ? alpha(specColors.border, 0.08) : 'transparent',
-              border: 0,
-              borderLeft: isActive ? `4px solid ${specColors.border}` : '4px solid transparent',
-              borderBottom: index < steps.length - 1 ? '1px solid' : 'none',
-              borderBottomColor: 'divider',
-              transition: 'background-color 0.18s ease, border-color 0.18s ease',
-              '&:focus-visible': {
-                outline: '3px solid',
-                outlineColor: alpha(specColors.border, 0.35),
-                outlineOffset: -3,
-              },
-              '&:hover': {
-                bgcolor: isActive ? alpha(specColors.border, 0.11) : 'action.hover',
-              },
-            }}
-          >
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(5, minmax(180px, 1fr))', lg: 'repeat(5, minmax(0, 1fr))' }, gap: 1, minWidth: { xs: 930, lg: 0 } }}>
+        {steps.map((step, index) => {
+          const isActive = index === activeStep;
+          const isCompleted = index < activeStep;
+          return (
             <Box
+              component="button"
+              type="button"
+              key={step.label}
+              onClick={() => handleStepClick(index)}
+              aria-current={isActive ? 'step' : undefined}
               sx={{
-                width: 34,
-                height: 34,
-                borderRadius: 2.5,
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                bgcolor: isActive ? specColors.border : isCompleted ? 'success.main' : 'action.hover',
-                color: isActive || isCompleted ? 'white' : 'text.secondary',
+                gap: 1.25,
+                width: '100%',
+                minHeight: 82,
+                p: 1.35,
+                font: 'inherit',
+                color: 'text.primary',
+                textAlign: 'left',
+                cursor: 'pointer',
                 border: '1px solid',
-                borderColor: isActive ? specColors.border : isCompleted ? 'success.main' : 'divider',
-                fontSize: '0.82rem',
-                fontWeight: 800,
+                borderColor: isActive ? 'primary.main' : isCompleted ? 'success.light' : 'divider',
+                borderRadius: 2.5,
+                bgcolor: isActive ? alpha(theme.palette.primary.main, 0.07) : isCompleted ? alpha(theme.palette.success.main, 0.035) : 'background.paper',
+                boxShadow: isActive ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.1)}` : 'none',
+                transition: 'all 0.18s ease',
+                '&:hover': {
+                  borderColor: isActive ? 'primary.main' : 'primary.light',
+                  bgcolor: isActive ? alpha(theme.palette.primary.main, 0.09) : 'action.hover',
+                  transform: 'translateY(-1px)',
+                },
+                '&:focus-visible': {
+                  outline: '3px solid',
+                  outlineColor: alpha(theme.palette.primary.main, 0.3),
+                  outlineOffset: 1,
+                },
               }}
             >
-              {isCompleted ? <CheckCircleIcon sx={{ fontSize: 16 }} /> : index + 1}
-            </Box>
-            <Box flex={1} minWidth={0}>
-              <Typography
-                variant="body2"
-                fontWeight={isActive ? 700 : 500}
-                sx={{ color: isActive ? specColors.text : 'text.primary', fontSize: '0.88rem', lineHeight: 1.25 }}
+              <Box
+                sx={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 2.25,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  bgcolor: isActive ? 'primary.main' : isCompleted ? 'success.main' : 'action.hover',
+                  color: isActive || isCompleted ? 'common.white' : 'text.secondary',
+                  fontSize: '0.82rem',
+                  fontWeight: 800,
+                }}
               >
-                {step.label}
-              </Typography>
-              <Typography
-                variant="caption"
-                sx={{ color: isActive ? specColors.text : 'text.secondary', opacity: isActive ? 0.9 : 1, fontSize: '0.72rem', lineHeight: 1.35, mt: 0.35 }}
-              >
-                {step.description}
-              </Typography>
+                {isCompleted ? <CheckCircleIcon sx={{ fontSize: 18 }} /> : String(index + 1).padStart(2, '0')}
+              </Box>
+              <Box flex={1} minWidth={0}>
+                <Typography variant="overline" sx={{ display: 'block', lineHeight: 1.1, letterSpacing: '0.12em', fontSize: '0.58rem', fontWeight: 800, color: isActive ? 'primary.main' : isCompleted ? 'success.main' : 'text.secondary' }}>
+                  Step {index + 1} {isCompleted ? '· Complete' : isActive ? '· In progress' : ''}
+                </Typography>
+                <Typography variant="body2" fontWeight={isActive ? 750 : 650} sx={{ mt: 0.35, fontSize: '0.81rem', lineHeight: 1.2 }}>
+                  {step.label}
+                </Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.35, fontSize: '0.66rem', lineHeight: 1.2 }}>
+                  {step.description}
+                </Typography>
+              </Box>
             </Box>
-          </Box>
-        );
-      })}
+          );
+        })}
+      </Box>
     </Box>
   );
 
@@ -8453,62 +8451,11 @@ ${errorDetails ? `- Server response: ${JSON.stringify(errorDetails, null, 2)}` :
 
           {/* Front Nurse Vital Signs Banner (immediately visible on Step 1 & across all steps) */}
           {renderFrontVitalSignsBanner()}
+          {renderStepNavigation()}
 
-          {/* Mobile: horizontal scrollable step tabs */}
-          <Box sx={{ display: { xs: 'flex', md: 'none' }, overflowX: 'auto', mb: 2, gap: 0.25, border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 0.5, boxShadow: '0 4px 16px rgba(15, 23, 42, 0.035)' }}>
-            {steps.map((step, index) => {
-              const isActive = index === activeStep;
-              const isCompleted = index < activeStep;
-              return (
-                <Box
-                  component="button"
-                  type="button"
-                  key={step.label}
-                  onClick={() => handleStepClick(index)}
-                  aria-current={isActive ? 'step' : undefined}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    font: 'inherit',
-                    color: 'text.primary',
-                    gap: 0.8,
-                    px: 1.5,
-                    py: 1.1,
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                    border: 0,
-                    borderBottom: isActive ? '3px solid' : '3px solid transparent',
-                    borderBottomColor: isActive ? 'primary.main' : 'transparent',
-                    borderRadius: '10px 10px 4px 4px',
-                    bgcolor: isActive ? alpha(theme.palette.primary.main, 0.07) : 'transparent',
-                    transition: 'all 0.18s ease',
-                    '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.06) },
-                    '&:focus-visible': { outline: '3px solid', outlineColor: alpha(theme.palette.primary.main, 0.25), outlineOffset: -3 },
-                  }}
-                >
-                  <Box sx={{ width: 22, height: 22, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: isActive ? 'primary.main' : isCompleted ? 'success.main' : 'action.hover', color: isActive || isCompleted ? 'common.white' : 'text.secondary', fontSize: '0.7rem', fontWeight: 800, flexShrink: 0 }}>
-                    {isCompleted ? <CheckCircleIcon sx={{ fontSize: 14 }} /> : index + 1}
-                  </Box>
-                  <Typography variant="caption" fontWeight={isActive ? 700 : 600} sx={{ fontSize: '0.74rem', color: isActive ? 'primary.main' : 'text.secondary', whiteSpace: 'nowrap' }}>
-                    {step.label}
-                  </Typography>
-                </Box>
-              );
-            })}
-          </Box>
-
-          {/* Desktop: Two Column Layout: Sidebar + Content */}
-          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2.5, alignItems: 'flex-start' }}>
-            {/* Sidebar — desktop only */}
-            <Box sx={{ width: { md: 280, lg: 300 }, flexShrink: 0, display: { xs: 'none', md: 'block' } }}>
-              {renderSidebar()}
-            </Box>
-
-            {/* Main Content */}
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Box sx={{ mb: 2 }}>
-                {renderStepContent()}
-              </Box>
+          <Box sx={{ width: '100%', minWidth: 0 }}>
+            <Box sx={{ mb: 2 }}>
+              {renderStepContent()}
             </Box>
           </Box>
 
