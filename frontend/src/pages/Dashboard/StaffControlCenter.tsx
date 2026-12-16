@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   User, 
@@ -22,7 +22,10 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
-  TrendingUp
+  TrendingUp,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
@@ -134,6 +137,24 @@ const StaffControlCenter: React.FC = () => {
   
   // State for month navigation
   const [currentMonth, setCurrentMonth] = useState(new Date());
+
+  // Calendar-style month/year picker
+  const [showMonthPicker, setShowMonthPicker] = useState(false);
+  const [pickerYear, setPickerYear] = useState(new Date().getFullYear());
+  const [pickerView, setPickerView] = useState<'months' | 'years'>('months');
+  const monthPickerRef = useRef<HTMLDivElement>(null);
+
+  // Close the month picker when clicking outside of it
+  useEffect(() => {
+    if (!showMonthPicker) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (monthPickerRef.current && !monthPickerRef.current.contains(event.target as Node)) {
+        setShowMonthPicker(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showMonthPicker]);
 
   // Calendar used for the printable monthly attendance report
   const [printCalendar, setPrintCalendar] = useState<'greg' | 'eth'>('greg');
@@ -821,6 +842,17 @@ const StaffControlCenter: React.FC = () => {
     fetchMonthlyAttendance(newMonth.getFullYear(), newMonth.getMonth());
   };
 
+  // Jump directly to a specific month/year from the calendar picker
+  const jumpToMonth = (year: number, month: number) => {
+    const newMonth = new Date(year, month, 1);
+    setCurrentMonth(newMonth);
+    setPickerYear(year);
+    setShowMonthPicker(false);
+    fetchMonthlyAttendance(year, month);
+  };
+
+  const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
   const renderDepartmentCards = () => {
     return departments.map((dept) => {
       const presenceRatio = dept.staffCount > 0 ? (dept.activeCount / dept.staffCount) * 100 : 0;
@@ -1352,13 +1384,120 @@ const StaffControlCenter: React.FC = () => {
                   ← Previous
                 </Button>
                 <div className="flex flex-col items-center gap-2">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-primary" />
-                    <span className="text-lg font-semibold">
-                      {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-                    </span>
+                  <div className="relative flex items-center gap-2" ref={monthPickerRef}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPickerYear(currentMonth.getFullYear());
+                        setPickerView('months');
+                        setShowMonthPicker((v) => !v);
+                      }}
+                      className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-lg font-semibold transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                      aria-haspopup="dialog"
+                      aria-expanded={showMonthPicker}
+                    >
+                      <Calendar className="h-4 w-4 text-primary" />
+                      <span>{currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
+                      <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${showMonthPicker ? 'rotate-180' : ''}`} />
+                    </button>
                     {isLoadingMonthlyData && (
-                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent ml-2" />
+                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent" />
+                    )}
+
+                    {/* Calendar-style month/year picker */}
+                    {showMonthPicker && (
+                      <div className="absolute left-1/2 top-full z-50 mt-2 w-72 -translate-x-1/2 rounded-xl border border-border/60 bg-popover p-3 shadow-xl">
+                        {/* Header */}
+                        <div className="mb-3 flex items-center justify-between">
+                          <button
+                            type="button"
+                            onClick={() => setPickerYear((y) => y - 1)}
+                            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                            aria-label="Previous year"
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPickerView((v) => (v === 'months' ? 'years' : 'months'))}
+                            className="rounded-md px-3 py-1 text-sm font-semibold hover:bg-muted"
+                          >
+                            {pickerYear}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPickerYear((y) => y + 1)}
+                            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                            aria-label="Next year"
+                          >
+                            <ChevronRight className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        {pickerView === 'months' ? (
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {monthsShort.map((m, idx) => {
+                              const isSelected =
+                                pickerYear === currentMonth.getFullYear() && idx === currentMonth.getMonth();
+                              const isThisMonth =
+                                pickerYear === new Date().getFullYear() && idx === new Date().getMonth();
+                              return (
+                                <button
+                                  key={m}
+                                  type="button"
+                                  onClick={() => jumpToMonth(pickerYear, idx)}
+                                  className={`rounded-md py-2 text-sm font-medium transition-colors ${
+                                    isSelected
+                                      ? 'bg-primary text-primary-foreground shadow-sm'
+                                      : isThisMonth
+                                      ? 'bg-accent text-accent-foreground'
+                                      : 'text-foreground hover:bg-muted'
+                                  }`}
+                                >
+                                  {m}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="grid max-h-56 grid-cols-3 gap-1.5 overflow-y-auto">
+                            {Array.from({ length: 21 }, (_, i) => currentMonth.getFullYear() - 10 + i).map((y) => (
+                              <button
+                                key={y}
+                                type="button"
+                                onClick={() => {
+                                  setPickerYear(y);
+                                  setPickerView('months');
+                                }}
+                                className={`rounded-md py-2 text-sm font-medium transition-colors ${
+                                  y === pickerYear
+                                    ? 'bg-primary text-primary-foreground shadow-sm'
+                                    : 'text-foreground hover:bg-muted'
+                                }`}
+                              >
+                                {y}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="mt-3 flex justify-between border-t border-border/50 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => jumpToMonth(new Date().getFullYear(), new Date().getMonth())}
+                            className="rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+                          >
+                            Today
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setShowMonthPicker(false)}
+                            className="rounded-md px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted"
+                          >
+                            Close
+                          </button>
+                        </div>
+                      </div>
                     )}
                   </div>
                   {/* Calendar toggle for the printable monthly report */}
