@@ -143,7 +143,7 @@ const StaffControlCenter: React.FC = () => {
   const [pickerYear, setPickerYear] = useState(new Date().getFullYear());
   const [pickerMonth, setPickerMonth] = useState(new Date().getMonth());
   const [pickerDay, setPickerDay] = useState<number | null>(null);
-  const [pickerView, setPickerView] = useState<'days' | 'years'>('days');
+  const [pickerView, setPickerView] = useState<'days' | 'months' | 'years'>('days');
   const monthPickerRef = useRef<HTMLDivElement>(null);
 
   // Close the month picker when clicking outside of it
@@ -888,11 +888,38 @@ const StaffControlCenter: React.FC = () => {
     return { cells, year: eth.year, month: eth.month, monthName: ETHIOPIAN_MONTHS[eth.month - 1] };
   }, [pickerYear, pickerMonth]);
 
-  const pickerLabel = new Date(pickerYear, pickerMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  const pickerHeaderLabel =
-    printCalendar === 'eth'
-      ? `${ethiopianMonthInfo.monthName} ${ethiopianMonthInfo.year} ዓ.ም.`
-      : pickerLabel;
+  // Habesha mode drives the picker (month names, year numbering, day cells)
+  const isEthPicker = printCalendar === 'eth';
+  const pickerMonthLabel = isEthPicker
+    ? ethiopianMonthInfo.monthName
+    : new Date(pickerYear, pickerMonth, 1).toLocaleDateString('en-US', { month: 'long' });
+  const pickerYearLabel = isEthPicker ? `${ethiopianMonthInfo.year} ዓ.ም.` : String(pickerYear);
+
+  // Year list shown in the year view (Gregorian or Ethiopian depending on mode)
+  const pickerYearList = useMemo(() => {
+    const base = isEthPicker ? ethiopianMonthInfo.year : pickerYear;
+    return Array.from({ length: 21 }, (_, i) => base - 10 + i);
+  }, [isEthPicker, pickerYear, ethiopianMonthInfo.year]);
+
+  const handlePickYear = (year: number) => {
+    if (isEthPicker) {
+      const g = ethiopianToGregorian(year, 1, 1);
+      setPickerYear(g.getFullYear());
+      setPickerMonth(g.getMonth());
+    } else {
+      setPickerYear(year);
+    }
+    setPickerView('months');
+  };
+
+  const handlePickMonth = (monthIndex: number) => {
+    if (isEthPicker) {
+      const g = ethiopianToGregorian(ethiopianMonthInfo.year, monthIndex + 1, 1);
+      jumpToMonth(g.getFullYear(), g.getMonth());
+    } else {
+      jumpToMonth(pickerYear, monthIndex);
+    }
+  };
 
   const handlePickGregorianDay = (day: number) => {
     setPickerDay(day);
@@ -1471,13 +1498,26 @@ const StaffControlCenter: React.FC = () => {
                           >
                             <ChevronLeft className="h-4 w-4" />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => setPickerView((v) => (v === 'days' ? 'years' : 'days'))}
-                            className="rounded-md px-3 py-1 text-sm font-semibold hover:bg-muted"
-                          >
-                            {pickerView === 'days' ? pickerHeaderLabel : pickerYear}
-                          </button>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setPickerView((v) => (v === 'months' ? 'days' : 'months'))}
+                              className={`rounded-md px-2.5 py-1 text-sm font-semibold transition-colors hover:bg-muted ${
+                                pickerView === 'months' ? 'bg-muted' : ''
+                              }`}
+                            >
+                              {pickerMonthLabel}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPickerView((v) => (v === 'years' ? 'days' : 'years'))}
+                              className={`rounded-md px-2.5 py-1 text-sm font-semibold transition-colors hover:bg-muted ${
+                                pickerView === 'years' ? 'bg-muted' : ''
+                              }`}
+                            >
+                              {pickerYearLabel}
+                            </button>
+                          </div>
                           <button
                             type="button"
                             onClick={() => stepPickerMonth(1)}
@@ -1488,11 +1528,11 @@ const StaffControlCenter: React.FC = () => {
                           </button>
                         </div>
 
-                        {pickerView === 'days' ? (
+                        {pickerView === 'days' && (
                           <>
                             {/* Weekday header */}
                             <div className="grid grid-cols-7 gap-1 pb-1">
-                              {(printCalendar === 'eth'
+                              {(isEthPicker
                                 ? ['እሁ', 'ሰኞ', 'ማክ', 'ረቡ', 'ሐሙ', 'ዓር', 'ቅዳ']
                                 : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
                               ).map((w) => (
@@ -1503,23 +1543,20 @@ const StaffControlCenter: React.FC = () => {
                             </div>
                             {/* Day cells */}
                             <div className="grid grid-cols-7 gap-1">
-                              {(printCalendar === 'eth' ? ethiopianMonthInfo.cells : gregorianMonthCells).map((day, idx) => {
+                              {(isEthPicker ? ethiopianMonthInfo.cells : gregorianMonthCells).map((day, idx) => {
                                 if (day === null) return <div key={`blank-${idx}`} className="h-8" />;
                                 const isSelectedDay = pickerDay === day;
-                                const isToday =
-                                  printCalendar === 'eth'
-                                    ? ethiopianToGregorian(ethiopianMonthInfo.year, ethiopianMonthInfo.month, day).toDateString() ===
-                                      new Date().toDateString()
-                                    : pickerYear === new Date().getFullYear() &&
-                                      pickerMonth === new Date().getMonth() &&
-                                      day === new Date().getDate();
+                                const isToday = isEthPicker
+                                  ? ethiopianToGregorian(ethiopianMonthInfo.year, ethiopianMonthInfo.month, day).toDateString() ===
+                                    new Date().toDateString()
+                                  : pickerYear === new Date().getFullYear() &&
+                                    pickerMonth === new Date().getMonth() &&
+                                    day === new Date().getDate();
                                 return (
                                   <button
                                     key={day}
                                     type="button"
-                                    onClick={() =>
-                                      printCalendar === 'eth' ? handlePickEthiopianDay(day) : handlePickGregorianDay(day)
-                                    }
+                                    onClick={() => (isEthPicker ? handlePickEthiopianDay(day) : handlePickGregorianDay(day))}
                                     className={`h-8 rounded-md text-sm font-medium transition-colors ${
                                       isSelectedDay
                                         ? 'bg-primary text-primary-foreground shadow-sm'
@@ -1534,25 +1571,60 @@ const StaffControlCenter: React.FC = () => {
                               })}
                             </div>
                           </>
-                        ) : (
+                        )}
+
+                        {pickerView === 'months' && (
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {(isEthPicker ? ETHIOPIAN_MONTHS : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']).map(
+                              (m, idx) => {
+                                const isSelected = isEthPicker
+                                  ? idx === ethiopianMonthInfo.month - 1
+                                  : pickerYear === currentMonth.getFullYear() && idx === currentMonth.getMonth();
+                                const isThisMonth = isEthPicker
+                                  ? ethiopianMonthInfo.year === gregorianToEthiopian(new Date()).year &&
+                                    idx === gregorianToEthiopian(new Date()).month - 1
+                                  : pickerYear === new Date().getFullYear() && idx === new Date().getMonth();
+                                return (
+                                  <button
+                                    key={`${m}-${idx}`}
+                                    type="button"
+                                    onClick={() => handlePickMonth(idx)}
+                                    className={`rounded-md py-2 text-sm font-medium transition-colors ${
+                                      isSelected
+                                        ? 'bg-primary text-primary-foreground shadow-sm'
+                                        : isThisMonth
+                                        ? 'bg-accent text-accent-foreground'
+                                        : 'text-foreground hover:bg-muted'
+                                    }`}
+                                  >
+                                    {m}
+                                  </button>
+                                );
+                              }
+                            )}
+                          </div>
+                        )}
+
+                        {pickerView === 'years' && (
                           <div className="grid max-h-56 grid-cols-3 gap-1.5 overflow-y-auto">
-                            {Array.from({ length: 21 }, (_, i) => pickerYear - 10 + i).map((y) => (
-                              <button
-                                key={y}
-                                type="button"
-                                onClick={() => {
-                                  setPickerYear(y);
-                                  setPickerView('days');
-                                }}
-                                className={`rounded-md py-2 text-sm font-medium transition-colors ${
-                                  y === pickerYear
-                                    ? 'bg-primary text-primary-foreground shadow-sm'
-                                    : 'text-foreground hover:bg-muted'
-                                }`}
-                              >
-                                {y}
-                              </button>
-                            ))}
+                            {pickerYearList.map((y) => {
+                              const isSelected = isEthPicker ? y === ethiopianMonthInfo.year : y === pickerYear;
+                              return (
+                                <button
+                                  key={y}
+                                  type="button"
+                                  onClick={() => handlePickYear(y)}
+                                  className={`rounded-md py-2 text-sm font-medium transition-colors ${
+                                    isSelected
+                                      ? 'bg-primary text-primary-foreground shadow-sm'
+                                      : 'text-foreground hover:bg-muted'
+                                  }`}
+                                >
+                                  {y}
+                                  {isEthPicker ? ' ዓ.ም.' : ''}
+                                </button>
+                              );
+                            })}
                           </div>
                         )}
 
