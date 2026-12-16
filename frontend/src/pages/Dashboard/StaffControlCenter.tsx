@@ -46,7 +46,7 @@ import attendanceService, { AttendanceData, AttendanceSummary } from '../../serv
 import staffService, { StaffMember, DepartmentStats, StaffOverview } from '../../services/staffService';
 import apiService from '../../services/apiService';
 import EthiopianTimeDisplay from '../../components/EthiopianTimeDisplay';
-import { gregorianToEthiopian } from '../../utils/ethiopianCalendar';
+import { gregorianToEthiopian, ethiopianToGregorian, ETHIOPIAN_MONTHS } from '../../utils/ethiopianCalendar';
 
 // Lazy load heavy components for better initial performance
 const TimesheetDashboard = lazy(() => import('../../components/Timesheet/TimesheetDashboard'));
@@ -141,7 +141,9 @@ const StaffControlCenter: React.FC = () => {
   // Calendar-style month/year picker
   const [showMonthPicker, setShowMonthPicker] = useState(false);
   const [pickerYear, setPickerYear] = useState(new Date().getFullYear());
-  const [pickerView, setPickerView] = useState<'months' | 'years'>('months');
+  const [pickerMonth, setPickerMonth] = useState(new Date().getMonth());
+  const [pickerDay, setPickerDay] = useState<number | null>(null);
+  const [pickerView, setPickerView] = useState<'days' | 'years'>('days');
   const monthPickerRef = useRef<HTMLDivElement>(null);
 
   // Close the month picker when clicking outside of it
@@ -847,11 +849,61 @@ const StaffControlCenter: React.FC = () => {
     const newMonth = new Date(year, month, 1);
     setCurrentMonth(newMonth);
     setPickerYear(year);
+    setPickerMonth(month);
+    setPickerView('days');
     setShowMonthPicker(false);
+    setPickerDay(null);
     fetchMonthlyAttendance(year, month);
   };
 
-  const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // Step the picker one month back/forward
+  const stepPickerMonth = (delta: number) => {
+    const d = new Date(pickerYear, pickerMonth + delta, 1);
+    setPickerYear(d.getFullYear());
+    setPickerMonth(d.getMonth());
+    setPickerDay(null);
+  };
+
+  // Gregorian day cells (leading blanks align the 1st to its weekday)
+  const gregorianMonthCells = useMemo(() => {
+    const startWeekday = new Date(pickerYear, pickerMonth, 1).getDay();
+    const daysInMonth = new Date(pickerYear, pickerMonth + 1, 0).getDate();
+    const cells: (number | null)[] = [];
+    for (let i = 0; i < startWeekday; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+    return cells;
+  }, [pickerYear, pickerMonth]);
+
+  // Ethiopian (Habesha) day cells for the Ethiopian month covering the selected Gregorian month
+  const ethiopianMonthInfo = useMemo(() => {
+    const eth = gregorianToEthiopian(new Date(pickerYear, pickerMonth, 15));
+    const firstGreg = ethiopianToGregorian(eth.year, eth.month, 1);
+    const startWeekday = firstGreg.getDay();
+    const gy = eth.year + 7;
+    const leap = (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0;
+    const daysInMonth = eth.month === 13 ? (leap ? 6 : 5) : 30;
+    const cells: (number | null)[] = [];
+    for (let i = 0; i < startWeekday; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+    return { cells, year: eth.year, month: eth.month, monthName: ETHIOPIAN_MONTHS[eth.month - 1] };
+  }, [pickerYear, pickerMonth]);
+
+  const pickerLabel = new Date(pickerYear, pickerMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const pickerHeaderLabel =
+    printCalendar === 'eth'
+      ? `${ethiopianMonthInfo.monthName} ${ethiopianMonthInfo.year} ዓ.ም.`
+      : pickerLabel;
+
+  const handlePickGregorianDay = (day: number) => {
+    setPickerDay(day);
+    jumpToMonth(pickerYear, pickerMonth);
+  };
+
+  const handlePickEthiopianDay = (day: number) => {
+    const g = ethiopianToGregorian(ethiopianMonthInfo.year, ethiopianMonthInfo.month, day);
+    setPickerDay(day);
+    jumpToMonth(g.getFullYear(), g.getMonth());
+  };
 
   const renderDepartmentCards = () => {
     return departments.map((dept) => {
@@ -1389,7 +1441,9 @@ const StaffControlCenter: React.FC = () => {
                       type="button"
                       onClick={() => {
                         setPickerYear(currentMonth.getFullYear());
-                        setPickerView('months');
+                        setPickerMonth(currentMonth.getMonth());
+                        setPickerDay(null);
+                        setPickerView('days');
                         setShowMonthPicker((v) => !v);
                       }}
                       className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-lg font-semibold transition-colors hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
@@ -1404,70 +1458,91 @@ const StaffControlCenter: React.FC = () => {
                       <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent" />
                     )}
 
-                    {/* Calendar-style month/year picker */}
+                    {/* Calendar-style date picker */}
                     {showMonthPicker && (
-                      <div className="absolute left-1/2 top-full z-50 mt-2 w-72 -translate-x-1/2 rounded-xl border border-border/60 bg-popover p-3 shadow-xl">
+                      <div className="absolute left-1/2 top-full z-50 mt-2 w-80 -translate-x-1/2 rounded-xl border border-border/60 bg-popover p-3 shadow-xl">
                         {/* Header */}
                         <div className="mb-3 flex items-center justify-between">
                           <button
                             type="button"
-                            onClick={() => setPickerYear((y) => y - 1)}
+                            onClick={() => stepPickerMonth(-1)}
                             className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                            aria-label="Previous year"
+                            aria-label="Previous month"
                           >
                             <ChevronLeft className="h-4 w-4" />
                           </button>
                           <button
                             type="button"
-                            onClick={() => setPickerView((v) => (v === 'months' ? 'years' : 'months'))}
+                            onClick={() => setPickerView((v) => (v === 'days' ? 'years' : 'days'))}
                             className="rounded-md px-3 py-1 text-sm font-semibold hover:bg-muted"
                           >
-                            {pickerYear}
+                            {pickerView === 'days' ? pickerHeaderLabel : pickerYear}
                           </button>
                           <button
                             type="button"
-                            onClick={() => setPickerYear((y) => y + 1)}
+                            onClick={() => stepPickerMonth(1)}
                             className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                            aria-label="Next year"
+                            aria-label="Next month"
                           >
                             <ChevronRight className="h-4 w-4" />
                           </button>
                         </div>
 
-                        {pickerView === 'months' ? (
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {monthsShort.map((m, idx) => {
-                              const isSelected =
-                                pickerYear === currentMonth.getFullYear() && idx === currentMonth.getMonth();
-                              const isThisMonth =
-                                pickerYear === new Date().getFullYear() && idx === new Date().getMonth();
-                              return (
-                                <button
-                                  key={m}
-                                  type="button"
-                                  onClick={() => jumpToMonth(pickerYear, idx)}
-                                  className={`rounded-md py-2 text-sm font-medium transition-colors ${
-                                    isSelected
-                                      ? 'bg-primary text-primary-foreground shadow-sm'
-                                      : isThisMonth
-                                      ? 'bg-accent text-accent-foreground'
-                                      : 'text-foreground hover:bg-muted'
-                                  }`}
-                                >
-                                  {m}
-                                </button>
-                              );
-                            })}
-                          </div>
+                        {pickerView === 'days' ? (
+                          <>
+                            {/* Weekday header */}
+                            <div className="grid grid-cols-7 gap-1 pb-1">
+                              {(printCalendar === 'eth'
+                                ? ['እሁ', 'ሰኞ', 'ማክ', 'ረቡ', 'ሐሙ', 'ዓር', 'ቅዳ']
+                                : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+                              ).map((w) => (
+                                <div key={w} className="text-center text-[10px] font-semibold uppercase text-muted-foreground">
+                                  {w}
+                                </div>
+                              ))}
+                            </div>
+                            {/* Day cells */}
+                            <div className="grid grid-cols-7 gap-1">
+                              {(printCalendar === 'eth' ? ethiopianMonthInfo.cells : gregorianMonthCells).map((day, idx) => {
+                                if (day === null) return <div key={`blank-${idx}`} className="h-8" />;
+                                const isSelectedDay = pickerDay === day;
+                                const isToday =
+                                  printCalendar === 'eth'
+                                    ? ethiopianToGregorian(ethiopianMonthInfo.year, ethiopianMonthInfo.month, day).toDateString() ===
+                                      new Date().toDateString()
+                                    : pickerYear === new Date().getFullYear() &&
+                                      pickerMonth === new Date().getMonth() &&
+                                      day === new Date().getDate();
+                                return (
+                                  <button
+                                    key={day}
+                                    type="button"
+                                    onClick={() =>
+                                      printCalendar === 'eth' ? handlePickEthiopianDay(day) : handlePickGregorianDay(day)
+                                    }
+                                    className={`h-8 rounded-md text-sm font-medium transition-colors ${
+                                      isSelectedDay
+                                        ? 'bg-primary text-primary-foreground shadow-sm'
+                                        : isToday
+                                        ? 'bg-accent text-accent-foreground'
+                                        : 'text-foreground hover:bg-muted'
+                                    }`}
+                                  >
+                                    {day}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </>
                         ) : (
                           <div className="grid max-h-56 grid-cols-3 gap-1.5 overflow-y-auto">
-                            {Array.from({ length: 21 }, (_, i) => currentMonth.getFullYear() - 10 + i).map((y) => (
+                            {Array.from({ length: 21 }, (_, i) => pickerYear - 10 + i).map((y) => (
                               <button
                                 key={y}
                                 type="button"
                                 onClick={() => {
                                   setPickerYear(y);
-                                  setPickerView('months');
+                                  setPickerView('days');
                                 }}
                                 className={`rounded-md py-2 text-sm font-medium transition-colors ${
                                   y === pickerYear
