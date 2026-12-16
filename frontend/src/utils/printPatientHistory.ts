@@ -46,6 +46,7 @@ export interface PrintPatientHistoryOptions {
     firstName?: string;
     lastName?: string;
     role?: string;
+    digitalSignature?: string | null;
   } | null;
   specialtyFilter?: string;
   allPrescriptions?: any[];
@@ -331,6 +332,12 @@ export function buildPatientHistoryHTML(options: PrintPatientHistoryOptions): st
   const printedByDoctor = currentUser?.fullName
     || (currentUser?.firstName ? `Dr. ${currentUser.firstName} ${currentUser.lastName || ''}`.trim() : null)
     || (currentUser?.name ? `Dr. ${currentUser.name}` : 'Attending Physician');
+
+  // Doctor's saved digital signature (base64 data URL), rendered above the sign-off line when present
+  const doctorSignature = currentUser?.digitalSignature || '';
+  const doctorSignatureImg = doctorSignature
+    ? `<img class="sig-img" src="${escapeHtml(doctorSignature)}" alt="Doctor Signature" />`
+    : '';
 
   // Document Title
   const documentTitle = singleRecordTitle || 'PATIENT MEDICAL HISTORY RECORD';
@@ -1260,7 +1267,13 @@ export function buildPatientHistoryHTML(options: PrintPatientHistoryOptions): st
     }
     .sig-line {
       border-bottom: 1px solid #475569;
-      height: 18px;
+      min-height: 18px;
+    }
+    .sig-img {
+      display: block;
+      max-height: 32px;
+      max-width: 170px;
+      object-fit: contain;
     }
     .stamp-box {
       border: 1px dashed #94a3b8;
@@ -1458,7 +1471,7 @@ export function buildPatientHistoryHTML(options: PrintPatientHistoryOptions): st
         <div class="sig-field">
           <span>Attending Physician:</span>
           <span class="physician-sign-name">Dr. ${escapeHtml(printedByDoctor)}</span>
-          <div class="sig-line"></div>
+          <div class="sig-line">${doctorSignatureImg}</div>
         </div>
         <div class="sig-field">
           <span>Date of Sign-off:</span>
