@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-hot-toast';
-import { Heart, Plus, Eye, Edit, Trash2, Search, FileText, XCircle, User, Calendar, Clock, Wrench, Bot, Send, Sparkles, RefreshCw, ChevronDown, ChevronUp, ChevronRight, TrendingUp, TrendingDown, Minus, AlertTriangle, ShieldAlert, Lightbulb, Activity, HeartPulse, Gauge, Waves, ArrowUpRight, ArrowDownRight, Filter, ArrowUpDown, Printer, Target, Stethoscope, Leaf, X } from 'lucide-react';
+import { Heart, Plus, Eye, Edit, Trash2, Search, FileText, XCircle, User, Calendar, Clock, Wrench, Bot, Send, Sparkles, RefreshCw, ChevronDown, ChevronUp, ChevronRight, TrendingUp, TrendingDown, Minus, AlertTriangle, ShieldAlert, Lightbulb, Activity, HeartPulse, Gauge, Waves, ArrowUpRight, ArrowDownRight, Filter, ArrowUpDown, Printer, Target, Stethoscope, Leaf, X, Loader2 } from 'lucide-react';
 import vitalSignsService from '../../services/vitalSignsService';
+import patientService, { Patient } from '../../services/patientService';
+import debounce from 'lodash/debounce';
 import PrintableEatingPlan from '../../components/PrintableEatingPlan';
 import { getBMICategory } from '../../utils/vitalSignsUtils';
 import { API_BASE_URL } from '../../config';
@@ -363,6 +365,14 @@ const BloodPressure: React.FC = () => {
     fileType: 'single' as 'single' | 'weekly' | 'monthly',
     taskId: '' // Add taskId for nurse task completion
   });
+
+  // Searchable patient picker (used on the "New Record" form)
+  const [patientQuery, setPatientQuery] = useState('');
+  const [patientResults, setPatientResults] = useState<Patient[]>([]);
+  const [patientSearching, setPatientSearching] = useState(false);
+  const [patientDropdownOpen, setPatientDropdownOpen] = useState(false);
+  const [selectedPatient, setSelectedPatient] = useState<{ id: string; name: string; mrn?: string } | null>(null);
+  const patientPickerRef = useRef<HTMLDivElement>(null);
 
   // AI state
   const [showAIChat, setShowAIChat] = useState(false);
@@ -792,6 +802,10 @@ const BloodPressure: React.FC = () => {
       fileType: 'single',
       taskId: ''
     });
+    setSelectedPatient(null);
+    setPatientQuery('');
+    setPatientResults([]);
+    setPatientDropdownOpen(false);
   };
 
   const handleEdit = (record: VitalSigns) => {
@@ -850,6 +864,8 @@ const BloodPressure: React.FC = () => {
       fileType: record.fileType,
       taskId: (record as any).taskId || ''
     });
+    const editMrn = resolveMrn(record);
+    setSelectedPatient({ id: getPatientId(record), name: getPatientName(record), mrn: editMrn !== '—' ? editMrn : undefined });
     setShowForm(true);
   };
 
@@ -892,7 +908,73 @@ const BloodPressure: React.FC = () => {
       fileType: 'single',
       taskId: task?._id || task?.id || '' // Store the task ID for completion
     });
+    const taskMrn = resolveMrn(task);
+    setSelectedPatient({
+      id: task?.patientId || task?.id || '',
+      name: task?.patientName || task?.name || '',
+      mrn: taskMrn !== '—' ? taskMrn : undefined
+    });
     setShowForm(true);
+  };
+
+  // ---- Searchable patient picker helpers ----
+  const runPatientSearch = useRef(
+    debounce(async (query: string) => {
+      if (!query.trim()) {
+        setPatientResults([]);
+        return;
+      }
+      try {
+        setPatientSearching(true);
+        const results = await patientService.searchPatients(query);
+        setPatientResults(Array.isArray(results) ? results : []);
+      } catch (err) {
+        console.error('Patient search failed:', err);
+        setPatientResults([]);
+      } finally {
+        setPatientSearching(false);
+      }
+    }, 300)
+  ).current;
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (patientPickerRef.current && !patientPickerRef.current.contains(e.target as Node)) {
+        setPatientDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handlePatientQueryChange = (value: string) => {
+    setPatientQuery(value);
+    setPatientDropdownOpen(true);
+    runPatientSearch(value);
+  };
+
+  const handleSelectPatient = (patient: Patient) => {
+    const fullName = `${patient.firstName || ''} ${patient.lastName || ''}`.trim() || 'Unknown Patient';
+    const id = (patient._id || patient.id || '') as string;
+    setSelectedPatient({ id, name: fullName, mrn: patient.patientId });
+    setFormData((prev) => ({ ...prev, patientId: id, patientName: fullName }));
+    setPatientQuery('');
+    setPatientResults([]);
+    setPatientDropdownOpen(false);
+  };
+
+  const clearSelectedPatient = () => {
+    setSelectedPatient(null);
+    setFormData((prev) => ({ ...prev, patientId: '', patientName: '' }));
+    setPatientQuery('');
+    setPatientResults([]);
+    setPatientDropdownOpen(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingRecord(null);
+    resetForm();
   };
 
   // Print functionality
@@ -1698,47 +1780,110 @@ const BloodPressure: React.FC = () => {
 
       {/* Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[60] p-2">
-          <div className="bg-primary-foreground rounded-lg p-3 w-full max-w-4xl">
-            <h2 className="text-base font-bold mb-2">
-              {editingRecord ? 'Edit Vital Signs Record' : 'New Vital Signs Record'}
-            </h2>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm">
+          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border/40 bg-primary-foreground shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border/40 bg-gradient-to-r from-rose-500/10 to-transparent px-5 py-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-500/10 text-rose-600">
+                  <HeartPulse className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold leading-tight">
+                    {editingRecord ? 'Edit Vital Signs Record' : 'New Vital Signs Record'}
+                  </h2>
+                  <p className="text-xs text-muted-foreground">Record patient blood pressure and vital signs</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closeForm}
+                className="rounded-md p-1.5 text-muted-foreground transition hover:bg-muted/40"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
             
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
               {/* Patient Information Section */}
               <div className="border-b pb-2">
-                <h3 className="text-xs font-semibold text-muted-foreground mb-1">Patient Information</h3>
-                                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-xs font-medium text-muted-foreground mb-0.5">
-                        MRN *
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.patientId}
-                        onChange={(e) => setFormData({...formData, patientId: e.target.value})}
-                        className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
-                        required
-                      />
+                <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <User className="h-3.5 w-3.5" /> Patient Information
+                </h3>
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">Patient *</label>
+                <div className="relative" ref={patientPickerRef}>
+                  {selectedPatient ? (
+                    <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-600">
+                          <User className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-foreground">{selectedPatient.name}</p>
+                          <p className="truncate text-xs text-muted-foreground">MRN: {selectedPatient.mrn || '—'}</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={clearSelectedPatient}
+                        className="shrink-0 text-xs font-semibold text-emerald-700 hover:underline"
+                      >
+                        Change
+                      </button>
                     </div>
-                    <div>
-                      <label className="block text-xs font-medium text-muted-foreground mb-0.5">
-                        Patient Name *
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.patientName}
-                        onChange={(e) => setFormData({...formData, patientName: e.target.value})}
-                        className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
-                        required
-                      />
-                    </div>
-                  </div>
+                  ) : (
+                    <>
+                      <div className="relative">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="text"
+                          value={patientQuery}
+                          onChange={(e) => handlePatientQueryChange(e.target.value)}
+                          onFocus={() => patientQuery.trim() && setPatientDropdownOpen(true)}
+                          placeholder="Search patient by name, MRN, or phone..."
+                          autoComplete="off"
+                          className="w-full rounded-lg border border-border/50 bg-background py-2 pl-9 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60"
+                        />
+                        {patientSearching && (
+                          <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+                        )}
+                      </div>
+                      {patientDropdownOpen && (
+                        <div className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-border bg-background shadow-xl">
+                          {patientResults.length === 0 ? (
+                            <div className="px-3 py-3 text-center text-xs text-muted-foreground">
+                              {patientQuery.trim() ? `No patients found for "${patientQuery}"` : 'Type to search patients...'}
+                            </div>
+                          ) : (
+                            patientResults.map((p) => (
+                              <button
+                                key={p._id || p.id}
+                                type="button"
+                                onClick={() => handleSelectPatient(p)}
+                                className="flex w-full items-center justify-between gap-2 border-b border-border/40 px-3 py-2 text-left transition last:border-b-0 hover:bg-muted/40"
+                              >
+                                <span className="min-w-0">
+                                  <span className="block truncate text-sm font-medium text-foreground">
+                                    {`${p.firstName || ''} ${p.lastName || ''}`.trim() || 'Unknown'}
+                                  </span>
+                                  <span className="block truncate text-xs text-muted-foreground">
+                                    MRN: {p.patientId || '—'}{(p.contactNumber || p.phone) ? ` • ${p.contactNumber || p.phone}` : ''}
+                                  </span>
+                                </span>
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
               </div>
 
               {/* Blood Pressure Section */}
               <div className="border-b pb-2">
-                <h3 className="text-xs font-semibold text-muted-foreground mb-1">Blood Pressure (Required)</h3>
+                <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Blood Pressure (Required)</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-xs font-medium text-muted-foreground mb-0.5">
@@ -1748,7 +1893,7 @@ const BloodPressure: React.FC = () => {
                       type="number"
                       value={formData.systolic}
                       onChange={(e) => setFormData({...formData, systolic: e.target.value})}
-                      className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                      className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                       required
                     />
                   </div>
@@ -1760,7 +1905,7 @@ const BloodPressure: React.FC = () => {
                       type="number"
                       value={formData.diastolic}
                       onChange={(e) => setFormData({...formData, diastolic: e.target.value})}
-                      className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                      className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                       required
                     />
                   </div>
@@ -1769,7 +1914,7 @@ const BloodPressure: React.FC = () => {
 
               {/* Additional Vital Signs - Optional */}
               <div className="border-b pb-2">
-                <h3 className="text-xs font-semibold text-muted-foreground mb-1">Additional Vital Signs (Optional)</h3>
+                <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Additional Vital Signs (Optional)</h3>
                 
                 {/* Cardiovascular */}
                 <div className="mb-2">
@@ -1783,7 +1928,7 @@ const BloodPressure: React.FC = () => {
                         type="number"
                         value={formData.pulse}
                         onChange={(e) => setFormData({...formData, pulse: e.target.value})}
-                        className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                        className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                         placeholder="e.g., 72"
                       />
                     </div>
@@ -1795,7 +1940,7 @@ const BloodPressure: React.FC = () => {
                         type="number"
                         value={formData.spo2}
                         onChange={(e) => setFormData({...formData, spo2: e.target.value})}
-                        className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                        className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                         placeholder="e.g., 98"
                         min="0"
                         max="100"
@@ -1816,7 +1961,7 @@ const BloodPressure: React.FC = () => {
                         type="number"
                         value={formData.temperature}
                         onChange={(e) => setFormData({...formData, temperature: e.target.value})}
-                        className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                        className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                         placeholder="e.g., 36.8"
                         step="0.1"
                       />
@@ -1829,7 +1974,7 @@ const BloodPressure: React.FC = () => {
                         type="number"
                         value={formData.respiratoryRate}
                         onChange={(e) => setFormData({...formData, respiratoryRate: e.target.value})}
-                        className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                        className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                         placeholder="e.g., 16"
                       />
                     </div>
@@ -1848,7 +1993,7 @@ const BloodPressure: React.FC = () => {
                         type="number"
                         value={formData.bloodSugar}
                         onChange={(e) => setFormData({...formData, bloodSugar: e.target.value})}
-                        className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                        className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                         placeholder="e.g., 100 (optional)"
                         step="0.1"
                         min="0"
@@ -1869,7 +2014,7 @@ const BloodPressure: React.FC = () => {
                         type="number"
                         value={formData.weight}
                         onChange={(e) => setFormData({...formData, weight: e.target.value})}
-                        className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                        className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                         placeholder="e.g., 70"
                         step="0.1"
                       />
@@ -1882,7 +2027,7 @@ const BloodPressure: React.FC = () => {
                         type="number"
                         value={formData.height}
                         onChange={(e) => setFormData({...formData, height: e.target.value})}
-                        className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                        className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                         placeholder="e.g., 170"
                         step="0.1"
                       />
@@ -1895,7 +2040,7 @@ const BloodPressure: React.FC = () => {
                         type="text"
                         value={formData.bmi}
                         onChange={(e) => setFormData({...formData, bmi: e.target.value})}
-                        className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 bg-muted/10 text-xs"
+                        className="w-full px-3 py-2 border border-border/50 rounded-lg bg-muted/10 focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                         placeholder="Auto-calculated with category"
                         readOnly
                       />
@@ -1906,7 +2051,7 @@ const BloodPressure: React.FC = () => {
 
               {/* Additional Settings */}
               <div className="border-b pb-2">
-                <h3 className="text-xs font-semibold text-muted-foreground mb-1">Additional Settings</h3>
+                <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Additional Settings</h3>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label className="block text-xs font-medium text-muted-foreground mb-0.5">
@@ -1915,7 +2060,7 @@ const BloodPressure: React.FC = () => {
                     <select
                       value={formData.position}
                       onChange={(e) => setFormData({...formData, position: e.target.value})}
-                      className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                      className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                     >
                       <option value="sitting">Sitting</option>
                       <option value="standing">Standing</option>
@@ -1929,7 +2074,7 @@ const BloodPressure: React.FC = () => {
                     <select
                       value={formData.arm}
                       onChange={(e) => setFormData({...formData, arm: e.target.value})}
-                      className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                      className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                     >
                       <option value="left">Left</option>
                       <option value="right">Right</option>
@@ -1942,7 +2087,7 @@ const BloodPressure: React.FC = () => {
                     <select
                       value={formData.fileType}
                       onChange={(e) => setFormData({...formData, fileType: e.target.value as 'single' | 'weekly' | 'monthly'})}
-                      className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                      className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                     >
                       <option value="single">Single Record</option>
                       <option value="weekly">Weekly File</option>
@@ -1960,28 +2105,26 @@ const BloodPressure: React.FC = () => {
                 <textarea
                   value={formData.notes}
                   onChange={(e) => setFormData({...formData, notes: e.target.value})}
-                  className="w-full px-2 py-1 border border-border/40 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 text-xs"
+                  className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-rose-500/60 text-sm transition"
                   rows={2}
                   placeholder="Enter any additional notes or observations..."
                 />
               </div>
 
+              </div>
+
               {/* Form Actions */}
-              <div className="flex justify-end space-x-2 pt-3 border-t">
+              <div className="flex justify-end gap-2 border-t border-border/40 bg-muted/5 px-5 py-3">
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowForm(false);
-                    setEditingRecord(null);
-                    resetForm();
-                  }}
-                  className="px-3 py-1 text-muted-foreground border border-border/40 rounded-md hover:bg-muted/10 font-medium text-xs"
+                  onClick={closeForm}
+                  className="rounded-lg border border-border/50 px-4 py-2 text-xs font-semibold text-muted-foreground transition hover:bg-muted/10"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-3 py-1 bg-destructive text-primary-foreground rounded-md hover:bg-destructive font-medium text-xs"
+                  className="rounded-lg bg-destructive px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition hover:opacity-90"
                 >
                   {editingRecord ? 'Update Record' : 'Save Record'}
                 </button>
