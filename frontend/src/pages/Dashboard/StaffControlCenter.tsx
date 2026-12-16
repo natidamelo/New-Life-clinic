@@ -134,6 +134,9 @@ const StaffControlCenter: React.FC = () => {
   
   // State for month navigation
   const [currentMonth, setCurrentMonth] = useState(new Date());
+
+  // Calendar used for the printable monthly attendance report
+  const [printCalendar, setPrintCalendar] = useState<'greg' | 'eth'>('greg');
   
   // State for monthly attendance data cache
   const [monthlyAttendanceCache, setMonthlyAttendanceCache] = useState<{
@@ -446,22 +449,21 @@ const StaffControlCenter: React.FC = () => {
     const esc = (v: any) => String(v ?? '').replace(/[&<>"']/g, c =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
 
-    // Day header cells for both calendars (Gregorian / Habesha)
+    // Day header cells. Habesha mode shows the Gregorian day AND the Ethiopian day per column.
     const buildDayHead = (useEth: boolean) => {
       let out = '';
       for (let d = 1; d <= daysInMonth; d++) {
         const date = new Date(year, month, d);
         const isSunday = date.getDay() === 0;
-        let top = date.toLocaleDateString('en-US', { weekday: 'narrow' });
-        let bottom = String(d);
+        const wd = date.toLocaleDateString('en-US', { weekday: 'narrow' });
+        let ethCell = '';
         if (useEth) {
           const eth = gregorianToEthiopian(date);
           const prev = d > 1 ? gregorianToEthiopian(new Date(year, month, d - 1)) : null;
-          // mark the Ethiopian month boundary using a 3-letter month label
-          if (!prev || prev.month !== eth.month) top = eth.monthName.slice(0, 3);
-          bottom = String(eth.day);
+          const showMonth = !prev || prev.month !== eth.month;
+          ethCell = `<span class="en">${showMonth ? eth.monthName.slice(0, 3) + ' ' : ''}${eth.day}</span>`;
         }
-        out += `<th class="day ${isSunday ? 'sun' : ''}"><span class="wd">${top}</span><span class="dn">${bottom}</span></th>`;
+        out += `<th class="day ${isSunday ? 'sun' : ''}"><span class="wd">${wd}</span><span class="dn">${d}</span>${ethCell}</th>`;
       }
       return out;
     };
@@ -471,6 +473,8 @@ const StaffControlCenter: React.FC = () => {
     const ethRangeLabel = ethFirstDay.month === ethLastDay.month
       ? `${ethFirstDay.monthName} ${ethFirstDay.year} ዓ.ም.`
       : `${ethFirstDay.monthName} – ${ethLastDay.monthName} ${ethLastDay.year} ዓ.ም.`;
+    const showEth = printCalendar === 'eth';
+    const groupLabel = showEth ? `${monthLabel} &nbsp;·&nbsp; ${ethRangeLabel}` : monthLabel;
 
     let rows = '';
     filtered.forEach((staff, idx) => {
@@ -535,6 +539,7 @@ const StaffControlCenter: React.FC = () => {
   thead th.day { padding: 0; }
   thead th .wd { display: block; font-size: 5.5px; color: #64748b; font-weight: 600; }
   thead th .dn { display: block; font-size: 8px; font-weight: 800; color: #0f172a; }
+  thead th .en { display: block; font-size: 5px; font-weight: 700; color: #1d4ed8; line-height: 1.1; white-space: nowrap; }
   thead th.sun { background: #eef2f6; }
   thead th.sun .dn { color: #94a3b8; }
   tbody td { font-size: 7px; font-weight: 700; }
@@ -554,30 +559,24 @@ const StaffControlCenter: React.FC = () => {
   .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; font-size: 7px; color: #334155; align-items: center; }
   .legend span.box { display: inline-block; width: 11px; height: 11px; border: .5px solid #94a3b8; margin-right: 3px; vertical-align: -1px; text-align: center; font-size: 6.5px; font-weight: 700; line-height: 11px; }
   .foot { margin-top: 4px; border-top: .5px solid #cbd5e1; padding-top: 2px; display: flex; justify-content: space-between; font-size: 6.5px; color: #64748b; }
-  .calbar { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; font-size: 9px; }
-  .calbar-lbl { color: #475569; font-weight: 600; }
-  .calbtn { font: inherit; font-size: 9px; padding: 2px 9px; border: .5px solid #94a3b8; background: #fff; border-radius: 11px; cursor: pointer; color: #334155; }
-  .calbtn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-  .calbtn.print { margin-left: auto; background: #15803d; color: #fff; border-color: #15803d; }
+
+
+
+
+
   thead th.grp { background: #dbeafe; color: #1e3a8a; font-size: 8px; font-weight: 800; letter-spacing: .3px; }
-  @media print { .no-print { display: none !important; } }
+  thead th.sun .en { color: #94a3b8; }
 </style>
 </head>
 <body>
-  <div class="calbar no-print">
-    <span class="calbar-lbl">Calendar:</span>
-    <button type="button" class="calbtn active" id="calGreg" onclick="__setCal('greg')">Gregorian</button>
-    <button type="button" class="calbtn" id="calEth" onclick="__setCal('eth')">Habesha (ዓ.ም.)</button>
-    <button type="button" class="calbtn print" onclick="window.print()">🖨 Print</button>
-  </div>
   <div class="head">
     <div>
       <div class="clinic">${esc(clinicName)}</div>
       <div class="sub">Staff Attendance Report &nbsp;·&nbsp; ${esc(deptLabel)}</div>
     </div>
     <div class="meta">
-      <div class="title" id="repTitle">Monthly Attendance — ${esc(monthLabel)}</div>
-      <div>Staff: ${totalStaff} &nbsp;·&nbsp; Generated: ${now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })} ${now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} &nbsp;·&nbsp; <span id="calRange">${esc(ethRangeLabel)}</span></div>
+      <div class="title">Monthly Attendance — ${esc(monthLabel)}${showEth ? ' &nbsp;·&nbsp; ' + esc(ethRangeLabel) : ''}</div>
+      <div>Staff: ${totalStaff} &nbsp;·&nbsp; Generated: ${now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })} ${now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>
     </div>
   </div>
 
@@ -596,11 +595,11 @@ const StaffControlCenter: React.FC = () => {
         <th rowspan="2" style="text-align:left;padding-left:3px">Staff Name</th>
         <th rowspan="2">Role</th>
         <th rowspan="2">Department</th>
-        <th id="grpLabel" colspan="${daysInMonth}" class="grp">${monthLabel}</th>
+        <th colspan="${daysInMonth}" class="grp">${groupLabel}</th>
         <th rowspan="2">P</th><th rowspan="2">A</th><th rowspan="2">L</th><th rowspan="2">OT</th><th rowspan="2">Rate</th>
       </tr>
-      <tr id="dayHead">
-        ${buildDayHead(false)}
+      <tr>
+        ${buildDayHead(showEth)}
       </tr>
     </thead>
     <tbody>
@@ -616,36 +615,13 @@ const StaffControlCenter: React.FC = () => {
     <span><span class="box" style="background:#f1f5f9;color:#94a3b8">–</span>Sunday</span>
     <span><span class="box" style="background:#f8fafc;color:#cbd5e1">·</span>No Data</span>
     <span style="color:#94a3b8">Blank cell = future date</span>
+    ${showEth ? '<span style="color:#1d4ed8;font-weight:700">Blue number = Ethiopian (Habesha) day</span>' : ''}
   </div>
 
   <div class="foot">
     <span>P = Present days · A = Absent days · L = Late days · OT = Overtime days · Rate = Attendance % (Present ÷ working days with data)</span>
     <span>${esc(clinicName)} — Confidential</span>
   </div>
-
-  <script>
-    (function () {
-      var heads = {
-        greg: ${JSON.stringify(buildDayHead(false))},
-        eth: ${JSON.stringify(buildDayHead(true))}
-      };
-      var labels = {
-        greg: ${JSON.stringify(monthLabel)},
-        eth: ${JSON.stringify(ethRangeLabel)}
-      };
-      var titles = {
-        greg: ${JSON.stringify('Monthly Attendance — ' + monthLabel)},
-        eth: ${JSON.stringify('Monthly Attendance — ' + ethRangeLabel)}
-      };
-      window.__setCal = function (m) {
-        document.getElementById('dayHead').innerHTML = heads[m];
-        document.getElementById('grpLabel').textContent = labels[m];
-        document.getElementById('repTitle').textContent = titles[m];
-        document.getElementById('calGreg').className = 'calbtn' + (m === 'greg' ? ' active' : '');
-        document.getElementById('calEth').className = 'calbtn' + (m === 'eth' ? ' active' : '');
-      };
-    })();
-  </script>
 </body>
 </html>`;
 
@@ -1375,14 +1351,38 @@ const StaffControlCenter: React.FC = () => {
                 >
                   ← Previous
                 </Button>
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-primary" />
-                  <span className="text-lg font-semibold">
-                    {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-                  </span>
-                  {isLoadingMonthlyData && (
-                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent ml-2" />
-                  )}
+                <div className="flex flex-col items-center gap-2">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-primary" />
+                    <span className="text-lg font-semibold">
+                      {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                    </span>
+                    {isLoadingMonthlyData && (
+                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent ml-2" />
+                    )}
+                  </div>
+                  {/* Calendar toggle for the printable monthly report */}
+                  <div className="inline-flex items-center gap-1 rounded-lg border border-border/60 bg-muted/30 p-0.5">
+                    <span className="px-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Print</span>
+                    <button
+                      type="button"
+                      onClick={() => setPrintCalendar('greg')}
+                      className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                        printCalendar === 'greg' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      Gregorian
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPrintCalendar('eth')}
+                      className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                        printCalendar === 'eth' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      ዓ.ም. Habesha
+                    </button>
+                  </div>
                 </div>
                 <Button 
                   variant="ghost" 
