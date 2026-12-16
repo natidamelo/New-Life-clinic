@@ -1,15 +1,47 @@
 import api from './api';
 
+export type PackageCategory =
+  | 'General'
+  | 'Chronic Care'
+  | 'Maternity'
+  | 'Wellness'
+  | 'Executive'
+  | 'Pediatric'
+  | 'Surgical'
+  | 'Other';
+
+export interface CatalogServiceRef {
+  serviceId?: string;
+  name: string;
+  category?: string;
+  type?: string;
+  price?: number;
+}
+
 export interface HealthPackage {
   _id?: string;
   id?: string;
   name: string;
   description?: string;
+  category?: PackageCategory;
+  tags?: string[];
   total_visits: number;
   validity_days: number;
   price: number;
   services: string[];
+  catalog_services?: CatalogServiceRef[];
+  family_shared?: boolean;
+  max_members?: number;
   is_active?: boolean;
+}
+
+export interface PackageMember {
+  _id?: string;
+  patientId?: string | { _id?: string; firstName?: string; lastName?: string; patientId?: string };
+  name: string;
+  mrn?: string;
+  relationship?: string;
+  visits_used: number;
 }
 
 export interface PatientPackage {
@@ -22,10 +54,20 @@ export interface PatientPackage {
   total_visits: number;
   visits_used: number;
   visits_remaining: number;
-  status: 'active' | 'completed' | 'expired' | 'cancelled';
+  status: 'active' | 'completed' | 'expired' | 'cancelled' | 'frozen';
   payment_status: 'paid' | 'partial' | 'pending';
   amount_paid: number;
   balance_due: number;
+  family_shared?: boolean;
+  members?: PackageMember[];
+  frozen?: boolean;
+  frozen_at?: string;
+  frozen_days?: number;
+  renewal_count?: number;
+  last_renewed_at?: string;
+  cancelled_at?: string;
+  cancellation_reason?: string;
+  refund_amount?: number;
 }
 
 export interface PackageVisit {
@@ -33,6 +75,8 @@ export interface PackageVisit {
   id?: string;
   patient_package_id: string;
   patient_id: string;
+  member_patient_id?: string;
+  member_name?: string;
   visit_date: string;
   visit_number: number;
   attended_by: any;
@@ -75,6 +119,53 @@ export interface VitalsTrendPoint {
   sugar_random: number | null;
   weight: number | null;
   bmi: number | null;
+}
+
+export interface PackageFollowUp {
+  patient_package_id: string;
+  patient_id: string;
+  patientName: string;
+  mrn?: string;
+  contactNumber?: string;
+  packageName: string;
+  next_visit_due_date: string;
+  next_visit_notes?: string;
+  visit_number?: number;
+  visits_remaining?: number;
+  frozen?: boolean;
+  daysUntil: number;
+  isOverdue: boolean;
+  isDueToday: boolean;
+}
+
+export interface PackageAnalytics {
+  revenue: {
+    totalCollected: number;
+    totalOutstanding: number;
+    totalSubscriptions: number;
+  };
+  visits: {
+    allocated: number;
+    consumed: number;
+    utilizationRate: number;
+  };
+  statusCounts: {
+    active: number;
+    completed: number;
+    expired: number;
+    cancelled: number;
+    frozen: number;
+  };
+  expiringSoon: number;
+  topPackages: Array<{
+    _id: string;
+    name: string;
+    subscribers: number;
+    visitsConsumed: number;
+    collected: number;
+  }>;
+  monthlyVisits: Array<{ label: string; visits: number }>;
+  monthlyRevenue: Array<{ label: string; invoiced: number; collected: number }>;
 }
 
 const healthPackageService = {
@@ -131,9 +222,56 @@ const healthPackageService = {
     return response.data.data;
   },
 
+  // Lifecycle: renew / freeze / cancel / transfer
+  renewPackage: async (id: string, payload: { extra_visits?: number; extra_validity_days?: number; renewal_fee?: number; amount_paid?: number; note?: string }): Promise<PatientPackage> => {
+    const response = await api.post<{ success: boolean; message: string; data: PatientPackage }>(`/api/patient-packages/${id}/renew`, payload);
+    return response.data.data;
+  },
+
+  freezePackage: async (id: string): Promise<PatientPackage> => {
+    const response = await api.post<{ success: boolean; message: string; data: PatientPackage }>(`/api/patient-packages/${id}/freeze`);
+    return response.data.data;
+  },
+
+  unfreezePackage: async (id: string): Promise<PatientPackage> => {
+    const response = await api.post<{ success: boolean; message: string; data: PatientPackage }>(`/api/patient-packages/${id}/unfreeze`);
+    return response.data.data;
+  },
+
+  cancelPackage: async (id: string, payload: { reason?: string; refund_amount?: number }): Promise<PatientPackage> => {
+    const response = await api.post<{ success: boolean; message: string; data: PatientPackage }>(`/api/patient-packages/${id}/cancel`, payload);
+    return response.data.data;
+  },
+
+  transferPackage: async (id: string, payload: { new_patient_id: string; note?: string }): Promise<any> => {
+    const response = await api.post<{ success: boolean; message: string; data: any }>(`/api/patient-packages/${id}/transfer`, payload);
+    return response.data;
+  },
+
+  // Family members
+  addMember: async (id: string, payload: { patient_id: string; relationship?: string }): Promise<PatientPackage> => {
+    const response = await api.post<{ success: boolean; message: string; data: PatientPackage }>(`/api/patient-packages/${id}/members`, payload);
+    return response.data.data;
+  },
+
+  removeMember: async (id: string, memberId: string): Promise<PatientPackage> => {
+    const response = await api.delete<{ success: boolean; message: string; data: PatientPackage }>(`/api/patient-packages/${id}/members/${memberId}`);
+    return response.data.data;
+  },
+
   // Reports
   getPackageUtilizationReport: async (): Promise<PackageUtilization[]> => {
     const response = await api.get<{ success: boolean; data: PackageUtilization[] }>('/api/reports/packages/utilization');
+    return response.data.data;
+  },
+
+  getPackageFollowUps: async (): Promise<PackageFollowUp[]> => {
+    const response = await api.get<{ success: boolean; data: PackageFollowUp[] }>('/api/reports/packages/follow-ups');
+    return response.data.data;
+  },
+
+  getPackageAnalytics: async (): Promise<PackageAnalytics> => {
+    const response = await api.get<{ success: boolean; data: PackageAnalytics }>('/api/reports/packages/analytics');
     return response.data.data;
   },
 

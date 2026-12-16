@@ -19,6 +19,15 @@ const packageVisitSchema = new mongoose.Schema({
     required: true,
     index: true
   },
+  // Family / shared packages: which covered member attended this visit
+  member_patient_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Patient'
+  },
+  member_name: {
+    type: String,
+    trim: true
+  },
   visit_date: {
     type: Date,
     default: Date.now,

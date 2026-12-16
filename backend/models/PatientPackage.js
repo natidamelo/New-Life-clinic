@@ -44,7 +44,7 @@ const patientPackageSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['active', 'completed', 'expired', 'cancelled'],
+    enum: ['active', 'completed', 'expired', 'cancelled', 'frozen'],
     default: 'active',
     index: true,
     required: true
@@ -63,6 +63,44 @@ const patientPackageSchema = new mongoose.Schema({
   balance_due: {
     type: Number,
     required: true
+  },
+  // Family / shared package: additional covered members
+  family_shared: {
+    type: Boolean,
+    default: false
+  },
+  members: [{
+    patientId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Patient'
+    },
+    name: { type: String, trim: true },
+    mrn: { type: String, trim: true },
+    relationship: { type: String, trim: true },
+    visits_used: { type: Number, default: 0 }
+  }],
+  // Freeze / hold
+  frozen: {
+    type: Boolean,
+    default: false
+  },
+  frozen_at: Date,
+  frozen_days: {
+    type: Number,
+    default: 0
+  },
+  // Renewal / extension history
+  renewal_count: {
+    type: Number,
+    default: 0
+  },
+  last_renewed_at: Date,
+  // Cancellation / refund
+  cancelled_at: Date,
+  cancellation_reason: String,
+  refund_amount: {
+    type: Number,
+    default: 0
   }
 }, {
   timestamps: true

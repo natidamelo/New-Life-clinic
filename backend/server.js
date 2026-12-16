@@ -19,6 +19,7 @@ const scheduledOvertimeJob = require('./services/scheduledOvertimeJob');
 const telegramService = require('./services/telegramService');
 const dailyRevenueService = require('./services/dailyRevenueService');
 const packageExpiryService = require('./services/packageExpiryService');
+const packageFollowupService = require('./services/packageFollowupService');
 const autoInventoryDeductionMonitor = require('./services/autoInventoryDeductionMonitor');
 const patientStatusSyncService = require('./services/patientStatusSyncService');
 const { bootstrapSuperAdmin } = require('./services/superAdminBootstrapService');
@@ -217,6 +218,11 @@ const startServices = async (dbConnected) => {
     await packageExpiryService.start();
     console.log('✅ Package expiry service started successfully');
 
+    // Start package follow-up reminder service
+    console.log('📆 Starting package follow-up reminder service...');
+    await packageFollowupService.start();
+    console.log('✅ Package follow-up service started successfully');
+
     // Start attendance monitoring
     console.log('🔄 Starting attendance monitoring...');
     attendanceMonitor.startMonitoring();
@@ -285,6 +291,9 @@ const gracefulShutdown = async (signal) => {
 
     console.log('🛑 Stopping package expiry service...');
     packageExpiryService.stop();
+
+    console.log('🛑 Stopping package follow-up service...');
+    packageFollowupService.stop();
 
     console.log('🛑 Stopping scheduled overtime job...');
     scheduledOvertimeJob.stop();
