@@ -18,6 +18,7 @@ import {
   BarChart3,
   Building2,
   Download,
+  Printer,
   CheckCircle,
   XCircle,
   AlertTriangle,
@@ -37,6 +38,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '../../components/ui/avatar';
 import { useToast } from '../../components/ui/use-toast';
 import { useAuth } from '../../context/AuthContext';
+import { useClinic } from '../../context/ClinicContext';
 import attendanceService, { AttendanceData, AttendanceSummary } from '../../services/attendanceService';
 import staffService, { StaffMember, DepartmentStats, StaffOverview } from '../../services/staffService';
 import apiService from '../../services/apiService';
@@ -115,6 +117,7 @@ const StaffControlCenter: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
+  const { clinic } = useClinic();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [departments, setDepartments] = useState<DepartmentStats[]>([]);
@@ -416,6 +419,187 @@ const StaffControlCenter: React.FC = () => {
     URL.revokeObjectURL(url);
     
     toast({ title: "Export Complete", description: "Attendance data exported as CSV successfully." });
+  };
+
+  // Print attendance — full month (all days + detailed daily codes & summary) on ONE landscape page
+  const handlePrintAttendance = () => {
+    const filtered = (attendanceData || []).filter(
+      staff => attendanceDeptFilter === 'all' || staff.department === attendanceDeptFilter
+    );
+
+    if (!filtered.length) {
+      toast({ title: "No Data", description: "No attendance data available to print.", variant: "destructive" });
+      return;
+    }
+
+    const year = currentMonth.getFullYear();
+    const month = currentMonth.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const monthLabel = currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const clinicName = clinic?.fullName || clinic?.name || 'New Life Medium Clinic PLC';
+    const deptLabel = attendanceDeptFilter === 'all' ? 'All Departments' : attendanceDeptFilter;
+    const now = new Date();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const esc = (v: any) => String(v ?? '').replace(/[&<>"']/g, c =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
+
+    // Header row: weekday letter + day number for every day of the month
+    let headCells = '';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(year, month, d);
+      const isSunday = date.getDay() === 0;
+      headCells += `<th class="day ${isSunday ? 'sun' : ''}"><span class="wd">${date.toLocaleDateString('en-US', { weekday: 'narrow' })}</span><span class="dn">${d}</span></th>`;
+    }
+
+    let rows = '';
+    filtered.forEach((staff, idx) => {
+      const monthAtt = calculateMonthAttendance(staff);
+      const rate = monthAtt.total > 0 ? Math.round((monthAtt.present / monthAtt.total) * 100) : 0;
+
+      let late = 0, overtime = 0;
+      let cells = '';
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(year, month, d);
+        const isSunday = date.getDay() === 0;
+        const isFuture = date > today;
+        const status = getAttendanceStatus(staff, date);
+
+        let code = '', cls = '';
+        if (isSunday) { code = '–'; cls = 'sun'; }
+        else if (isFuture) { code = ''; cls = 'future'; }
+        else if (status === 'present') { code = 'P'; cls = 'present'; }
+        else if (status === 'late') { code = 'L'; cls = 'late'; late++; }
+        else if (status === 'overtime-complete' || status === 'overtime-checkin') { code = 'OT'; cls = 'ot'; overtime++; }
+        else if (status === 'absent') { code = 'A'; cls = 'absent'; }
+        else { code = '·'; cls = 'nodata'; }
+
+        cells += `<td class="day ${cls}">${code}</td>`;
+      }
+
+      rows += `<tr>
+        <td class="idx">${idx + 1}</td>
+        <td class="name">${esc(staff.userName)}</td>
+        <td class="role">${esc(staff.userRole)}</td>
+        <td class="dept">${esc(staff.department || 'General')}</td>
+        ${cells}
+        <td class="num">${monthAtt.present}</td>
+        <td class="num">${monthAtt.absent}</td>
+        <td class="num">${late}</td>
+        <td class="num">${overtime}</td>
+        <td class="num rate ${rate >= 85 ? 'good' : rate >= 70 ? 'warn' : 'bad'}">${rate}%</td>
+      </tr>`;
+    });
+
+    const totalStaff = filtered.length;
+
+    const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Attendance_${monthLabel.replace(' ', '_')}</title>
+<style>
+  @page { size: A4 landscape; margin: 6mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; font-size: 7.5px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid #0f172a; padding-bottom: 3px; margin-bottom: 4px; }
+  .head .clinic { font-size: 13px; font-weight: 800; letter-spacing: .2px; }
+  .head .sub { font-size: 8px; color: #475569; margin-top: 1px; }
+  .head .title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: #1d4ed8; }
+  .head .meta { text-align: right; font-size: 7.5px; color: #475569; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: .5px solid #94a3b8; text-align: center; padding: 1px 1px; height: 15px; line-height: 1; overflow: hidden; }
+  thead th { background: #e2e8f0; font-size: 6.5px; font-weight: 700; color: #334155; }
+  thead th.day { padding: 0; }
+  thead th .wd { display: block; font-size: 5.5px; color: #64748b; font-weight: 600; }
+  thead th .dn { display: block; font-size: 8px; font-weight: 800; color: #0f172a; }
+  thead th.sun { background: #eef2f6; }
+  thead th.sun .dn { color: #94a3b8; }
+  tbody td { font-size: 7px; font-weight: 700; }
+  td.name { text-align: left; padding-left: 3px; font-weight: 600; white-space: nowrap; }
+  td.role, td.dept { text-transform: capitalize; font-weight: 500; font-size: 6.5px; white-space: nowrap; }
+  td.idx { color: #64748b; font-weight: 500; font-size: 6.5px; }
+  td.day.sun { background: #f1f5f9; color: #b6c2cf; font-weight: 400; }
+  td.day.future { background: #fafafa; }
+  td.day.present { background: #dcfce7; color: #15803d; }
+  td.day.late { background: #fef3c7; color: #b45309; }
+  td.day.ot { background: #ede9fe; color: #6d28d9; font-size: 6px; }
+  td.day.absent { background: #fee2e2; color: #dc2626; }
+  td.day.nodata { background: #f8fafc; color: #cbd5e1; font-weight: 400; }
+  td.num { font-weight: 700; }
+  td.rate.good { color: #15803d; } td.rate.warn { color: #b45309; } td.rate.bad { color: #dc2626; }
+  tfoot td { background: #f1f5f9; font-weight: 800; font-size: 7px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; font-size: 7px; color: #334155; align-items: center; }
+  .legend span.box { display: inline-block; width: 11px; height: 11px; border: .5px solid #94a3b8; margin-right: 3px; vertical-align: -1px; text-align: center; font-size: 6.5px; font-weight: 700; line-height: 11px; }
+  .foot { margin-top: 4px; border-top: .5px solid #cbd5e1; padding-top: 2px; display: flex; justify-content: space-between; font-size: 6.5px; color: #64748b; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="clinic">${esc(clinicName)}</div>
+      <div class="sub">Staff Attendance Report &nbsp;·&nbsp; ${esc(deptLabel)}</div>
+    </div>
+    <div class="meta">
+      <div class="title">Monthly Attendance — ${esc(monthLabel)}</div>
+      <div>Staff: ${totalStaff} &nbsp;·&nbsp; Generated: ${now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })} ${now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>
+    </div>
+  </div>
+
+  <table>
+    <colgroup>
+      <col style="width:16px" />
+      <col style="width:118px" />
+      <col style="width:56px" />
+      <col style="width:62px" />
+      ${Array.from({ length: daysInMonth }, () => '<col />').join('')}
+      <col style="width:26px" /><col style="width:26px" /><col style="width:24px" /><col style="width:24px" /><col style="width:34px" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th style="text-align:left;padding-left:3px">Staff Name</th>
+        <th>Role</th>
+        <th>Department</th>
+        ${headCells}
+        <th>P</th><th>A</th><th>L</th><th>OT</th><th>Rate</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows}
+    </tbody>
+  </table>
+
+  <div class="legend">
+    <span><span class="box" style="background:#dcfce7;color:#15803d">P</span>Present</span>
+    <span><span class="box" style="background:#fee2e2;color:#dc2626">A</span>Absent</span>
+    <span><span class="box" style="background:#fef3c7;color:#b45309">L</span>Late</span>
+    <span><span class="box" style="background:#ede9fe;color:#6d28d9">OT</span>Overtime</span>
+    <span><span class="box" style="background:#f1f5f9;color:#94a3b8">–</span>Sunday</span>
+    <span><span class="box" style="background:#f8fafc;color:#cbd5e1">·</span>No Data</span>
+    <span style="color:#94a3b8">Blank cell = future date</span>
+  </div>
+
+  <div class="foot">
+    <span>P = Present days · A = Absent days · L = Late days · OT = Overtime days · Rate = Attendance % (Present ÷ working days with data)</span>
+    <span>${esc(clinicName)} — Confidential</span>
+  </div>
+</body>
+</html>`;
+
+    const win = window.open('', '_blank', 'width=1200,height=850');
+    if (!win) {
+      toast({ title: "Popup Blocked", description: "Please allow popups to print the attendance report.", variant: "destructive" });
+      return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(() => { win.print(); }, 400);
   };
 
   // Handle department filter change for attendance
@@ -1107,6 +1291,11 @@ const StaffControlCenter: React.FC = () => {
                       <DropdownMenuItem onClick={() => handleDeptFilterChange('Reception')}>Reception</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  {/* Print Monthly Report (full month on one page) */}
+                  <Button size="sm" className="h-8 gap-1.5 text-xs" onClick={handlePrintAttendance}>
+                    <Printer className="h-3 w-3" />
+                    Print Monthly
+                  </Button>
                   {/* Export CSV Button */}
                   <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" onClick={handleExportAttendanceCSV}>
                     <Download className="h-3 w-3" />
