@@ -472,58 +472,91 @@ const StaffControlCenter: React.FC = () => {
     const esc = (v: any) => String(v ?? '').replace(/[&<>"']/g, c =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
 
-    // Day header cells. Habesha mode shows the Gregorian day AND the Ethiopian day per column.
-    const buildDayHead = (useEth: boolean) => {
-      let out = '';
+    const showEth = printCalendar === 'eth';
+
+    // Day columns.
+    //   Gregorian mode -> 1..N of the selected Gregorian month.
+    //   Habesha mode   -> 1..30 of the Ethiopian month that covers most of the selected Gregorian month.
+    type DayCol = { date: Date; wd: string; main: string; sub: string; sun: boolean };
+    const columns: DayCol[] = [];
+    let ethYear = 0;
+    let ethMonth = 1;
+
+    if (showEth) {
+      const coverage: Record<string, number> = {};
+      for (let d = 1; d <= daysInMonth; d++) {
+        const e = gregorianToEthiopian(new Date(year, month, d));
+        const key = `${e.year}-${e.month}`;
+        coverage[key] = (coverage[key] || 0) + 1;
+      }
+      const best = Object.keys(coverage).sort((a, b) => coverage[b] - coverage[a])[0];
+      ethYear = Number(best.split('-')[0]);
+      ethMonth = Number(best.split('-')[1]);
+      const gy = ethYear + 7;
+      const leap = (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0;
+      const ethMonthLen = ethMonth === 13 ? (leap ? 6 : 5) : 30;
+      for (let d = 1; d <= ethMonthLen; d++) {
+        const date = ethiopianToGregorian(ethYear, ethMonth, d);
+        columns.push({
+          date,
+          wd: date.toLocaleDateString('en-US', { weekday: 'narrow' }),
+          main: String(d),
+          sub: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+          sun: date.getDay() === 0,
+        });
+      }
+    } else {
       for (let d = 1; d <= daysInMonth; d++) {
         const date = new Date(year, month, d);
-        const isSunday = date.getDay() === 0;
-        const wd = date.toLocaleDateString('en-US', { weekday: 'narrow' });
-        let ethCell = '';
-        if (useEth) {
-          const eth = gregorianToEthiopian(date);
-          const prev = d > 1 ? gregorianToEthiopian(new Date(year, month, d - 1)) : null;
-          const showMonth = !prev || prev.month !== eth.month;
-          ethCell = `<span class="en">${showMonth ? eth.monthName.slice(0, 3) + ' ' : ''}${eth.day}</span>`;
-        }
-        out += `<th class="day ${isSunday ? 'sun' : ''}"><span class="wd">${wd}</span><span class="dn">${d}</span>${ethCell}</th>`;
+        columns.push({
+          date,
+          wd: date.toLocaleDateString('en-US', { weekday: 'narrow' }),
+          main: String(d),
+          sub: '',
+          sun: date.getDay() === 0,
+        });
       }
-      return out;
-    };
+    }
 
-    const ethFirstDay = gregorianToEthiopian(new Date(year, month, 1));
-    const ethLastDay = gregorianToEthiopian(new Date(year, month, daysInMonth));
-    const ethRangeLabel = ethFirstDay.month === ethLastDay.month
-      ? `${ethFirstDay.monthName} ${ethFirstDay.year} ዓ.ም.`
-      : `${ethFirstDay.monthName} – ${ethLastDay.monthName} ${ethLastDay.year} ዓ.ም.`;
-    const showEth = printCalendar === 'eth';
-    const groupLabel = showEth ? `${monthLabel} &nbsp;·&nbsp; ${ethRangeLabel}` : monthLabel;
+    const buildDayHead = () => columns.map(c =>
+      `<th class="day ${c.sun ? 'sun' : ''}"><span class="wd">${c.wd}</span><span class="dn">${c.main}</span>${c.sub ? `<span class="en">${c.sub}</span>` : ''}</th>`
+    ).join('');
+
+    const groupLabel = showEth ? `${ETHIOPIAN_MONTHS[ethMonth - 1]} ${ethYear} ዓ.ም.` : monthLabel;
+    const gregSpan = showEth
+      ? `${columns[0].date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${columns[columns.length - 1].date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+      : monthLabel;
 
     let rows = '';
     filtered.forEach((staff, idx) => {
-      const monthAtt = calculateMonthAttendance(staff);
-      const rate = monthAtt.total > 0 ? Math.round((monthAtt.present / monthAtt.total) * 100) : 0;
-
-      let late = 0, overtime = 0;
+      let late = 0, overtime = 0, presentCells = 0, absentCells = 0, workingCols = 0;
       let cells = '';
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const date = new Date(year, month, d);
-        const isSunday = date.getDay() === 0;
+      columns.forEach((c) => {
+        const date = c.date;
+        const isSunday = c.sun;
         const isFuture = date > today;
         const status = getAttendanceStatus(staff, date);
 
         let code = '', cls = '';
         if (isSunday) { code = '–'; cls = 'sun'; }
         else if (isFuture) { code = ''; cls = 'future'; }
-        else if (status === 'present') { code = 'P'; cls = 'present'; }
+        else if (status === 'present') { code = 'P'; cls = 'present'; presentCells++; }
         else if (status === 'late') { code = 'L'; cls = 'late'; late++; }
-        else if (status === 'overtime-complete' || status === 'overtime-checkin') { code = 'OT'; cls = 'ot'; overtime++; }
-        else if (status === 'absent') { code = 'A'; cls = 'absent'; }
+        else if (status === 'overtime-complete' || status === 'overtime-checkin') { code = 'OT'; cls = 'ot'; overtime++; presentCells++; }
+        else if (status === 'absent') { code = 'A'; cls = 'absent'; absentCells++; }
         else { code = '·'; cls = 'nodata'; }
 
+        if (!isSunday && !isFuture) workingCols++;
         cells += `<td class="day ${cls}">${code}</td>`;
-      }
+      });
+
+      // Gregorian mode keeps the existing monthly calculation; Habesha mode counts its own Ethiopian-day columns.
+      const monthAtt = calculateMonthAttendance(staff);
+      const present = showEth ? presentCells : monthAtt.present;
+      const absent = showEth ? absentCells : monthAtt.absent;
+      const rateDenom = showEth ? workingCols : monthAtt.total;
+      const rate = rateDenom > 0 ? Math.round((present / rateDenom) * 100) : 0;
 
       rows += `<tr>
         <td class="idx">${idx + 1}</td>
@@ -531,8 +564,8 @@ const StaffControlCenter: React.FC = () => {
         <td class="role">${esc(staff.userRole)}</td>
         <td class="dept">${esc(staff.department || 'General')}</td>
         ${cells}
-        <td class="num">${monthAtt.present}</td>
-        <td class="num">${monthAtt.absent}</td>
+        <td class="num">${present}</td>
+        <td class="num">${absent}</td>
         <td class="num">${late}</td>
         <td class="num">${overtime}</td>
         <td class="num rate ${rate >= 85 ? 'good' : rate >= 70 ? 'warn' : 'bad'}">${rate}%</td>
@@ -598,7 +631,7 @@ const StaffControlCenter: React.FC = () => {
       <div class="sub">Staff Attendance Report &nbsp;·&nbsp; ${esc(deptLabel)}</div>
     </div>
     <div class="meta">
-      <div class="title">Monthly Attendance — ${esc(monthLabel)}${showEth ? ' &nbsp;·&nbsp; ' + esc(ethRangeLabel) : ''}</div>
+      <div class="title">Monthly Attendance — ${esc(groupLabel)}${showEth ? ' &nbsp;·&nbsp; ' + esc(gregSpan) : ''}</div>
       <div>Staff: ${totalStaff} &nbsp;·&nbsp; Generated: ${now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })} ${now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>
     </div>
   </div>
@@ -609,7 +642,7 @@ const StaffControlCenter: React.FC = () => {
       <col style="width:118px" />
       <col style="width:56px" />
       <col style="width:62px" />
-      ${Array.from({ length: daysInMonth }, () => '<col />').join('')}
+      ${columns.map(() => '<col />').join('')}
       <col style="width:26px" /><col style="width:26px" /><col style="width:24px" /><col style="width:24px" /><col style="width:34px" />
     </colgroup>
     <thead>
@@ -618,11 +651,11 @@ const StaffControlCenter: React.FC = () => {
         <th rowspan="2" style="text-align:left;padding-left:3px">Staff Name</th>
         <th rowspan="2">Role</th>
         <th rowspan="2">Department</th>
-        <th colspan="${daysInMonth}" class="grp">${groupLabel}</th>
+        <th colspan="${columns.length}" class="grp">${groupLabel}</th>
         <th rowspan="2">P</th><th rowspan="2">A</th><th rowspan="2">L</th><th rowspan="2">OT</th><th rowspan="2">Rate</th>
       </tr>
       <tr>
-        ${buildDayHead(showEth)}
+        ${buildDayHead()}
       </tr>
     </thead>
     <tbody>
@@ -638,7 +671,7 @@ const StaffControlCenter: React.FC = () => {
     <span><span class="box" style="background:#f1f5f9;color:#94a3b8">–</span>Sunday</span>
     <span><span class="box" style="background:#f8fafc;color:#cbd5e1">·</span>No Data</span>
     <span style="color:#94a3b8">Blank cell = future date</span>
-    ${showEth ? '<span style="color:#1d4ed8;font-weight:700">Blue number = Ethiopian (Habesha) day</span>' : ''}
+    ${showEth ? '<span style="color:#1d4ed8;font-weight:700">Day numbers = Ethiopian (Habesha) day · blue = Gregorian date</span>' : ''}
   </div>
 
   <div class="foot">
