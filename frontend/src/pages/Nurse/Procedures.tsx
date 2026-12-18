@@ -794,7 +794,7 @@ const Procedures: React.FC = () => {
       setWoundAssessmentData({
         patientName: procedure.patientName || '',
         woundType: procedure.woundDetails.woundType,
-        woundLocation: procedure.woundDetails.woundLocation,
+        woundLocation: procedure.woundDetails.woundLocation || '',
         woundSize: procedure.woundDetails.woundSize || { length: 0, width: 0, depth: 0 },
         woundStage: procedure.woundDetails.woundStage,
         tissueType: procedure.woundDetails.woundCharacteristics.tissueType,
@@ -802,7 +802,7 @@ const Procedures: React.FC = () => {
         exudateAmount: procedure.woundDetails.woundCharacteristics.exudateAmount,
         odor: procedure.woundDetails.woundCharacteristics.odor,
         woundAge: procedure.woundDetails.woundAge,
-        riskFactors: procedure.woundDetails.riskFactors,
+        riskFactors: procedure.woundDetails.riskFactors || [],
         painLevel: procedure.woundAssessment?.painLevel || 0,
         temperature: procedure.woundAssessment?.temperature || 37,
         surroundingSkin: procedure.woundAssessment?.surroundingSkin || 'normal',
@@ -884,7 +884,7 @@ const Procedures: React.FC = () => {
       setWoundAssessmentData({
         patientName: procedure.patientName || '',
         woundType: procedure.woundDetails.woundType,
-        woundLocation: procedure.woundDetails.woundLocation,
+        woundLocation: procedure.woundDetails.woundLocation || '',
         woundSize: procedure.woundDetails.woundSize || { length: 0, width: 0, depth: 0 },
         woundStage: procedure.woundDetails.woundStage,
         tissueType: procedure.woundDetails.woundCharacteristics.tissueType,
@@ -892,7 +892,7 @@ const Procedures: React.FC = () => {
         exudateAmount: procedure.woundDetails.woundCharacteristics.exudateAmount,
         odor: procedure.woundDetails.woundCharacteristics.odor,
         woundAge: procedure.woundDetails.woundAge,
-        riskFactors: procedure.woundDetails.riskFactors,
+        riskFactors: procedure.woundDetails.riskFactors || [],
         painLevel: procedure.woundAssessment?.painLevel || 0,
         temperature: procedure.woundAssessment?.temperature || 37,
         surroundingSkin: procedure.woundAssessment?.surroundingSkin || 'normal',
@@ -935,7 +935,7 @@ const Procedures: React.FC = () => {
     }
 
     // Validate required fields
-    if (!woundAssessmentData.woundLocation.trim()) {
+    if (!(woundAssessmentData.woundLocation || '').trim()) {
       toast.error('Please enter wound location');
       return;
     }
