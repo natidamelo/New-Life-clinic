@@ -1108,8 +1108,10 @@ const Procedures: React.FC = () => {
   };
 
   // Filter predicate shared by the list and the filter chips
+  // "Active" (the default tab) keeps the working queue focused: completed work
+  // is moved out to its own Completed tab instead of taking up space here.
   const matchesFilter = (procedure: Procedure) => {
-    if (filter === 'all') return true;
+    if (filter === 'all') return procedure.status !== 'completed' && procedure.status !== 'cancelled';
     if (filter === 'overdue') return isOverdue(procedure);
     if (filter === 'urgent') return procedure.priority === 'urgent' && procedure.status !== 'completed' && procedure.status !== 'cancelled';
     return procedure.status === filter;
@@ -1144,7 +1146,7 @@ const Procedures: React.FC = () => {
 
   // Live counts for the filter chips (counted per rendered card)
   const chipCounts = {
-    all: queueEntries.length,
+    all: queueEntries.filter(e => e.main.status !== 'completed' && e.main.status !== 'cancelled').length,
     scheduled: queueEntries.filter(e => e.main.status === 'scheduled').length,
     in_progress: queueEntries.filter(e => e.main.status === 'in_progress').length,
     completed: queueEntries.filter(e => e.main.status === 'completed').length,
@@ -1280,7 +1282,7 @@ const Procedures: React.FC = () => {
 
         <div className="flex flex-wrap gap-1.5">
           {([
-            { key: 'all', label: 'All', count: chipCounts.all },
+            { key: 'all', label: 'Active', count: chipCounts.all },
             { key: 'scheduled', label: 'Scheduled', count: chipCounts.scheduled },
             { key: 'in_progress', label: 'In Progress', count: chipCounts.in_progress },
             { key: 'completed', label: 'Completed', count: chipCounts.completed },
