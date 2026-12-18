@@ -83,6 +83,8 @@ export default function WoundCareSchedule({
   const [rescheduleDate, setRescheduleDate] = useState('');
   const [rescheduleTime, setRescheduleTime] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [uploadingSessionId, setUploadingSessionId] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<string | null>(null);
 
   // Fetch live schedule from backend if procedureId is passed
   const fetchLiveSchedule = async () => {
@@ -127,6 +129,16 @@ export default function WoundCareSchedule({
       setSchedule(newSchedule as unknown as ExtendedWoundCareSchedule);
     }
   }, [patientName, frequency, duration, startDate, procedureId]);
+
+  // Close the image lightbox on Escape
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightbox(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightbox]);
 
   if (!schedule) {
     return (
@@ -175,6 +187,63 @@ export default function WoundCareSchedule({
       toast.error(`Upload failed: ${error.message}`);
     } finally {
       setPhotoUploading(false);
+    }
+  };
+
+  // Attach an extra progress photo to a session at any time (keeps existing photos)
+  const handleSessionPhotoAdd = async (sessionId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!procedureId) {
+      toast.error('Save this course before adding progress photos');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('File size exceeds 5MB limit');
+      return;
+    }
+
+    try {
+      setUploadingSessionId(sessionId);
+      const token = getToken();
+      if (!token) throw new Error('No authentication token found');
+
+      const uploadFormData = new FormData();
+      uploadFormData.append('photo', file);
+
+      const uploadResponse = await fetch(`${API_BASE_URL}/api/procedures/upload-photo`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` },
+        body: uploadFormData
+      });
+      if (!uploadResponse.ok) {
+        const errData = await uploadResponse.json();
+        throw new Error(errData.error || 'Upload failed');
+      }
+      const uploadData = await uploadResponse.json();
+
+      const linkResponse = await fetch(`${API_BASE_URL}/api/procedures/${procedureId}/session/${sessionId}/photos`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ photos: [uploadData.photoUrl] })
+      });
+      if (!linkResponse.ok) {
+        const errData = await linkResponse.json();
+        throw new Error(errData.error || 'Failed to save photo to session');
+      }
+
+      toast.success('Progress photo added');
+      await fetchLiveSchedule();
+    } catch (error: any) {
+      console.error('Session photo add error:', error);
+      toast.error(`Upload failed: ${error.message}`);
+    } finally {
+      setUploadingSessionId(null);
+      e.target.value = '';
     }
   };
 
@@ -509,6 +578,9 @@ export default function WoundCareSchedule({
                   onComplete={() => handleSessionAction(session.id, 'complete')}
                   onMiss={() => handleSessionAction(session.id, 'miss')}
                   onReschedule={() => handleSessionAction(session.id, 'reschedule')}
+                  onAddPhoto={procedureId ? handleSessionPhotoAdd : undefined}
+                  uploadingSessionId={uploadingSessionId}
+                  onViewPhoto={setLightbox}
                 />
               ))}
             </div>
@@ -534,6 +606,29 @@ export default function WoundCareSchedule({
           )}
         </CardContent>
       </Card>
+
+      {/* Image Lightbox */}
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setLightbox(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightbox(null)}
+            className="absolute top-4 right-4 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 rounded-full p-2 transition-colors"
+            aria-label="Close image"
+          >
+            ✕
+          </button>
+          <img
+            src={lightbox}
+            alt="Wound progress full view"
+            className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -554,7 +649,10 @@ function SessionCard({
   setRescheduleTime,
   onComplete,
   onMiss,
-  onReschedule
+  onReschedule,
+  onAddPhoto,
+  uploadingSessionId,
+  onViewPhoto
 }: {
   session: ExtendedWoundCareSession;
   isLoading: boolean;
@@ -571,6 +669,9 @@ function SessionCard({
   onComplete: () => void;
   onMiss: () => void;
   onReschedule: () => void;
+  onAddPhoto?: (sessionId: string, e: React.ChangeEvent<HTMLInputElement>) => void;
+  uploadingSessionId?: string | null;
+  onViewPhoto?: (url: string) => void;
 }) {
   return (
     <Card className={`border border-slate-200 shadow-xs overflow-hidden flex flex-col justify-between ${session.status === 'completed' ? 'bg-slate-50/50' : 'bg-white'}`}>
@@ -606,10 +707,10 @@ function SessionCard({
             <p className="text-xs text-slate-500 bg-slate-50 p-2 rounded border border-slate-100 mb-3 italic">"{session.notes}"</p>
           )}
 
-          {/* Gallery of Uploaded Photos for Completed Sessions */}
-          {session.status === 'completed' && session.photos && session.photos.length > 0 && (
+          {/* Progress photos gallery (available for every session) */}
+          {session.photos && session.photos.length > 0 && (
             <div className="mt-3 pt-2.5 border-t border-slate-200/80">
-              <p className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">Visit Photos ({session.photos.length})</p>
+              <p className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">Progress Photos ({session.photos.length})</p>
               <div className="flex flex-wrap gap-1.5">
                 {session.photos.map((url, idx) => (
                   <div key={idx} className="w-10 h-10 rounded border border-slate-200 overflow-hidden relative shadow-3xs hover:scale-105 transition-transform bg-white">
@@ -617,11 +718,35 @@ function SessionCard({
                       src={`${API_BASE_URL}${url}`} 
                       alt={`Wound progress ${idx + 1}`} 
                       className="w-full h-full object-cover cursor-pointer"
-                      onClick={() => window.open(`${API_BASE_URL}${url}`, '_blank')}
+                      onClick={() => onViewPhoto ? onViewPhoto(`${API_BASE_URL}${url}`) : window.open(`${API_BASE_URL}${url}`, '_blank')}
                     />
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Attach an extra progress photo to this session */}
+          {onAddPhoto && (
+            <div className="mt-3">
+              <label className={`inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer ${uploadingSessionId === session.id ? 'text-slate-400 cursor-wait' : 'text-blue-600 hover:text-blue-700'}`}>
+                {uploadingSessionId === session.id ? (
+                  <>
+                    <span className="w-3 h-3 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></span>
+                    Uploading...
+                  </>
+                ) : (
+                  <>📷 Add Progress Photo</>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  disabled={uploadingSessionId === session.id}
+                  onChange={(e) => onAddPhoto(session.id, e)}
+                />
+              </label>
             </div>
           )}
         </div>

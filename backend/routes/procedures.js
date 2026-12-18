@@ -953,6 +953,44 @@ router.patch('/:procedureId/session/:sessionId/reschedule', auth, async (req, re
   }
 });
 
+// Append progress photos to a specific session
+router.post('/:procedureId/session/:sessionId/photos', auth, async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { photos } = req.body;
+
+    if (!Array.isArray(photos) || photos.length === 0) {
+      return res.status(400).json({ error: 'No photos provided' });
+    }
+
+    const procedure = await Procedure.findById(sessionId);
+    if (!procedure) {
+      return res.status(404).json({ error: 'Session not found' });
+    }
+
+    if (!procedure.woundAssessment) {
+      procedure.woundAssessment = {};
+    }
+
+    const existing = procedure.woundAssessment.photos || [];
+    procedure.woundAssessment.photos = [...existing, ...photos];
+    if (!procedure.woundAssessment.photoUrl) {
+      procedure.woundAssessment.photoUrl = procedure.woundAssessment.photos[0] || '';
+    }
+
+    await procedure.save();
+
+    res.json({
+      message: 'Progress photos added successfully',
+      photos: procedure.woundAssessment.photos
+    });
+
+  } catch (error) {
+    console.error('Error adding session photos:', error);
+    res.status(500).json({ error: 'Failed to add session photos', details: error.message });
+  }
+});
+
 // Get schedule for a procedure
 router.get('/:procedureId/schedule', auth, async (req, res) => {
   try {
