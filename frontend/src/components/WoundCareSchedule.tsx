@@ -32,6 +32,16 @@ const WOUND_PROGRESS_META: Record<string, { label: string; color: string }> = {
   deteriorating: { label: 'Deteriorating', color: 'bg-red-100 text-red-800' }
 };
 
+// A treatment session cannot be completed before the day it is scheduled for
+const isSessionDayReached = (date: Date | string) => {
+  const sessionDate = new Date(date);
+  if (isNaN(sessionDate.getTime())) return true;
+  sessionDate.setHours(0, 0, 0, 0);
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  return sessionDate.getTime() <= startOfToday.getTime();
+};
+
 export interface ExtendedWoundCareSession extends Omit<WoundCareSession, 'status'> {
   status: 'scheduled' | 'completed' | 'missed' | 'rescheduled';
   photoUrl?: string;
@@ -491,7 +501,9 @@ export default function WoundCareSchedule({
                           setSelectedSession(schedule.nextSession!);
                           setSessionPhotos([]);
                         }}
-                        className="bg-green-600 hover:bg-green-700 text-white font-semibold text-xs h-8 px-3.5"
+                        disabled={!isSessionDayReached(schedule.nextSession.date)}
+                        title={!isSessionDayReached(schedule.nextSession.date) ? 'Available on the scheduled day' : undefined}
+                        className="bg-green-600 hover:bg-green-700 text-white font-semibold text-xs h-8 px-3.5 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         Complete Session
                       </Button>
@@ -783,8 +795,9 @@ function SessionCard({
                 <Button
                   size="sm"
                   onClick={() => setPhotos([])}
-                  disabled={isLoading}
-                  className="bg-green-600 hover:bg-green-700 text-white flex-1 font-bold text-xs h-7"
+                  disabled={isLoading || !isSessionDayReached(session.date)}
+                  title={!isSessionDayReached(session.date) ? 'Available on the scheduled day' : undefined}
+                  className="bg-green-600 hover:bg-green-700 text-white flex-1 font-bold text-xs h-7 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   ✓ Complete
                 </Button>

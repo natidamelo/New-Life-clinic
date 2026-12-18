@@ -705,6 +705,17 @@ const Procedures: React.FC = () => {
     return !location || location === 'To be assessed';
   };
 
+  // A treatment session cannot be completed before the day it is scheduled for
+  const isSessionDayReached = (date?: string | Date) => {
+    if (!date) return true;
+    const sessionDate = new Date(date);
+    if (isNaN(sessionDate.getTime())) return true;
+    sessionDate.setHours(0, 0, 0, 0);
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    return sessionDate.getTime() <= startOfToday.getTime();
+  };
+
   const handleCompleteProcedure = async (procedure: Procedure) => {
     // Wound care procedures cannot be completed until the wound assessment is filled in
     if (isWoundAssessmentPending(procedure)) {
@@ -1758,7 +1769,9 @@ const Procedures: React.FC = () => {
                               <Button 
                                 size="sm" 
                                 onClick={() => handleCompleteProcedure(session)}
-                                className="bg-green-600 hover:bg-green-700 text-white text-[11px] px-2.5 py-1 h-7.5 font-semibold transition-colors"
+                                disabled={!isSessionDayReached(session.scheduledTime)}
+                                title={!isSessionDayReached(session.scheduledTime) ? 'Available on the scheduled day' : undefined}
+                                className="bg-green-600 hover:bg-green-700 text-white text-[11px] px-2.5 py-1 h-7.5 font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 Complete
                               </Button>
@@ -1768,7 +1781,9 @@ const Procedures: React.FC = () => {
                             <Button 
                               size="sm" 
                               onClick={() => handleCompleteProcedure(session)}
-                              className="bg-green-600 hover:bg-green-700 text-white text-[11px] px-2.5 py-1 h-7.5 font-semibold transition-colors"
+                              disabled={!isSessionDayReached(session.scheduledTime)}
+                              title={!isSessionDayReached(session.scheduledTime) ? 'Available on the scheduled day' : undefined}
+                              className="bg-green-600 hover:bg-green-700 text-white text-[11px] px-2.5 py-1 h-7.5 font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               Complete
                             </Button>
