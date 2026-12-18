@@ -691,14 +691,35 @@ const Procedures: React.FC = () => {
         console.error('Backend error:', errorData);
         throw new Error(errorData.error || 'Failed to update status');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Update status error:', error);
-      toast.error('Failed to update status');
+      toast.error(error.message || 'Failed to update status');
       throw error;
     }
   };
 
-  const handleCompleteProcedure = (procedure: Procedure) => {
+  const handleCompleteProcedure = async (procedure: Procedure) => {
+    // A course can only be finished once every visit session is completed
+    try {
+      const token = getToken();
+      const res = await fetch(`${API_BASE_URL}/api/procedures/${procedure._id}/schedule`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const schedule = await res.json();
+        const sessions: any[] = schedule.sessions || [];
+        const followUps = sessions.filter(s => String(s.id) !== String(procedure._id));
+        if (followUps.length > 0) {
+          const pending = followUps.filter(s => s.status !== 'completed');
+          if (pending.length > 0) {
+            toast.error(`All treatment sessions must be completed first (${followUps.length - pending.length}/${followUps.length} done).`);
+            return;
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Session completion check failed:', error);
+    }
     setSelectedProcedure(procedure);
     setShowCompletionModal(true);
   };
@@ -1727,10 +1748,7 @@ const Procedures: React.FC = () => {
                 {group.main.status === 'in_progress' && (
                   <Button 
                     size="sm" 
-                    onClick={() => {
-                      setSelectedProcedure(group.main);
-                      setShowCompletionModal(true);
-                    }}
+                    onClick={() => handleCompleteProcedure(group.main)}
                     className="bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors"
                   >
                     Complete

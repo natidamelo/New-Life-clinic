@@ -322,6 +322,20 @@ router.patch('/:id/status', auth, async (req, res) => {
       return res.status(403).json({ error: 'Not authorized to update this procedure' });
     }
 
+    // A procedure that has treatment sessions cannot be completed until every session is completed
+    if (status === 'completed') {
+      const pendingSession = await Procedure.findOne({
+        previousVisitId: procedure._id,
+        status: { $ne: 'completed' }
+      }).select('_id');
+      if (pendingSession) {
+        return res.status(400).json({
+          error: 'All treatment sessions must be completed before completing this procedure',
+          pendingSessionId: pendingSession._id
+        });
+      }
+    }
+
     const updateData = { status, updatedBy: req.user.id };
     
     // Record why a procedure was cancelled
