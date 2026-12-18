@@ -230,7 +230,11 @@ const procedureSchema = new mongoose.Schema({
     woundBed: String,
     infectionSigns: [String],
     photoUrl: String,
-    photos: [String]
+    photos: [String],
+    progressStatus: {
+      type: String,
+      enum: ['healed', 'improving', 'unchanged', 'deteriorating']
+    }
   },
   woundCareSupplies: {
     primaryDressing: {

@@ -871,7 +871,7 @@ router.post('/:procedureId/create-followup', auth, async (req, res) => {
 router.patch('/:procedureId/session/:sessionId/status', auth, async (req, res) => {
   try {
     const { procedureId, sessionId } = req.params;
-    const { status, notes, completedBy } = req.body;
+    const { status, notes, completedBy, woundProgress } = req.body;
 
     // Validate status
     const validStatuses = ['scheduled', 'completed', 'missed', 'rescheduled'];
@@ -891,12 +891,17 @@ router.patch('/:procedureId/session/:sessionId/status', auth, async (req, res) =
     if (completedBy) procedure.completedBy = completedBy;
     if (status === 'completed') {
       procedure.completedAt = new Date();
-      if (req.body.photos) {
+      if (req.body.photos || woundProgress) {
         if (!procedure.woundAssessment) {
           procedure.woundAssessment = {};
         }
-        procedure.woundAssessment.photos = req.body.photos;
-        procedure.woundAssessment.photoUrl = req.body.photos[0] || '';
+        if (req.body.photos) {
+          procedure.woundAssessment.photos = req.body.photos;
+          procedure.woundAssessment.photoUrl = req.body.photos[0] || '';
+        }
+        if (woundProgress) {
+          procedure.woundAssessment.progressStatus = woundProgress;
+        }
       }
     }
 
@@ -1031,7 +1036,8 @@ router.get('/:procedureId/schedule', auth, async (req, res) => {
         completedAt: session.completedAt,
         priority: session.priority || 'normal',
         photoUrl: session.woundAssessment?.photoUrl || '',
-        photos: session.woundAssessment?.photos || []
+        photos: session.woundAssessment?.photos || [],
+        progressStatus: session.woundAssessment?.progressStatus || ''
       })),
       totalSessions: allSessions.length,
       completedSessions: allSessions.filter(s => s.status === 'completed').length,

@@ -5,6 +5,7 @@ import { Badge } from './ui/badge';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { CalendarIcon, ClockIcon, CheckCircleIcon, XCircleIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
@@ -24,10 +25,18 @@ import {
   type WoundCareSession
 } from '../utils/scheduleGenerator';
 
+const WOUND_PROGRESS_META: Record<string, { label: string; color: string }> = {
+  healed: { label: 'Healed', color: 'bg-green-100 text-green-800' },
+  improving: { label: 'Improving', color: 'bg-emerald-100 text-emerald-800' },
+  unchanged: { label: 'No Change', color: 'bg-amber-100 text-amber-800' },
+  deteriorating: { label: 'Deteriorating', color: 'bg-red-100 text-red-800' }
+};
+
 export interface ExtendedWoundCareSession extends Omit<WoundCareSession, 'status'> {
   status: 'scheduled' | 'completed' | 'missed' | 'rescheduled';
   photoUrl?: string;
   photos?: string[];
+  progressStatus?: string;
 }
 
 export interface ExtendedWoundCareSchedule {
@@ -82,6 +91,7 @@ export default function WoundCareSchedule({
   const [photoUploading, setPhotoUploading] = useState(false);
   const [rescheduleDate, setRescheduleDate] = useState('');
   const [rescheduleTime, setRescheduleTime] = useState('');
+  const [woundProgress, setWoundProgress] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [uploadingSessionId, setUploadingSessionId] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
@@ -265,7 +275,8 @@ export default function WoundCareSchedule({
             status: 'completed', 
             notes: actionNotes, 
             completedBy: 'Current Nurse User',
-            photos: sessionPhotos 
+            photos: sessionPhotos,
+            woundProgress
           };
         } else if (action === 'miss') {
           url = `${API_BASE_URL}/api/procedures/${procedureId}/session/${sessionId}/status`;
@@ -323,6 +334,7 @@ export default function WoundCareSchedule({
       setSessionPhotos([]);
       setRescheduleDate('');
       setRescheduleTime('');
+      setWoundProgress('');
       
     } catch (error: any) {
       toast.error(`Session update failed: ${error.message}`);
@@ -495,6 +507,8 @@ export default function WoundCareSchedule({
                       setPhotos={setSessionPhotos}
                       photoUploading={photoUploading}
                       onPhotoUpload={handleSessionPhotoUpload}
+                      woundProgress={woundProgress}
+                      setWoundProgress={setWoundProgress}
                     />
                   </Dialog>
 
@@ -581,6 +595,8 @@ export default function WoundCareSchedule({
                   onAddPhoto={procedureId ? handleSessionPhotoAdd : undefined}
                   uploadingSessionId={uploadingSessionId}
                   onViewPhoto={setLightbox}
+                  woundProgress={woundProgress}
+                  setWoundProgress={setWoundProgress}
                 />
               ))}
             </div>
@@ -652,7 +668,9 @@ function SessionCard({
   onReschedule,
   onAddPhoto,
   uploadingSessionId,
-  onViewPhoto
+  onViewPhoto,
+  woundProgress,
+  setWoundProgress
 }: {
   session: ExtendedWoundCareSession;
   isLoading: boolean;
@@ -672,6 +690,8 @@ function SessionCard({
   onAddPhoto?: (sessionId: string, e: React.ChangeEvent<HTMLInputElement>) => void;
   uploadingSessionId?: string | null;
   onViewPhoto?: (url: string) => void;
+  woundProgress?: string;
+  setWoundProgress?: (value: string) => void;
 }) {
   return (
     <Card className={`border border-slate-200 shadow-xs overflow-hidden flex flex-col justify-between ${session.status === 'completed' ? 'bg-slate-50/50' : 'bg-white'}`}>
@@ -694,13 +714,18 @@ function SessionCard({
             </Badge>
           </div>
 
-          <div className="flex gap-1.5 mb-2.5">
+          <div className="flex flex-wrap gap-1.5 mb-2.5">
             <Badge className={`${getSessionTypeColor(session.type)} text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5`}>
               {session.type}
             </Badge>
             <Badge className={`${getPriorityColor(session.priority)} text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5`}>
               {session.priority}
             </Badge>
+            {session.progressStatus && WOUND_PROGRESS_META[session.progressStatus] && (
+              <Badge className={`${WOUND_PROGRESS_META[session.progressStatus].color} text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 border-0`}>
+                Wound: {WOUND_PROGRESS_META[session.progressStatus].label}
+              </Badge>
+            )}
           </div>
 
           {session.notes && (
@@ -775,6 +800,8 @@ function SessionCard({
                 setPhotos={setPhotos}
                 photoUploading={photoUploading}
                 onPhotoUpload={onPhotoUpload}
+                woundProgress={woundProgress}
+                setWoundProgress={setWoundProgress}
               />
             </Dialog>
 
@@ -842,7 +869,9 @@ function SessionActionDialog({
   photos = [],
   setPhotos,
   photoUploading,
-  onPhotoUpload
+  onPhotoUpload,
+  woundProgress,
+  setWoundProgress
 }: {
   session: ExtendedWoundCareSession;
   action: 'complete' | 'miss';
@@ -854,6 +883,8 @@ function SessionActionDialog({
   setPhotos?: React.Dispatch<React.SetStateAction<string[]>>;
   photoUploading?: boolean;
   onPhotoUpload?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  woundProgress?: string;
+  setWoundProgress?: (value: string) => void;
 }) {
   return (
     <DialogContent className="sm:max-w-md bg-white border border-slate-200 rounded-lg p-5">
@@ -884,6 +915,24 @@ function SessionActionDialog({
             className="text-xs border-slate-250 min-h-20"
           />
         </div>
+
+        {/* Wound progress selection */}
+        {action === 'complete' && setWoundProgress && (
+          <div>
+            <label className="block text-xs font-bold mb-1.5 text-slate-700">Wound progress</label>
+            <Select value={woundProgress || undefined} onValueChange={setWoundProgress}>
+              <SelectTrigger className="text-xs border-slate-250 h-9 w-full bg-white">
+                <SelectValue placeholder="Select wound progress..." />
+              </SelectTrigger>
+              <SelectContent className="bg-white">
+                <SelectItem value="healed">Healed</SelectItem>
+                <SelectItem value="improving">Improving</SelectItem>
+                <SelectItem value="unchanged">No Change</SelectItem>
+                <SelectItem value="deteriorating">Deteriorating</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
 
         {/* Multi photo progress upload block */}
         {action === 'complete' && onPhotoUpload && setPhotos && (
