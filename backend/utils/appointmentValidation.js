@@ -255,4 +255,4 @@ function getDoctorDayAvailability(doctor, dateKey) {
   return { status: 'open', startTime: null, endTime: null };
 }
 
-module.exports = { checkDoctorAvailability, getDoctorDayAvailability, parseClinicDateTime, CLINIC_TIMEZONE };
+module.exports = { checkDoctorAvailability, getDoctorDayAvailability, parseClinicDateTime, getClinicDateParts, CLINIC_TIMEZONE };

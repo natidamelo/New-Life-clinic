@@ -14,11 +14,11 @@ router.get('/upcoming', auth, appointmentController.getUpcomingAppointments);
 // Get all appointments
 router.get('/', auth, checkRole('admin', 'reception', 'doctor', 'nurse', 'mch'), appointmentController.getAppointments);
 
+// Get available time slots (must be declared before /:id)
+router.get('/slots', auth, appointmentController.getAvailableTimeSlots);
+
 // Get appointment by ID
 router.get('/:id', auth, appointmentController.getAppointmentById);
-
-// Get available time slots
-router.get('/slots', auth, appointmentController.getAvailableTimeSlots);
 
 // Create a new appointment
 router.post('/', [
@@ -55,7 +55,8 @@ router.put('/:id', [
   body('time').optional().isString(),
   body('duration').optional().isNumeric(),
   body('service').optional().isString(),
-  body('status').optional().isString()
+  body('status').optional().isString(),
+  body('cancellationReason').optional().isString()
 ], appointmentController.updateAppointment);
 
 // Delete an appointment

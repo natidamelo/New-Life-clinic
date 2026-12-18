@@ -51,6 +51,7 @@ interface Appointment {
   type: string;
   status: string;
   notes?: string;
+  cancellationReason?: string;
   selectedLabService?: {
     _id: string;
     name: string;
@@ -114,6 +115,9 @@ const Appointments: React.FC = () => {
   const [isCheckInModalOpen, setIsCheckInModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const [apptToCancel, setApptToCancel] = useState<Appointment | null>(null);
+  const [cancelReason, setCancelReason] = useState('');
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -128,14 +132,20 @@ const Appointments: React.FC = () => {
   // Edit form state
   const [editStatus, setEditStatus] = useState('');
   const [editNotes, setEditNotes] = useState('');
+  const [editDate, setEditDate] = useState('');
+  const [editTime, setEditTime] = useState('');
 
   const location = useLocation();
   const navigate = useNavigate();
   const passedPatientId = location.state?.patientId;
 
   const { user } = useAuth();
+  // Nurses are front-desk/clinical support: they check patients in and complete visits,
+  // but do not manage doctor consultations or cancel/edit schedules.
+  const isNurse = user?.role === 'nurse';
   // Mirror backend permissions: only admin/reception may delete (super_admin bypasses all checks)
   const canDeleteAppointment = ['admin', 'super_admin', 'reception'].includes(user?.role || '');
+  const canCancelAppointment = !isNurse;
 
   useEffect(() => {
     fetchAppointments();
@@ -189,6 +199,9 @@ const Appointments: React.FC = () => {
       const today = new Date();
       const apptDate = new Date(appt.appointmentDateTime);
 
+      // Nurses do not handle doctor consultations
+      if (isNurse && (appt.type || '').toLowerCase() === 'consultation') return false;
+
       // Date filter
       if (dateFilter === 'today') {
         if (apptDate.toDateString() !== today.toDateString()) return false;
@@ -219,14 +232,20 @@ const Appointments: React.FC = () => {
 
       return true;
     });
-  }, [appointments, searchTerm, statusFilter, typeFilter, dateFilter]);
+  }, [appointments, searchTerm, statusFilter, typeFilter, dateFilter, isNurse]);
 
-  const todaysCount = appointments.filter(appt => {
+  // Appointments a nurse is allowed to see (excludes doctor consultations)
+  const visibleAppointments = useMemo(
+    () => (isNurse ? appointments.filter(a => (a.type || '').toLowerCase() !== 'consultation') : appointments),
+    [appointments, isNurse]
+  );
+
+  const todaysCount = visibleAppointments.filter(appt => {
     const today = new Date();
     return new Date(appt.appointmentDateTime).toDateString() === today.toDateString();
   }).length;
 
-  const upcomingCount = appointments.filter(appt => {
+  const upcomingCount = visibleAppointments.filter(appt => {
     const today = new Date();
     const apptDate = new Date(appt.appointmentDateTime);
     today.setHours(0, 0, 0, 0);
@@ -234,8 +253,8 @@ const Appointments: React.FC = () => {
     return apptDate > today;
   }).length;
 
-  const completedCount = appointments.filter(a => a.status === 'Completed').length;
-  const scheduledCount = appointments.filter(a => a.status === 'Scheduled').length;
+  const completedCount = visibleAppointments.filter(a => a.status === 'Completed').length;
+  const scheduledCount = visibleAppointments.filter(a => a.status === 'Scheduled').length;
 
   const handleDeleteAppointment = async (appointmentId: string) => {
     if (!window.confirm('Are you sure you want to delete this appointment?')) return;
@@ -269,28 +288,79 @@ const Appointments: React.FC = () => {
     }
   };
 
+  const toLocalDateValue = (iso: string) => {
+    const d = new Date(iso);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const toLocalTimeValue = (iso: string) => {
+    const d = new Date(iso);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+
   const handleOpenEditModal = (appt: Appointment) => {
     setSelectedAppointment(appt);
     setEditStatus(appt.status);
     setEditNotes(appt.notes || '');
+    setEditDate(toLocalDateValue(appt.appointmentDateTime));
+    setEditTime(toLocalTimeValue(appt.appointmentDateTime));
     setIsEditModalOpen(true);
   };
 
   const handleSaveEdit = async () => {
     if (!selectedAppointment) return;
     const id = selectedAppointment._id || selectedAppointment.id;
+
+    const payload: any = { status: editStatus, notes: editNotes };
+    let newIso: string | null = null;
+    if (editDate && editTime) {
+      const [y, mo, d] = editDate.split('-').map(Number);
+      const [h, mi] = editTime.split(':').map(Number);
+      const dt = new Date(y, mo - 1, d, h, mi, 0);
+      if (!isNaN(dt.getTime())) {
+        newIso = dt.toISOString();
+        payload.appointmentDateTime = newIso;
+      }
+    }
+
     setIsUpdating(true);
     try {
-      await api.put(`/api/appointments/${id}`, { status: editStatus, notes: editNotes });
+      await api.put(`/api/appointments/${id}`, payload);
       toast.success('Appointment updated successfully!');
       setAppointments(prev =>
         prev.map(appt =>
-          (appt._id || appt.id) === id ? { ...appt, status: editStatus, notes: editNotes } : appt
+          (appt._id || appt.id) === id
+            ? { ...appt, status: editStatus, notes: editNotes, ...(newIso ? { appointmentDateTime: newIso } : {}) }
+            : appt
         )
       );
       setIsEditModalOpen(false);
     } catch (error: any) {
       toast.error(`Failed to update: ${error.message || 'Unknown error'}`);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleOpenCancelModal = (appt: Appointment) => {
+    setApptToCancel(appt);
+    setCancelReason('');
+    setIsCancelModalOpen(true);
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!apptToCancel) return;
+    const id = apptToCancel._id || apptToCancel.id;
+    const reason = cancelReason.trim();
+    setIsUpdating(true);
+    try {
+      await api.put(`/api/appointments/${id}`, { status: 'Cancelled', cancellationReason: reason });
+      toast.success('Appointment cancelled');
+      setAppointments(prev =>
+        prev.map(a => ((a._id || a.id) === id ? { ...a, status: 'Cancelled', cancellationReason: reason } : a))
+      );
+      setIsCancelModalOpen(false);
+    } catch (error: any) {
+      toast.error(`Failed to cancel: ${error.message || 'Unknown error'}`);
     } finally {
       setIsUpdating(false);
     }
@@ -332,10 +402,10 @@ const Appointments: React.FC = () => {
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {[
-          { label: "Today's Schedule", count: todaysCount, icon: CalendarOutlineIcon, color: "blue", onClick: () => setDateFilter('today') },
-          { label: "Upcoming", count: upcomingCount, icon: ClockIcon, color: "purple", onClick: () => setDateFilter('upcoming') },
-          { label: "Scheduled", count: scheduledCount, icon: CalendarOutlineIcon, color: "yellow", onClick: () => setStatusFilter('Scheduled') },
-          { label: "Completed", count: completedCount, icon: CheckCircleIcon, color: "green", onClick: () => setStatusFilter('Completed') },
+          { label: "Today's Schedule", count: todaysCount, icon: CalendarOutlineIcon, color: "blue", onClick: () => { setStatusFilter('all'); setTypeFilter('all'); setDateFilter('today'); } },
+          { label: "Upcoming", count: upcomingCount, icon: ClockIcon, color: "purple", onClick: () => { setStatusFilter('all'); setTypeFilter('all'); setDateFilter('upcoming'); } },
+          { label: "Scheduled", count: scheduledCount, icon: CalendarOutlineIcon, color: "yellow", onClick: () => { setDateFilter('all'); setTypeFilter('all'); setStatusFilter('Scheduled'); } },
+          { label: "Completed", count: completedCount, icon: CheckCircleIcon, color: "green", onClick: () => { setDateFilter('all'); setTypeFilter('all'); setStatusFilter('Completed'); } },
         ].map((stat, i) => (
           <motion.div
             key={stat.label}
@@ -519,7 +589,7 @@ const Appointments: React.FC = () => {
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-2">
-                                <Avatar seed={appt.patientId || appt.patientName} fallbackInitials={getPatientName(appt).charAt(0)} size="sm" />
+                                <Avatar seed={getPatientName(appt)} fallbackInitials={getPatientName(appt).charAt(0)} size="sm" />
                                 <span className="font-semibold text-sm">{getPatientName(appt)}</span>
                               </div>
                             </TableCell>
@@ -591,12 +661,12 @@ const Appointments: React.FC = () => {
                                 )}
 
                                 {/* Cancel */}
-                                {(appt.status === 'Scheduled') && (
+                                {canCancelAppointment && appt.status === 'Scheduled' && (
                                   <Button
                                     variant="ghost"
                                     size="sm"
                                     className="h-8 w-8 p-0 text-orange-500 hover:text-orange-600 hover:bg-orange-100 rounded-full transition-all"
-                                    onClick={() => handleUpdateStatus(apptId, 'Cancelled')}
+                                    onClick={() => handleOpenCancelModal(appt)}
                                     title="Cancel Appointment"
                                     disabled={isUpdating}
                                   >
@@ -699,6 +769,12 @@ const Appointments: React.FC = () => {
                   <p className="mt-1 text-sm text-muted-foreground">{selectedAppointment.notes}</p>
                 </div>
               )}
+              {selectedAppointment.cancellationReason && (
+                <div>
+                  <Label className="text-xs text-muted-foreground uppercase tracking-wide">Cancellation Reason</Label>
+                  <p className="mt-1 text-sm text-orange-600">{selectedAppointment.cancellationReason}</p>
+                </div>
+              )}
               {selectedAppointment.selectedLabService && (
                 <div>
                   <Label className="text-xs text-muted-foreground uppercase tracking-wide">Lab Service</Label>
@@ -737,12 +813,29 @@ const Appointments: React.FC = () => {
                 <Label className="text-sm font-medium">Patient</Label>
                 <p className="text-muted-foreground text-sm mt-1">{getPatientName(selectedAppointment)}</p>
               </div>
-              <div>
-                <Label className="text-sm font-medium">Date & Time</Label>
-                <p className="text-muted-foreground text-sm mt-1">
-                  {new Date(selectedAppointment.appointmentDateTime).toLocaleString()}
-                </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label htmlFor="edit-date" className="text-sm font-medium">Date</Label>
+                  <Input
+                    id="edit-date"
+                    type="date"
+                    value={editDate}
+                    onChange={e => setEditDate(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-time" className="text-sm font-medium">Time</Label>
+                  <Input
+                    id="edit-time"
+                    type="time"
+                    value={editTime}
+                    onChange={e => setEditTime(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
               </div>
+              <p className="text-xs text-muted-foreground -mt-2">Change the date/time to reschedule this appointment.</p>
               <div>
                 <Label htmlFor="edit-status" className="text-sm font-medium">Status</Label>
                 <select
@@ -751,9 +844,11 @@ const Appointments: React.FC = () => {
                   onChange={e => setEditStatus(e.target.value)}
                   className="mt-1 w-full h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
                 >
-                  {appointmentStatuses.map(s => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
+                  {appointmentStatuses
+                    .filter(s => canCancelAppointment || s !== 'Cancelled')
+                    .map(s => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
                 </select>
               </div>
               <div>
@@ -773,6 +868,44 @@ const Appointments: React.FC = () => {
             <Button variant="outline" onClick={() => setIsEditModalOpen(false)}>Cancel</Button>
             <Button onClick={handleSaveEdit} disabled={isUpdating}>
               {isUpdating ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Cancel Appointment Modal */}
+      <Dialog open={isCancelModalOpen} onOpenChange={setIsCancelModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Cancel Appointment</DialogTitle>
+          </DialogHeader>
+          {apptToCancel && (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Cancel the appointment for <span className="font-semibold text-foreground">{getPatientName(apptToCancel)}</span> on{' '}
+                {new Date(apptToCancel.appointmentDateTime).toLocaleString()}?
+              </p>
+              <div>
+                <Label htmlFor="cancel-reason" className="text-sm font-medium">Reason (optional)</Label>
+                <textarea
+                  id="cancel-reason"
+                  value={cancelReason}
+                  onChange={e => setCancelReason(e.target.value)}
+                  rows={3}
+                  placeholder="e.g. Patient rescheduled, doctor unavailable..."
+                  className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsCancelModalOpen(false)}>Keep Appointment</Button>
+            <Button
+              onClick={handleConfirmCancel}
+              disabled={isUpdating}
+              className="bg-orange-600 hover:bg-orange-700 text-white"
+            >
+              {isUpdating ? 'Cancelling...' : 'Cancel Appointment'}
             </Button>
           </DialogFooter>
         </DialogContent>

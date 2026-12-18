@@ -53,6 +53,24 @@ const appointmentSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  cancellationReason: {
+    type: String,
+    trim: true
+  },
+  checkedInAt: {
+    type: Date
+  },
+  cancelledAt: {
+    type: Date
+  },
+  cancelledBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  },
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  },
   visitId: { // Optional link to the actual visit/encounter created from this appointment
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Visit'

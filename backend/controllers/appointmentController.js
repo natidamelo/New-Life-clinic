@@ -1,7 +1,7 @@
 const Appointment = require('../models/Appointment');
 const Patient = require('../models/Patient');
 const User = require('../models/User');
-const { checkDoctorAvailability } = require('../utils/appointmentValidation');
+const { checkDoctorAvailability, getDoctorDayAvailability, parseClinicDateTime, getClinicDateParts } = require('../utils/appointmentValidation');
 
 // @desc    Get all appointment
 // @route   GET /api/appointment
@@ -98,6 +98,7 @@ const createappointment = async (req, res) => {
       reason: reason,
       notes: notes,
       status: 'Scheduled',
+      createdBy: req.user && req.user._id ? req.user._id : undefined,
       selectedLabService: selectedLabService || null,
       selectedImagingService: selectedImagingService || null
     });
@@ -277,10 +278,23 @@ const getAppointments = async (req, res) => {
 
 const getAppointmentById = async (req, res) => {
   try {
+    const appointment = await Appointment.findById(req.params.id)
+      .populate('patientId', 'firstName lastName patientId')
+      .populate('doctorId', 'firstName lastName')
+      .populate('selectedLabService', 'name price category description')
+      .populate('selectedImagingService', 'name price category description');
+
+    if (!appointment) {
+      return res.status(404).json({
+        success: false,
+        message: 'Appointment not found'
+      });
+    }
+
     res.json({
       success: true,
-      message: 'Get appointment by ID endpoint working',
-      data: null
+      message: 'Appointment retrieved successfully',
+      data: appointment
     });
   } catch (error) {
     console.error('Error fetching appointment by ID:', error);
@@ -294,10 +308,83 @@ const getAppointmentById = async (req, res) => {
 
 const getAvailableTimeSlots = async (req, res) => {
   try {
+    const { doctorId, date } = req.query; // date = 'YYYY-MM-DD'
+    if (!doctorId || !date) {
+      return res.status(400).json({
+        success: false,
+        message: 'doctorId and date are required'
+      });
+    }
+
+    const doctor = await User.findById(doctorId).lean();
+    if (!doctor) {
+      return res.status(404).json({
+        success: false,
+        message: 'Doctor not found'
+      });
+    }
+
+    // Respect the doctor's working hours / day-off overrides for that date
+    const day = getDoctorDayAvailability(doctor, date);
+    if (day.status === 'off') {
+      return res.json({ success: true, message: 'Doctor is off on this date', data: [] });
+    }
+
+    const slotMinutes = Number(req.query.slotMinutes) || 30;
+    const duration = Number(req.query.duration) || slotMinutes;
+
+    const toMinutes = (str, fallback) => {
+      const value = str || fallback;
+      const [h, m] = String(value).split(':').map(Number);
+      return (Number.isFinite(h) ? h : 9) * 60 + (Number.isFinite(m) ? m : 0);
+    };
+    const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+    const winStart = toMinutes(day.startTime, '09:00');
+    const winEnd = toMinutes(day.endTime, '17:00');
+
+    // Load appointments around the target clinic day and keep only that day's active ones
+    const dayStart = parseClinicDateTime(`${date}T00:00:00`);
+    const dayEnd = parseClinicDateTime(`${date}T23:59:59`);
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const booked = await Appointment.find({
+      doctorId,
+      status: { $nin: ['Cancelled', 'No Show'] },
+      appointmentDateTime: { $gte: new Date(dayStart.getTime() - DAY_MS), $lte: new Date(dayEnd.getTime() + DAY_MS) }
+    }).lean();
+
+    const bookedRanges = booked
+      .map((appt) => {
+        const parts = getClinicDateParts(new Date(appt.appointmentDateTime));
+        const start = parts.minutesSinceMidnight;
+        return { dateKey: parts.dateKey, start, end: start + (Number(appt.durationMinutes) || 30) };
+      })
+      .filter((r) => r.dateKey === date);
+
+    const now = getClinicDateParts(new Date());
+    const nowMinutes = now.minutesSinceMidnight;
+    const isToday = now.dateKey === date;
+
+    const slots = [];
+    for (let start = winStart; start + duration <= winEnd; start += slotMinutes) {
+      const end = start + duration;
+      const overlaps = bookedRanges.some((r) => start < r.end && end > r.start);
+      const inPast = isToday && start <= nowMinutes;
+      if (overlaps || inPast) continue;
+      slots.push({
+        id: `${date}-${fmt(start)}`,
+        doctorId,
+        date,
+        startTime: fmt(start),
+        endTime: fmt(end),
+        isBooked: false
+      });
+    }
+
     res.json({
       success: true,
-      message: 'Get available time slots endpoint working',
-      data: []
+      message: 'Available slots retrieved successfully',
+      data: slots
     });
   } catch (error) {
     console.error('Error fetching available time slots:', error);
@@ -363,7 +450,8 @@ const createAppointment = async (req, res) => {
       type: type,
       reason: reason || '',
       notes: notes || '',
-      status: 'Scheduled'
+      status: 'Scheduled',
+      createdBy: req.user && req.user._id ? req.user._id : undefined
     });
 
     const savedAppointment = await appointment.save();
@@ -393,7 +481,7 @@ const createAppointment = async (req, res) => {
 const updateAppointment = async (req, res) => {
   try {
     const { id } = req.params;
-    const { patientId, doctorId, appointmentDateTime, date, time, durationMinutes, duration, type, reason, notes, status, selectedLabService, selectedImagingService } = req.body;
+    const { patientId, doctorId, appointmentDateTime, date, time, durationMinutes, duration, type, reason, notes, status, selectedLabService, selectedImagingService, cancellationReason } = req.body;
 
     const existingAppt = await Appointment.findById(id);
     if (!existingAppt) {
@@ -446,6 +534,17 @@ const updateAppointment = async (req, res) => {
     if (reason !== undefined) existingAppt.reason = reason;
     if (notes !== undefined) existingAppt.notes = notes;
     if (status) existingAppt.status = status;
+
+    // Capture audit information for lifecycle transitions
+    if (status === 'Cancelled') {
+      existingAppt.cancelledAt = new Date();
+      if (req.user && req.user._id) existingAppt.cancelledBy = req.user._id;
+      if (typeof cancellationReason === 'string') existingAppt.cancellationReason = cancellationReason;
+    }
+    if (status === 'Checked In' && !existingAppt.checkedInAt) {
+      existingAppt.checkedInAt = new Date();
+    }
+
     if (selectedLabService !== undefined) existingAppt.selectedLabService = selectedLabService || null;
     if (selectedImagingService !== undefined) existingAppt.selectedImagingService = selectedImagingService || null;
 
