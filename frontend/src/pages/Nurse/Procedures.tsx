@@ -698,7 +698,20 @@ const Procedures: React.FC = () => {
     }
   };
 
+  // A wound care procedure is not assessable until the wound assessment has been filled in
+  const isWoundAssessmentPending = (procedure: Procedure) => {
+    if (procedure.procedureType !== 'wound_care') return false;
+    const location = procedure.woundDetails?.woundLocation;
+    return !location || location === 'To be assessed';
+  };
+
   const handleCompleteProcedure = async (procedure: Procedure) => {
+    // Wound care procedures cannot be completed until the wound assessment is filled in
+    if (isWoundAssessmentPending(procedure)) {
+      toast.error('Complete the wound assessment before completing this procedure.');
+      return;
+    }
+
     // A course can only be finished once every visit session is completed
     try {
       const token = getToken();
@@ -1554,7 +1567,9 @@ const Procedures: React.FC = () => {
                   <Button 
                     size="sm" 
                     onClick={() => handleCompleteProcedure(procedure)}
-                    className="bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors"
+                    disabled={isWoundAssessmentPending(procedure)}
+                    title={isWoundAssessmentPending(procedure) ? 'Complete the wound assessment first' : undefined}
+                    className="bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Complete
                   </Button>
@@ -1742,10 +1757,7 @@ const Procedures: React.FC = () => {
                               </Button>
                               <Button 
                                 size="sm" 
-                                onClick={() => {
-                                  setSelectedProcedure(session);
-                                  setShowCompletionModal(true);
-                                }}
+                                onClick={() => handleCompleteProcedure(session)}
                                 className="bg-green-600 hover:bg-green-700 text-white text-[11px] px-2.5 py-1 h-7.5 font-semibold transition-colors"
                               >
                                 Complete
@@ -1755,10 +1767,7 @@ const Procedures: React.FC = () => {
                           {session.status === 'in_progress' && (
                             <Button 
                               size="sm" 
-                              onClick={() => {
-                                  setSelectedProcedure(session);
-                                  setShowCompletionModal(true);
-                              }}
+                              onClick={() => handleCompleteProcedure(session)}
                               className="bg-green-600 hover:bg-green-700 text-white text-[11px] px-2.5 py-1 h-7.5 font-semibold transition-colors"
                             >
                               Complete
@@ -1786,7 +1795,9 @@ const Procedures: React.FC = () => {
                   <Button 
                     size="sm" 
                     onClick={() => handleCompleteProcedure(group.main)}
-                    className="bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors"
+                    disabled={isWoundAssessmentPending(group.main)}
+                    title={isWoundAssessmentPending(group.main) ? 'Complete the wound assessment first' : undefined}
+                    className="bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Complete
                   </Button>

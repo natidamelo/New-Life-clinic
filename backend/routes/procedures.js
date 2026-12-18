@@ -324,6 +324,16 @@ router.patch('/:id/status', auth, async (req, res) => {
 
     // A procedure that has treatment sessions cannot be completed until every session is completed
     if (status === 'completed') {
+      // Wound care procedures require a completed wound assessment first
+      if (procedure.procedureType === 'wound_care') {
+        const woundLocation = procedure.woundDetails?.woundLocation;
+        if (!woundLocation || woundLocation === 'To be assessed') {
+          return res.status(400).json({
+            error: 'Wound assessment must be completed before completing this procedure'
+          });
+        }
+      }
+
       const pendingSession = await Procedure.findOne({
         previousVisitId: procedure._id,
         status: { $ne: 'completed' }
