@@ -29,6 +29,7 @@ import SharedAppointmentForm from '../components/SharedAppointmentForm';
 import api from '../services/apiService';
 import StatusBadge from '../components/StatusBadge';
 import Avatar from '../components/Avatar';
+import { useAuth } from '../context/AuthContext';
 
 const safeArray = <T,>(data: T[] | null | undefined): T[] => {
   return Array.isArray(data) ? data : [];
@@ -131,6 +132,10 @@ const Appointments: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const passedPatientId = location.state?.patientId;
+
+  const { user } = useAuth();
+  // Mirror backend permissions: only admin/reception may delete (super_admin bypasses all checks)
+  const canDeleteAppointment = ['admin', 'super_admin', 'reception'].includes(user?.role || '');
 
   useEffect(() => {
     fetchAppointments();
@@ -600,15 +605,17 @@ const Appointments: React.FC = () => {
                                 )}
 
                                 {/* Delete */}
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-100 rounded-full transition-all"
-                                  onClick={() => handleDeleteAppointment(apptId)}
-                                  title="Delete Appointment"
-                                >
-                                  <TrashIcon className="w-4 h-4" />
-                                </Button>
+                                {canDeleteAppointment && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-100 rounded-full transition-all"
+                                    onClick={() => handleDeleteAppointment(apptId)}
+                                    title="Delete Appointment"
+                                  >
+                                    <TrashIcon className="w-4 h-4" />
+                                  </Button>
+                                )}
                               </div>
                             </TableCell>
                           </motion.tr>
