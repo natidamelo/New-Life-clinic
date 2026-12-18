@@ -218,6 +218,7 @@ const Procedures: React.FC = () => {
   });
   const [expandedProcedures, setExpandedProcedures] = useState<Set<string>>(new Set());
   const [photoUploading, setPhotoUploading] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [woundAssessmentData, setWoundAssessmentData] = useState({
     patientName: '',
     woundType: 'acute_wound',
@@ -337,6 +338,16 @@ const Procedures: React.FC = () => {
   useEffect(() => {
     fetchProcedures();
   }, []);
+
+  // Close the image lightbox on Escape
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxImage(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxImage]);
 
   // Convert an ISO date into the value shape a datetime-local input expects
   const toLocalInput = (dateVal: string) => {
@@ -1403,7 +1414,7 @@ const Procedures: React.FC = () => {
                             src={`${API_BASE_URL}${procedure.woundAssessment.photoUrl}`} 
                             alt="Wound site" 
                             className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform"
-                            onClick={() => window.open(`${API_BASE_URL}${procedure.woundAssessment.photoUrl}`, '_blank')}
+                            onClick={() => setLightboxImage(`${API_BASE_URL}${procedure.woundAssessment.photoUrl}`)}
                           />
                         </div>
                         <span className="text-[10px] text-slate-400 font-mono">(Click thumbnail to view full image)</span>
@@ -2222,6 +2233,29 @@ const Procedures: React.FC = () => {
         </div>
       )}
 
+      {/* Image Lightbox */}
+      {lightboxImage && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setLightboxImage(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxImage(null)}
+            className="absolute top-4 right-4 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 rounded-full p-2 transition-colors"
+            aria-label="Close image"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          <img
+            src={lightboxImage}
+            alt="Wound site full view"
+            className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
+
       {/* Wound Assessment Modal */}
        {showWoundAssessmentModal && selectedProcedure && (
          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -2418,7 +2452,8 @@ const Procedures: React.FC = () => {
                           <img 
                             src={`${API_BASE_URL}${woundAssessmentData.photoUrl}`} 
                             alt="Wound site preview" 
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform"
+                            onClick={() => setLightboxImage(`${API_BASE_URL}${woundAssessmentData.photoUrl}`)}
                           />
                         </div>
                         <div className="flex-1">
@@ -2727,7 +2762,7 @@ const Procedures: React.FC = () => {
                                     src={`${API_BASE_URL}${url}`} 
                                     alt={`Wound progress ${idx + 1}`} 
                                     className="w-full h-full object-cover cursor-pointer"
-                                    onClick={() => window.open(`${API_BASE_URL}${url}`, '_blank')}
+                                    onClick={() => setLightboxImage(`${API_BASE_URL}${url}`)}
                                   />
                                 </div>
                               ))
@@ -2738,7 +2773,7 @@ const Procedures: React.FC = () => {
                                     src={`${API_BASE_URL}${visit.woundAssessment.photoUrl}`} 
                                     alt="Wound progress" 
                                     className="w-full h-full object-cover cursor-pointer"
-                                    onClick={() => window.open(`${API_BASE_URL}${visit.woundAssessment.photoUrl}`, '_blank')}
+                                    onClick={() => setLightboxImage(`${API_BASE_URL}${visit.woundAssessment.photoUrl}`)}
                                   />
                                 </div>
                               )
