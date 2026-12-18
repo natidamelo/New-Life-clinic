@@ -102,6 +102,9 @@ const procedureSchema = new mongoose.Schema({
   complications: {
     type: String
   },
+  cancellationReason: {
+    type: String
+  },
   followUpRequired: {
     type: Boolean,
     default: false

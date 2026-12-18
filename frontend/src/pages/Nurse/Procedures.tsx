@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
@@ -7,7 +7,7 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
-import { Calendar, Clock, User, Wrench, Search, FileText, CheckCircle2, ClipboardList, Layers, AlertCircle, Thermometer, Activity } from 'lucide-react';
+import { Calendar, Clock, User, Search, FileText, CheckCircle2, ClipboardList, Layers, AlertCircle, Thermometer, Activity, Plus, CalendarClock, Pencil, AlertTriangle, Loader2, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import WoundCareSchedule from '../../components/WoundCareSchedule';
 import EarIrrigationAssessment from '../../components/EarIrrigationAssessment';
@@ -20,6 +20,8 @@ interface Procedure {
     _id: string;
     firstName: string;
     lastName: string;
+    patientId?: string;
+    dateOfBirth?: string;
   };
   patientName: string;
   procedureType: string;
@@ -29,6 +31,8 @@ interface Procedure {
   status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
   priority: 'low' | 'normal' | 'high' | 'urgent';
   scheduledTime: string;
+  completedTime?: string;
+  cancellationReason?: string;
   duration: number;
   location: string;
   roomNumber?: string;
@@ -304,9 +308,194 @@ const Procedures: React.FC = () => {
     preProcedureNotes: ''
   });
 
+  // Searchable patient picker for the New Procedure form
+  const [patientQuery, setPatientQuery] = useState('');
+  const [patientOptions, setPatientOptions] = useState<any[]>([]);
+  const [patientSearching, setPatientSearching] = useState(false);
+  const [pickedPatient, setPickedPatient] = useState<any | null>(null);
+
+  // Reschedule / edit procedure
+  const [showRescheduleModal, setShowRescheduleModal] = useState(false);
+  const [savingReschedule, setSavingReschedule] = useState(false);
+  const [rescheduleData, setRescheduleData] = useState({
+    scheduledTime: '',
+    duration: '',
+    priority: 'normal',
+    location: '',
+    roomNumber: '',
+    instructions: '',
+    procedureName: '',
+    description: ''
+  });
+
+  // Cancel procedure with a reason
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<Procedure | null>(null);
+
   useEffect(() => {
     fetchProcedures();
   }, []);
+
+  // Convert an ISO date into the value shape a datetime-local input expects
+  const toLocalInput = (dateVal: string) => {
+    const d = new Date(dateVal);
+    if (isNaN(d.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  // Debounced patient lookup backed by the quick-load endpoint
+  const patientSearchTimer = useRef<number | null>(null);
+
+  const runPatientSearch = async (term: string) => {
+    try {
+      setPatientSearching(true);
+      const token = getToken();
+      const res = await fetch(
+        `${API_BASE_URL}/api/patients/quick-load?search=${encodeURIComponent(term)}&limit=20&includeCompleted=true`,
+        { headers: { 'Authorization': `Bearer ${token}` } }
+      );
+      const data = await res.json();
+      setPatientOptions(data?.patients || data?.data || []);
+    } catch (error) {
+      console.error('Patient search failed:', error);
+      setPatientOptions([]);
+    } finally {
+      setPatientSearching(false);
+    }
+  };
+
+  const searchPatients = (q: string) => {
+    setPatientQuery(q);
+    setPickedPatient(null);
+    setFormData(prev => ({ ...prev, patientId: '' }));
+
+    if (patientSearchTimer.current) {
+      window.clearTimeout(patientSearchTimer.current);
+    }
+    if (q.trim().length < 2) {
+      setPatientOptions([]);
+      return;
+    }
+    patientSearchTimer.current = window.setTimeout(() => runPatientSearch(q.trim()), 300);
+  };
+
+  const pickPatient = (patient: any) => {
+    const id = patient._id || patient.id;
+    setPickedPatient(patient);
+    setFormData(prev => ({ ...prev, patientId: id }));
+    setPatientQuery(`${patient.firstName} ${patient.lastName}`);
+    setPatientOptions([]);
+  };
+
+  const resetNewProcedureForm = () => {
+    setPatientQuery('');
+    setPatientOptions([]);
+    setPickedPatient(null);
+    setFormData({
+      patientId: '',
+      procedureType: '',
+      procedureName: '',
+      description: '',
+      priority: 'normal',
+      scheduledTime: '',
+      duration: '',
+      location: 'Ward',
+      roomNumber: '',
+      bedNumber: '',
+      instructions: '',
+      preProcedureNotes: ''
+    });
+  };
+
+  const openReschedule = (procedure: Procedure) => {
+    setSelectedProcedure(procedure);
+    setRescheduleData({
+      scheduledTime: toLocalInput(procedure.scheduledTime),
+      duration: String(procedure.duration ?? ''),
+      priority: procedure.priority || 'normal',
+      location: procedure.location || '',
+      roomNumber: procedure.roomNumber || '',
+      instructions: procedure.instructions || '',
+      procedureName: procedure.procedureName || '',
+      description: procedure.description || ''
+    });
+    setShowRescheduleModal(true);
+  };
+
+  const submitReschedule = async () => {
+    if (!selectedProcedure) return;
+    if (!rescheduleData.scheduledTime) {
+      toast.error('Please choose a new date and time');
+      return;
+    }
+    const durationNum = parseInt(rescheduleData.duration, 10);
+    if (!durationNum || durationNum < 5) {
+      toast.error('Duration must be at least 5 minutes');
+      return;
+    }
+    try {
+      setSavingReschedule(true);
+      const token = getToken();
+      const response = await fetch(`${API_BASE_URL}/api/procedures/${selectedProcedure._id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          scheduledTime: rescheduleData.scheduledTime,
+          duration: durationNum,
+          priority: rescheduleData.priority,
+          location: rescheduleData.location,
+          roomNumber: rescheduleData.roomNumber,
+          instructions: rescheduleData.instructions,
+          procedureName: rescheduleData.procedureName,
+          description: rescheduleData.description
+        })
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to update procedure');
+      }
+      toast.success('Procedure updated successfully');
+      setShowRescheduleModal(false);
+      setSelectedProcedure(null);
+      fetchProcedures();
+    } catch (error: any) {
+      console.error('Reschedule error:', error);
+      toast.error(error.message || 'Failed to update procedure');
+    } finally {
+      setSavingReschedule(false);
+    }
+  };
+
+  const openCancel = (procedure: Procedure) => {
+    setCancelTarget(procedure);
+    setCancelReason('');
+    setShowCancelModal(true);
+  };
+
+  const confirmCancel = async () => {
+    if (!cancelTarget) return;
+    if (!cancelReason.trim()) {
+      toast.error('Please enter a cancellation reason');
+      return;
+    }
+    try {
+      setCancelling(true);
+      await updateStatus(cancelTarget._id, 'cancelled', { cancellationReason: cancelReason.trim() });
+      setShowCancelModal(false);
+      setCancelTarget(null);
+      setCancelReason('');
+    } catch (error) {
+      // updateStatus already surfaces the error toast
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   const fetchVisitHistory = async (patientId: string) => {
     try {
@@ -425,6 +614,16 @@ const Procedures: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!formData.patientId) {
+      toast.error('Please select a patient from the search results');
+      return;
+    }
+    if (!formData.duration) {
+      toast.error('Please enter a procedure duration in minutes');
+      return;
+    }
+
     try {
       const token = getToken();
       if (!token) {
@@ -443,24 +642,15 @@ const Procedures: React.FC = () => {
       if (response.ok) {
         toast.success('Procedure created successfully');
         setShowForm(false);
-        setFormData({
-          patientId: '',
-          procedureType: '',
-          procedureName: '',
-          description: '',
-          priority: 'normal',
-          scheduledTime: '',
-          duration: '', // Let user specify duration
-          location: 'Ward',
-          roomNumber: '',
-          bedNumber: '',
-          instructions: '',
-          preProcedureNotes: ''
-        });
+        resetNewProcedureForm();
         fetchProcedures();
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || `Failed to create procedure (${response.status})`);
       }
-    } catch (error) {
-      toast.error('Failed to create procedure');
+    } catch (error: any) {
+      console.error('Create procedure error:', error);
+      toast.error(error.message || 'Failed to create procedure');
     }
   };
 
@@ -831,24 +1021,69 @@ const Procedures: React.FC = () => {
   // Filter out blood pressure procedures first
   const nonBloodPressureProcedures = procedures.filter(procedure => !isBloodPressureProcedure(procedure));
 
+  // A procedure is overdue when it is still open but its scheduled time has passed
+  const isOverdue = (procedure: Procedure) => {
+    if (procedure.status === 'completed' || procedure.status === 'cancelled') return false;
+    const t = new Date(procedure.scheduledTime).getTime();
+    return !isNaN(t) && t < Date.now();
+  };
+
+  const PRIORITY_WEIGHT: Record<string, number> = { urgent: 0, high: 1, normal: 2, low: 3 };
+
+  // Queue order: overdue first, then by priority, then earliest scheduled time
+  const compareQueue = (a: Procedure, b: Procedure) => {
+    const keyA = [isOverdue(a) ? 0 : 1, PRIORITY_WEIGHT[a.priority] ?? 2, new Date(a.scheduledTime).getTime() || 0];
+    const keyB = [isOverdue(b) ? 0 : 1, PRIORITY_WEIGHT[b.priority] ?? 2, new Date(b.scheduledTime).getTime() || 0];
+    for (let i = 0; i < keyA.length; i++) {
+      if (keyA[i] !== keyB[i]) return keyA[i] - keyB[i];
+    }
+    return 0;
+  };
+
+  // Filter predicate shared by the list and the filter chips
+  const matchesFilter = (procedure: Procedure) => {
+    if (filter === 'all') return true;
+    if (filter === 'overdue') return isOverdue(procedure);
+    if (filter === 'urgent') return procedure.priority === 'urgent' && procedure.status !== 'completed' && procedure.status !== 'cancelled';
+    return procedure.status === filter;
+  };
+
+  const matchesSearch = (procedure: Procedure) => {
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return true;
+    return (procedure.patientName || '').toLowerCase().includes(term) ||
+           (procedure.procedureName || '').toLowerCase().includes(term) ||
+           (procedure.patientId?.patientId || '').toLowerCase().includes(term);
+  };
+
   // Group and filter procedures (excluding blood pressure)
   const { grouped, standalone } = groupProcedures(nonBloodPressureProcedures);
-  
-  const filteredStandalone = standalone.filter(procedure => {
-    const matchesStatus = filter === 'all' || procedure.status === filter;
-    const matchesSearch = procedure.patientName.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          procedure.procedureName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (procedure.patientId?.patientId && procedure.patientId.patientId.toLowerCase().includes(searchTerm.toLowerCase()));
-    return matchesStatus && matchesSearch;
-  });
+  const groupedEntries = Object.entries(grouped);
 
-  const filteredGrouped = Object.entries(grouped).filter(([_, group]) => {
-    const matchesStatus = filter === 'all' || group.main.status === filter || group.sessions.some(session => session.status === filter);
-    const matchesSearch = group.main.patientName.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          group.main.procedureName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (group.main.patientId?.patientId && group.main.patientId.patientId.toLowerCase().includes(searchTerm.toLowerCase()));
-    return matchesStatus && matchesSearch;
-  });
+  const filteredStandalone = standalone.filter(p => matchesFilter(p) && matchesSearch(p));
+
+  const filteredGrouped = groupedEntries.filter(([_, group]) =>
+    (matchesFilter(group.main) || group.sessions.some(session => matchesFilter(session))) && matchesSearch(group.main)
+  );
+
+  // One ordered queue so urgent / overdue work surfaces at the top of the page
+  const queueEntries = [
+    ...standalone.map(p => ({ id: p._id, main: p, isGrouped: false })),
+    ...groupedEntries.map(([id, group]) => ({ id, main: group.main, isGrouped: true }))
+  ].sort((a, b) => compareQueue(a.main, b.main));
+
+  const queueOrder: Record<string, number> = {};
+  queueEntries.forEach((entry, index) => { queueOrder[entry.id] = index; });
+
+  // Live counts for the filter chips (counted per rendered card)
+  const chipCounts = {
+    all: queueEntries.length,
+    scheduled: queueEntries.filter(e => e.main.status === 'scheduled').length,
+    in_progress: queueEntries.filter(e => e.main.status === 'in_progress').length,
+    completed: queueEntries.filter(e => e.main.status === 'completed').length,
+    overdue: queueEntries.filter(e => isOverdue(e.main)).length,
+    urgent: queueEntries.filter(e => e.main.priority === 'urgent' && e.main.status !== 'completed' && e.main.status !== 'cancelled').length
+  };
 
   // Calculate Clinical Stats (EHR Cockpit Overview)
   const stats = {
@@ -884,20 +1119,31 @@ const Procedures: React.FC = () => {
   return (
     <div className="p-6 space-y-6 bg-slate-50/50 min-h-screen">
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-xl border border-slate-200/80 shadow-xs">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-slate-900 via-slate-800 to-blue-900 p-6 rounded-xl border border-slate-700 shadow-sm">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-            <ClipboardList className="w-7 h-7 text-blue-600" />
+          <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center">
+              <ClipboardList className="w-5 h-5 text-blue-300" />
+            </span>
             Nursing Procedures Queue
           </h1>
-          <p className="text-slate-500 text-sm mt-1">Epic Systems EHR Hyperspace Dashboard • Manage clinical procedures & assessments</p>
+          <p className="text-slate-300 text-sm mt-1.5">
+            Epic Systems EHR Hyperspace Dashboard • Manage clinical procedures &amp; assessments
+          </p>
         </div>
         <div className="flex gap-2.5">
-          <Button onClick={fetchProcedures} variant="outline" className="border-slate-200 text-slate-600 font-semibold hover:bg-slate-50">
+          <Button
+            onClick={fetchProcedures}
+            variant="outline"
+            className="border-white/20 bg-white/5 text-slate-100 font-semibold hover:bg-white/15 hover:text-white"
+          >
             Refresh
           </Button>
-          <Button onClick={() => setShowForm(true)} className="bg-blue-600 hover:bg-blue-700 text-white font-semibold">
-            <Wrench className="w-4 h-4 mr-2" />
+          <Button
+            onClick={() => { resetNewProcedureForm(); setShowForm(true); }}
+            className="bg-blue-500 hover:bg-blue-400 text-white font-semibold shadow-sm"
+          >
+            <Plus className="w-4 h-4 mr-2" />
             New Procedure
           </Button>
         </div>
@@ -912,6 +1158,11 @@ const Procedures: React.FC = () => {
           <div>
             <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block">Active Queue</span>
             <span className="text-2xl font-bold text-slate-800">{stats.scheduled} Scheduled</span>
+            {chipCounts.overdue > 0 && (
+              <span className="text-[10px] font-bold text-red-600 flex items-center gap-1 mt-0.5">
+                <AlertTriangle className="w-3 h-3" /> {chipCounts.overdue} past due
+              </span>
+            )}
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center gap-3">
@@ -928,7 +1179,7 @@ const Procedures: React.FC = () => {
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block">Discharged Today</span>
+            <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider block">Completed Today</span>
             <span className="text-2xl font-bold text-slate-800">{stats.completedToday} Completed</span>
           </div>
         </div>
@@ -943,30 +1194,58 @@ const Procedures: React.FC = () => {
         </div>
       </div>
 
-      {/* Chart Search & Filter Controls */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row gap-3 items-center">
-        <div className="relative flex-1 w-full">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-          <Input
-            placeholder="Search chart by patient name, MRN/ID or procedure name..."
-            className="pl-9 bg-slate-50/50 border-slate-200 focus:bg-white"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+      {/* Chart Search & Filter Controls (sticky worklist toolbar) */}
+      <div className="sticky top-0 z-20 bg-white/95 backdrop-blur p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col gap-3">
+        <div className="flex flex-col md:flex-row gap-3 items-center">
+          <div className="relative flex-1 w-full">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Input
+              placeholder="Search chart by patient name, MRN/ID or procedure name..."
+              className="pl-9 bg-slate-50/50 border-slate-200 focus:bg-white"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <span className="text-[11px] font-semibold text-slate-400 whitespace-nowrap">
+            {filteredStandalone.length + filteredGrouped.length} of {chipCounts.all} shown
+          </span>
         </div>
-        <div className="w-full md:w-auto">
-          <Select value={filter} onValueChange={setFilter}>
-            <SelectTrigger className="w-full md:w-48 border-slate-200">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Procedures</SelectItem>
-              <SelectItem value="scheduled">Scheduled</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
-            </SelectContent>
-          </Select>
+
+        <div className="flex flex-wrap gap-1.5">
+          {([
+            { key: 'all', label: 'All', count: chipCounts.all },
+            { key: 'scheduled', label: 'Scheduled', count: chipCounts.scheduled },
+            { key: 'in_progress', label: 'In Progress', count: chipCounts.in_progress },
+            { key: 'completed', label: 'Completed', count: chipCounts.completed },
+            { key: 'overdue', label: 'Overdue', count: chipCounts.overdue },
+            { key: 'urgent', label: 'Urgent', count: chipCounts.urgent },
+            { key: 'cancelled', label: 'Cancelled', count: chipCounts.cancelled }
+          ] as const).map((chip) => {
+            const isActive = filter === chip.key;
+            const activeClass =
+              chip.key === 'overdue' ? 'bg-red-600 text-white border-red-600'
+              : chip.key === 'urgent' ? 'bg-amber-500 text-white border-amber-500'
+              : 'bg-slate-900 text-white border-slate-900';
+            const idleClass =
+              chip.key === 'overdue' ? 'bg-white text-red-600 border-red-200 hover:bg-red-50'
+              : chip.key === 'urgent' ? 'bg-white text-amber-600 border-amber-200 hover:bg-amber-50'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+            return (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={() => setFilter(chip.key)}
+                className={`px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-wide transition-colors flex items-center gap-1.5 ${isActive ? activeClass : idleClass}`}
+              >
+                {chip.key === 'overdue' && <AlertTriangle className="w-3.5 h-3.5" />}
+                {chip.key === 'urgent' && <AlertCircle className="w-3.5 h-3.5" />}
+                {chip.label}
+                <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-white/20' : 'bg-slate-100 text-slate-500'}`}>
+                  {chip.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -982,26 +1261,41 @@ const Procedures: React.FC = () => {
 
         {/* Standalone Procedures */}
         {filteredStandalone.map((procedure) => (
-          <div key={procedure._id} className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden flex flex-col md:flex-row hover:border-blue-400/80 hover:shadow-md transition-all duration-200">
+          <div
+            key={procedure._id}
+            style={{ order: queueOrder[procedure._id] ?? 0 }}
+            className={`bg-white rounded-xl border shadow-xs overflow-hidden flex flex-col md:flex-row hover:shadow-md transition-all duration-200 ${
+              isOverdue(procedure)
+                ? 'border-red-300 border-l-4 border-l-red-500 hover:border-red-400'
+                : 'border-slate-200 hover:border-blue-400/80'
+            }`}
+          >
             {/* Storyboard Panel (Left Column) */}
             <div className="w-full md:w-64 bg-slate-50/80 p-4 border-r border-slate-200 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                  <div className={`w-10 h-10 rounded-full text-white flex items-center justify-center font-bold text-sm shadow-sm ${isOverdue(procedure) ? 'bg-red-600' : 'bg-blue-600'}`}>
                     {procedure.patientName.split(' ').map(n => n[0]).join('')}
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-800 leading-tight text-sm md:text-base">{procedure.patientName}</h3>
-                    <span className="text-[10px] font-mono text-slate-500 block mt-0.5">MRN: {procedure.patientId?.patientId || procedure.patientId?._id?.slice(-8) || 'P-N/A'}</span>
+                    <span className="text-[10px] font-mono text-slate-500 block mt-0.5">MRN: {procedure.patientId?.patientId || 'N/A'}</span>
                   </div>
                 </div>
 
                 <div className="space-y-2.5 pt-3 border-t border-slate-200/80">
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-500 font-medium">Status</span>
-                    <Badge className={`px-2 py-0.5 text-[9px] uppercase font-bold tracking-wider ${getStatusColor(procedure.status)}`}>
-                      {procedure.status?.replace('_', ' ') || procedure.status}
-                    </Badge>
+                    <span className="flex items-center gap-1.5">
+                      {isOverdue(procedure) && (
+                        <Badge className="px-2 py-0.5 text-[9px] uppercase font-bold tracking-wider bg-red-50 text-red-700 border border-red-300">
+                          <AlertTriangle className="w-3 h-3 mr-1" /> Overdue
+                        </Badge>
+                      )}
+                      <Badge className={`px-2 py-0.5 text-[9px] uppercase font-bold tracking-wider ${getStatusColor(procedure.status)}`}>
+                        {procedure.status?.replace('_', ' ') || procedure.status}
+                      </Badge>
+                    </span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-500 font-medium">Priority</span>
@@ -1011,11 +1305,11 @@ const Procedures: React.FC = () => {
                   </div>
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-500 font-medium flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-slate-400" /> Date</span>
-                    <span className="text-slate-700 font-semibold">{safeFormatDate(procedure.scheduledTime)}</span>
+                    <span className={`font-semibold ${isOverdue(procedure) ? 'text-red-600' : 'text-slate-700'}`}>{safeFormatDate(procedure.scheduledTime)}</span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-500 font-medium flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-slate-400" /> Time</span>
-                    <span className="text-slate-700 font-semibold">{safeFormatDate(procedure.scheduledTime, true)}</span>
+                    <span className={`font-semibold ${isOverdue(procedure) ? 'text-red-600' : 'text-slate-700'}`}>{safeFormatDate(procedure.scheduledTime, true)}</span>
                   </div>
                 </div>
               </div>
@@ -1024,6 +1318,9 @@ const Procedures: React.FC = () => {
                 <div>Location: <strong className="text-slate-700">{procedure.location}</strong></div>
                 {procedure.roomNumber && <div>Room: <strong className="text-slate-700">{procedure.roomNumber}</strong></div>}
                 <div>Duration: <strong className="text-slate-700">{procedure.duration} min</strong></div>
+                {procedure.cancellationReason && (
+                  <div className="text-red-600 pt-1">Cancel reason: <strong>{procedure.cancellationReason}</strong></div>
+                )}
               </div>
             </div>
 
@@ -1230,9 +1527,20 @@ const Procedures: React.FC = () => {
                   </Button>
                 )}
                 {procedure.status !== 'completed' && procedure.status !== 'cancelled' && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openReschedule(procedure)}
+                    className="border-slate-300 text-slate-700 font-semibold hover:bg-slate-50"
+                  >
+                    <Pencil className="w-3.5 h-3.5 mr-1.5" />
+                    Reschedule / Edit
+                  </Button>
+                )}
+                {procedure.status !== 'completed' && procedure.status !== 'cancelled' && (
                   <Button 
                     size="sm" 
-                    onClick={() => updateStatus(procedure._id, 'cancelled')}
+                    onClick={() => openCancel(procedure)}
                     className="bg-red-500 hover:bg-red-600 text-white font-semibold transition-colors ml-auto"
                   >
                     Cancel
@@ -1245,7 +1553,15 @@ const Procedures: React.FC = () => {
 
         {/* Grouped Procedures with Sessions */}
         {filteredGrouped.map(([procedureId, group]) => (
-          <div key={procedureId} className="bg-white rounded-xl border border-slate-200 border-l-4 border-l-blue-500 shadow-xs overflow-hidden flex flex-col md:flex-row hover:border-blue-400/80 hover:shadow-md transition-all duration-200">
+          <div
+            key={procedureId}
+            style={{ order: queueOrder[procedureId] ?? 0 }}
+            className={`bg-white rounded-xl border shadow-xs overflow-hidden flex flex-col md:flex-row hover:shadow-md transition-all duration-200 ${
+              isOverdue(group.main)
+                ? 'border-red-300 border-l-4 border-l-red-500 hover:border-red-400'
+                : 'border-slate-200 border-l-4 border-l-blue-500 hover:border-blue-400/80'
+            }`}
+          >
             {/* Storyboard Panel (Left Column) */}
             <div className="w-full md:w-64 bg-slate-50/80 p-4 border-r border-slate-200 flex flex-col justify-between">
               <div>
@@ -1255,7 +1571,7 @@ const Procedures: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-800 leading-tight text-sm md:text-base">{group.main.patientName}</h3>
-                    <span className="text-[10px] font-mono text-slate-500 block mt-0.5">MRN: {group.main.patientId?.patientId || group.main.patientId?._id?.slice(-8) || 'P-N/A'}</span>
+                    <span className="text-[10px] font-mono text-slate-500 block mt-0.5">MRN: {group.main.patientId?.patientId || 'N/A'}</span>
                   </div>
                 </div>
 
@@ -1409,26 +1725,53 @@ const Procedures: React.FC = () => {
                     Complete
                   </Button>
                 )}
-                <Button 
-                  size="sm" 
-                  onClick={() => {
-                    setSelectedProcedure(group.main);
-                    setShowWoundAssessmentModal(true);
-                  }}
-                  className="bg-sky-500 hover:bg-sky-600 text-white font-semibold transition-colors"
-                >
-                  Wound Assessment
-                </Button>
-                <Button 
-                  size="sm" 
-                  onClick={() => {
-                    setSelectedProcedure(group.main);
-                    setShowWoundAssessmentModal(true);
-                  }}
-                  className="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold transition-colors"
-                >
-                  View Assessment
-                </Button>
+                {group.main.procedureType === 'wound_care' && group.main.status !== 'completed' && group.main.status !== 'cancelled' && (
+                  <Button 
+                    size="sm" 
+                    onClick={() => handleWoundAssessment(group.main)}
+                    className="bg-sky-500 hover:bg-sky-600 text-white font-semibold transition-colors"
+                  >
+                    Wound Assessment
+                  </Button>
+                )}
+                {(group.main.procedureType === 'ear_irrigation' || group.main.procedureName.toLowerCase().includes('ear irrigation') || group.main.procedureName.toLowerCase().includes('ear irrgation')) && group.main.status !== 'completed' && group.main.status !== 'cancelled' && (
+                  <Button 
+                    size="sm" 
+                    onClick={() => handleEarIrrigationAssessment(group.main)}
+                    className="bg-sky-500 hover:bg-sky-600 text-white font-semibold transition-colors"
+                  >
+                    Ear Assessment
+                  </Button>
+                )}
+                {group.main.woundDetails && (
+                  <Button 
+                    size="sm" 
+                    onClick={() => handleViewAssessment(group.main)}
+                    className="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold transition-colors"
+                  >
+                    View Assessment
+                  </Button>
+                )}
+                {group.main.status !== 'completed' && group.main.status !== 'cancelled' && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openReschedule(group.main)}
+                    className="border-slate-300 text-slate-700 font-semibold hover:bg-slate-50"
+                  >
+                    <Pencil className="w-3.5 h-3.5 mr-1.5" />
+                    Reschedule / Edit
+                  </Button>
+                )}
+                {group.main.status !== 'completed' && group.main.status !== 'cancelled' && (
+                  <Button 
+                    size="sm" 
+                    onClick={() => openCancel(group.main)}
+                    className="bg-red-500 hover:bg-red-600 text-white font-semibold transition-colors ml-auto"
+                  >
+                    Cancel
+                  </Button>
+                )}
               </div>
             </div>
           </div>
@@ -1441,6 +1784,63 @@ const Procedures: React.FC = () => {
           <div className="bg-primary-foreground rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <h2 className="text-2xl font-bold mb-4">New Procedure</h2>
             <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Patient picker (required by the API) */}
+              <div>
+                <Label htmlFor="patientSearch">Patient <span className="text-red-500">*</span></Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <Input
+                    id="patientSearch"
+                    autoComplete="off"
+                    className="pl-9"
+                    placeholder="Search patient by name or MRN..."
+                    value={patientQuery}
+                    onChange={(e) => searchPatients(e.target.value)}
+                  />
+                  {patientSearching && (
+                    <Loader2 className="absolute right-3 top-2.5 h-4 w-4 text-slate-400 animate-spin" />
+                  )}
+
+                  {!pickedPatient && patientOptions.length > 0 && (
+                    <div className="absolute z-10 mt-1 w-full max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-lg">
+                      {patientOptions.map((p) => (
+                        <button
+                          key={p._id || p.id}
+                          type="button"
+                          onClick={() => pickPatient(p)}
+                          className="w-full text-left px-3 py-2 hover:bg-slate-50 border-b border-slate-100 last:border-0"
+                        >
+                          <span className="text-sm font-semibold text-slate-800 block">
+                            {p.firstName} {p.lastName}
+                          </span>
+                          <span className="text-[11px] font-mono text-slate-500">
+                            MRN: {p.patientId || 'N/A'}
+                            {p.gender ? ` • ${p.gender}` : ''}
+                            {p.age ? ` • ${p.age}y` : ''}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {pickedPatient && (
+                  <div className="mt-2 flex items-center gap-2 text-xs bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="font-semibold text-green-800">
+                      {pickedPatient.firstName} {pickedPatient.lastName}
+                    </span>
+                    <span className="font-mono text-green-700">
+                      MRN: {pickedPatient.patientId || 'N/A'}
+                    </span>
+                  </div>
+                )}
+
+                {!pickedPatient && patientQuery.trim().length >= 2 && !patientSearching && patientOptions.length === 0 && (
+                  <p className="mt-1.5 text-[11px] text-slate-400">No matching patients found.</p>
+                )}
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="procedureType">Procedure Type</Label>
@@ -1568,7 +1968,7 @@ const Procedures: React.FC = () => {
               </div>
 
               <div className="flex gap-2 justify-end">
-                <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
+                <Button type="button" variant="outline" onClick={() => { setShowForm(false); resetNewProcedureForm(); }}>
                   Cancel
                 </Button>
                 <Button type="submit" className="bg-primary hover:bg-primary">
@@ -1652,7 +2052,177 @@ const Procedures: React.FC = () => {
          </div>
        )}
 
-       {/* Wound Assessment Modal */}
+       {/* Reschedule / Edit Procedure Modal */}
+      {showRescheduleModal && selectedProcedure && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div className="flex justify-between items-start">
+              <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <CalendarClock className="w-5 h-5 text-blue-600" />
+                Reschedule / Edit Procedure
+              </h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => { setShowRescheduleModal(false); setSelectedProcedure(null); }}
+                className="text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+            <p className="text-xs text-slate-500 mt-1 mb-5">
+              Patient: <strong className="text-slate-700">{selectedProcedure.patientName}</strong>
+              <span className="mx-1.5">•</span>
+              MRN {selectedProcedure.patientId?.patientId || 'N/A'}
+            </p>
+
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="rsTime">Scheduled Date &amp; Time</Label>
+                  <Input
+                    id="rsTime"
+                    type="datetime-local"
+                    value={rescheduleData.scheduledTime}
+                    onChange={(e) => setRescheduleData({ ...rescheduleData, scheduledTime: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="rsDuration">Duration (minutes)</Label>
+                  <Input
+                    id="rsDuration"
+                    type="number"
+                    min="5"
+                    max="480"
+                    value={rescheduleData.duration}
+                    onChange={(e) => setRescheduleData({ ...rescheduleData, duration: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Priority</Label>
+                  <Select value={rescheduleData.priority} onValueChange={(value) => setRescheduleData({ ...rescheduleData, priority: value })}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low</SelectItem>
+                      <SelectItem value="normal">Normal</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="urgent">Urgent</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="rsLocation">Location</Label>
+                  <Input
+                    id="rsLocation"
+                    value={rescheduleData.location}
+                    onChange={(e) => setRescheduleData({ ...rescheduleData, location: e.target.value })}
+                    placeholder="Ward, Room, etc."
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="rsRoom">Room Number</Label>
+                  <Input
+                    id="rsRoom"
+                    value={rescheduleData.roomNumber}
+                    onChange={(e) => setRescheduleData({ ...rescheduleData, roomNumber: e.target.value })}
+                    placeholder="Optional"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="rsName">Procedure Name</Label>
+                  <Input
+                    id="rsName"
+                    value={rescheduleData.procedureName}
+                    onChange={(e) => setRescheduleData({ ...rescheduleData, procedureName: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="rsDesc">Description</Label>
+                <Textarea
+                  id="rsDesc"
+                  value={rescheduleData.description}
+                  onChange={(e) => setRescheduleData({ ...rescheduleData, description: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="rsInstructions">Instructions</Label>
+                <Textarea
+                  id="rsInstructions"
+                  value={rescheduleData.instructions}
+                  onChange={(e) => setRescheduleData({ ...rescheduleData, instructions: e.target.value })}
+                  placeholder="Special instructions for the procedure..."
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-2 justify-end mt-6">
+              <Button
+                variant="outline"
+                onClick={() => { setShowRescheduleModal(false); setSelectedProcedure(null); }}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={submitReschedule}
+                disabled={savingReschedule}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+              >
+                {savingReschedule ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CheckCircle2 className="w-4 h-4 mr-2" />}
+                Save Changes
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Cancel Procedure Modal (cancellation reason is stored on the chart) */}
+      {showCancelModal && cancelTarget && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-2xl">
+            <div className="flex items-center gap-2.5 mb-3">
+              <span className="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+                <AlertTriangle className="w-5 h-5" />
+              </span>
+              <h2 className="text-lg font-bold text-slate-900">Cancel this procedure?</h2>
+            </div>
+            <p className="text-sm text-slate-600 mb-4">
+              <strong>{cancelTarget.procedureName}</strong> for <strong>{cancelTarget.patientName}</strong> will be
+              marked as cancelled. The reason is saved on the patient's chart.
+            </p>
+            <Label htmlFor="cancelReason">Cancellation reason <span className="text-red-500">*</span></Label>
+            <Textarea
+              id="cancelReason"
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              placeholder="e.g., Patient declined, transferred to another ward..."
+              className="mt-1.5"
+            />
+            <div className="flex gap-2 justify-end mt-5">
+              <Button
+                variant="outline"
+                onClick={() => { setShowCancelModal(false); setCancelTarget(null); setCancelReason(''); }}
+              >
+                Keep Procedure
+              </Button>
+              <Button
+                onClick={confirmCancel}
+                disabled={cancelling}
+                className="bg-red-600 hover:bg-red-700 text-white font-semibold"
+              >
+                {cancelling && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                Confirm Cancel
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Wound Assessment Modal */}
        {showWoundAssessmentModal && selectedProcedure && (
          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
            <div className="bg-primary-foreground rounded-lg p-6 w-full max-w-6xl max-h-[90vh] overflow-y-auto">

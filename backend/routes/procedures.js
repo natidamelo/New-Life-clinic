@@ -67,7 +67,7 @@ router.get('/', auth, async (req, res) => {
     }
 
     const procedures = await Procedure.find(filter)
-      .populate('patientId', 'firstName lastName dateOfBirth')
+      .populate('patientId', 'firstName lastName dateOfBirth patientId')
       .populate('assignedNurse', 'firstName lastName')
       .populate('createdBy', 'firstName lastName')
       .sort({ scheduledTime: 1 });
@@ -100,7 +100,7 @@ router.get('/my-procedures', auth, async (req, res) => {
     const limit = Math.min(parseInt(req.query.limit) || 100, 500);
 
     const procedures = await Procedure.find(filter)
-      .populate('patientId', 'firstName lastName dateOfBirth')
+      .populate('patientId', 'firstName lastName dateOfBirth patientId')
       .populate('createdBy', 'firstName lastName')
       .populate('assignedNurse', 'firstName lastName username')
       .sort({ scheduledTime: 1 })
@@ -118,7 +118,7 @@ router.get('/my-procedures', auth, async (req, res) => {
 router.get('/:id', auth, async (req, res) => {
   try {
     const procedure = await Procedure.findById(req.params.id)
-      .populate('patientId', 'firstName lastName dateOfBirth')
+      .populate('patientId', 'firstName lastName dateOfBirth patientId')
       .populate('assignedNurse', 'firstName lastName')
       .populate('createdBy', 'firstName lastName')
       .populate('updatedBy', 'firstName lastName');
@@ -197,7 +197,7 @@ router.post('/', auth, async (req, res) => {
     const savedProcedure = await procedure.save();
     
     const populatedProcedure = await Procedure.findById(savedProcedure._id)
-      .populate('patientId', 'firstName lastName dateOfBirth')
+      .populate('patientId', 'firstName lastName dateOfBirth patientId')
       .populate('assignedNurse', 'firstName lastName')
       .populate('createdBy', 'firstName lastName');
 
@@ -275,7 +275,7 @@ router.put('/:id', auth, async (req, res) => {
       updateData,
       { new: true, runValidators: true }
     )
-    .populate('patientId', 'firstName lastName dateOfBirth')
+    .populate('patientId', 'firstName lastName dateOfBirth patientId')
     .populate('assignedNurse', 'firstName lastName')
     .populate('createdBy', 'firstName lastName')
     .populate('updatedBy', 'firstName lastName');
@@ -299,6 +299,7 @@ router.patch('/:id/status', auth, async (req, res) => {
       status, 
       postProcedureNotes, 
       complications, 
+      cancellationReason,
       amount,
       woundDetails,
       woundAssessment,
@@ -322,6 +323,11 @@ router.patch('/:id/status', auth, async (req, res) => {
     }
 
     const updateData = { status, updatedBy: req.user.id };
+    
+    // Record why a procedure was cancelled
+    if (status === 'cancelled' && cancellationReason) {
+      updateData.cancellationReason = cancellationReason;
+    }
     
     // Handle wound assessment data
     if (woundDetails) {
@@ -557,7 +563,7 @@ router.patch('/:id/status', auth, async (req, res) => {
       updateData,
       { new: true, runValidators: true }
     )
-    .populate('patientId', 'firstName lastName dateOfBirth')
+    .populate('patientId', 'firstName lastName dateOfBirth patientId')
     .populate('assignedNurse', 'firstName lastName')
     .populate('createdBy', 'firstName lastName')
     .populate('updatedBy', 'firstName lastName');
@@ -597,7 +603,7 @@ router.patch('/:id/billing', auth, async (req, res) => {
       updateData,
       { new: true, runValidators: true }
     )
-    .populate('patientId', 'firstName lastName dateOfBirth')
+    .populate('patientId', 'firstName lastName dateOfBirth patientId')
     .populate('assignedNurse', 'firstName lastName')
     .populate('createdBy', 'firstName lastName')
     .populate('updatedBy', 'firstName lastName');
@@ -836,7 +842,7 @@ router.post('/:procedureId/create-followup', auth, async (req, res) => {
     const populatedProcedures = await Procedure.find({
       _id: { $in: followUpProcedures.map(p => p._id) }
     })
-    .populate('patientId', 'firstName lastName dateOfBirth')
+    .populate('patientId', 'firstName lastName dateOfBirth patientId')
     .populate('assignedNurse', 'firstName lastName')
     .populate('createdBy', 'firstName lastName');
 
