@@ -984,6 +984,41 @@ const Procedures: React.FC = () => {
         throw new Error(result.error);
       }
 
+      // Auto-generate the full visit schedule from the treatment plan so a
+      // multi-day course (e.g. 15 days, every other day) is not left as a single visit.
+      if (woundAssessmentData.frequency && woundAssessmentData.duration > 0) {
+        try {
+          const token = getToken();
+          const followUpRes = await fetch(
+            `${API_BASE_URL}/api/procedures/${selectedProcedure._id}/create-followup`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({
+                frequency: woundAssessmentData.frequency,
+                duration: woundAssessmentData.duration,
+                startDate: selectedProcedure.scheduledTime
+              })
+            }
+          );
+          if (followUpRes.ok) {
+            const followUpData = await followUpRes.json();
+            if (!followUpData.alreadyGenerated && followUpData.schedule) {
+              toast.success(`Generated ${followUpData.schedule.totalSessions} follow-up visit(s)`);
+            }
+          } else {
+            const errData = await followUpRes.json().catch(() => ({}));
+            console.error('Follow-up schedule generation failed:', errData);
+            toast.error(errData.error || 'Visit schedule could not be generated');
+          }
+        } catch (scheduleError) {
+          console.error('Error generating follow-up schedule:', scheduleError);
+        }
+      }
+
       setShowWoundAssessmentModal(false);
       setWoundAssessmentData({
         patientName: '',

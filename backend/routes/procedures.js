@@ -766,42 +766,49 @@ router.post('/:procedureId/create-followup', auth, async (req, res) => {
       return res.status(400).json({ error: 'Invalid frequency specified' });
     }
 
+    // If a schedule was already generated for this procedure, do not duplicate it
+    const existingFollowUps = await Procedure.countDocuments({ previousVisitId: procedureId });
+    if (existingFollowUps > 0) {
+      return res.status(200).json({
+        message: `Visit schedule already exists (${existingFollowUps} sessions)`,
+        alreadyGenerated: true,
+        totalSessions: existingFollowUps
+      });
+    }
+
+    // Determine the interval between visits from the frequency
+    let sessionsPerDay = 1;
+    let daysBetween = 1;
+    switch (frequency) {
+      case 'twice_daily':
+        sessionsPerDay = 2;
+        daysBetween = 1;
+        break;
+      case 'every_other_day':
+        daysBetween = 2;
+        break;
+      case 'weekly':
+        daysBetween = 7;
+        break;
+      case 'as_needed':
+        daysBetween = duration || 7;
+        break;
+      default:
+        daysBetween = 1;
+    }
+
     const followUpProcedures = [];
     const start = new Date(startDate || originalProcedure.scheduledTime);
     const endDate = new Date(start);
     endDate.setDate(endDate.getDate() + (duration || 7));
 
+    // The initial visit is the main procedure; planned follow-ups start one interval later
     let currentDate = new Date(start);
+    currentDate.setDate(currentDate.getDate() + daysBetween);
     let sessionNumber = 1;
 
     // Generate follow-up procedures based on frequency
     while (currentDate <= endDate && sessionNumber <= 100) { // Safety limit
-      let sessionsPerDay = 1;
-      let daysBetween = 1;
-
-      switch (frequency) {
-        case 'twice_daily':
-          sessionsPerDay = 2;
-          daysBetween = 1;
-          break;
-        case 'every_other_day':
-          sessionsPerDay = 1;
-          daysBetween = 2;
-          break;
-        case 'daily':
-          sessionsPerDay = 1;
-          daysBetween = 1;
-          break;
-        case 'weekly':
-          sessionsPerDay = 1;
-          daysBetween = 7;
-          break;
-        case 'as_needed':
-          sessionsPerDay = 1;
-          daysBetween = duration || 7;
-          break;
-      }
-
       // Create sessions for the current day
       for (let i = 0; i < sessionsPerDay; i++) {
         const sessionTime = new Date(currentDate);
